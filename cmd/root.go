@@ -162,6 +162,9 @@ func envOr(k, def string) string {
 
 // client returns an authenticated API client for the current profile.
 func client(ctx context.Context) (*api.Client, auth.Source, error) {
+	if mode() == modeDeveloper {
+		return nil, "", errDeveloperMode()
+	}
 	prof := cfg.Profile(flagProfile)
 	bearer, src, err := auth.Bearer(ctx, flagProfile, prof)
 	if err != nil {

@@ -112,7 +112,7 @@ const (
 
 // Bearer returns a valid bearer token, refreshing the session if needed.
 func Bearer(ctx context.Context, profile string, prof *config.Profile) (string, Source, error) {
-	if k := strings.TrimSpace(os.Getenv("PTB_API_KEY")); k != "" {
+	if k := strings.TrimSpace(os.Getenv("PTB_API_KEY")); k != "" && !IsDevKey(k) {
 		return k, SourceAPIKey, nil
 	}
 	s, err := Load(profile)

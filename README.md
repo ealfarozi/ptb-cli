@@ -54,6 +54,20 @@ ptb tokens balance     # saldo token
 ptb logout             # hapus sesi lokal + cabut di server
 ```
 
+### Mode developer (Kredit)
+
+Untuk PTB Developers API (tagihan Kredit, tarif katalog, rate limit paket):
+
+```bash
+ptb login --api-key          # tempel key ptbk_live_ dari Console Developers
+ptb credits                  # saldo Kredit
+ptb api /stocks/BBCA/orderflow -Q tf=5m
+ptb api /market/net-flow -Q sort=net_value -Q limit=20 -o json
+```
+
+`PTB_API_KEY=ptbk_live_…` juga mengaktifkan mode developer. Login terakhir menjadi mode bawaan;
+`--as member` atau `--as developer` memaksa mode. `ptb whoami` menampilkan mode yang aktif.
+
 ## Perintah data
 
 Gratis untuk member Prime aktif:

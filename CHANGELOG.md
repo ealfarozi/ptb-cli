@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0 — 2026-11-30
+- Mode developer (Kredit PTB Developers): `ptb login --api-key` (key `ptbk_live_` dari stdin atau prompt tanpa echo,
+  disimpan di keychain) atau `PTB_API_KEY=ptbk_live_…`.
+- `ptb api <path> -Q key=value`: endpoint GET mana pun di katalog PTB API v1; billing Kredit tampil di stderr
+  (output json menyertakan `billing`). `ptb credits`: saldo Kredit.
+- Login terakhir menjadi mode bawaan; `--as member|developer` memaksa mode. `ptb whoami` menampilkan mode.
+- Perintah data member menolak dengan petunjuk saat mode developer; `ptb logout` juga menghapus key developer lokal.
+
 ## v0.1.4 — 2026-11-27
 - `ptb guide [fitur]`: panduan Help Center sesuai akses akun (sama dengan tool MCP ptb_get_guide).
 - `ptb journal read|write`: Jurnal trading (khusus admin dan akun internal, dibatasi server).

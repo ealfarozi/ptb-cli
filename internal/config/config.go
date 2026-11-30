@@ -16,6 +16,7 @@ const (
 	DefaultAPI    = "https://api.papertobillion.com/api/v2/mcp"
 	DefaultIssuer = "https://auth.papertobillion.com"
 	DefaultWeb    = "https://papertobillion.com"
+	DefaultDevAPI = "https://api.papertobillion.com/v1"
 )
 
 // Profile is one account's settings.
@@ -23,6 +24,8 @@ type Profile struct {
 	API      string `json:"api,omitempty"`
 	Issuer   string `json:"issuer,omitempty"`
 	ClientID string `json:"client_id,omitempty"` // OAuth client registered by `ptb login`
+	DevAPI   string `json:"dev_api,omitempty"`   // PTB Developers API (default DefaultDevAPI)
+	Mode     string `json:"mode,omitempty"`      // member | developer: the last login
 }
 
 // UI is how the terminal output looks.
@@ -112,7 +115,23 @@ func (f *File) Profile(name string) *Profile {
 	if v := os.Getenv("PTB_AUTH_URL"); v != "" {
 		out.Issuer = v
 	}
+	if out.DevAPI == "" {
+		out.DevAPI = DefaultDevAPI
+	}
+	if v := os.Getenv("PTB_DEV_API_URL"); v != "" {
+		out.DevAPI = v
+	}
 	return &out
+}
+
+// SetMode remembers how the profile last logged in (member | developer).
+func (f *File) SetMode(profile, mode string) {
+	p := f.Profiles[profile]
+	if p == nil {
+		p = &Profile{}
+		f.Profiles[profile] = p
+	}
+	p.Mode = mode
 }
 
 // SetClientID remembers the OAuth client of a profile.

@@ -40,9 +40,15 @@ var loginCmd = &cobra.Command{
 lalu tekan Setujui. CLI menyimpan sesi di keychain sistem dan tampil di menu
 Integrasi → Aplikasi terhubung, tempat kamu bisa mencabutnya kapan saja.
 
-Untuk server/CI tanpa browser: buat API key di Integrasi → Keamanan lalu set PTB_API_KEY.`,
+Untuk server/CI tanpa browser: buat API key di Integrasi → Keamanan lalu set PTB_API_KEY.
+
+Mode developer (Kredit PTB Developers): ptb login --api-key, lalu tempel key ptbk_live_
+(atau set PTB_API_KEY=ptbk_live_…). Login terakhir menjadi mode bawaan; --as member|developer memaksa mode.`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if flagAPIKey {
+			return loginDeveloper(cmd)
+		}
 		ctx, cancel := context.WithTimeout(cmd.Context(), 10*time.Minute)
 		defer cancel()
 		prof := cfg.Profile(flagProfile)
@@ -84,6 +90,8 @@ Untuk server/CI tanpa browser: buat API key di Integrasi → Keamanan lalu set P
 			return err
 		}
 		ui.Notef("%s", ui.OK("Berhasil masuk. Sesi disimpan di "+where+"."))
+		cfg.SetMode(flagProfile, modeMember)
+		_ = cfg.Save()
 		c := api.New(prof.API, sess.AccessToken, flagTimeout)
 		if res, err := c.Get(ctx, "/me/status", nil, api.Options{}); err == nil {
 			printStatusLine(res.Data)
@@ -129,6 +137,9 @@ var logoutCmd = &cobra.Command{
 			auth.Delete(flagProfile)
 			ui.Notef("%s", ui.OK("Keluar dari profil "+flagProfile+"."))
 		}
+		if auth.DeleteDevKey(flagProfile) {
+			ui.Notef("%s", ui.OK("API key Developers dihapus dari komputer ini (cabut key-nya di Console bila perlu)."))
+		}
 		if flagAllDevices {
 			ui.Notef("Untuk mencabut semua perangkat dan aplikasi, buka %s/ai-mcp?tab=apps", "https://papertobillion.com")
 		}
@@ -145,9 +156,28 @@ var whoamiCmd = &cobra.Command{
 	Short:   "Akun yang sedang dipakai dan sumber login",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if mode() == modeDeveloper {
+			dc, src, err := devClient()
+			if err != nil {
+				return err
+			}
+			res, err := dc.Get(cmd.Context(), "/account", nil)
+			if err != nil {
+				return err
+			}
+			if format() == ui.Table {
+				fmt.Printf("%s  %s\n", ui.Dim("mode   "), "developer (Kredit)")
+				fmt.Printf("%s  %s\n", ui.Dim("login  "), string(src))
+				fmt.Printf("%s  %s\n\n", ui.Dim("profil "), flagProfile)
+			}
+			return ui.Render(os.Stdout, res.Data, format())
+		}
 		c, src, err := client(cmd.Context())
 		if err != nil {
 			return err
+		}
+		if format() == ui.Table {
+			fmt.Printf("%s  %s\n", ui.Dim("mode   "), "member (token Play)")
 		}
 		res, err := c.Get(cmd.Context(), "/me/status", nil, api.Options{})
 		if err != nil {
