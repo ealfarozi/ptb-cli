@@ -74,17 +74,17 @@ Gratis untuk member Prime aktif:
 
 | Perintah | Isi |
 |---|---|
-| `ptb screener --from 2026-11-01 --to 2026-11-24` | Broker Screener |
+| `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
 | `ptb broker net-position BBCA --from … --to …` | Posisi bersih broker per hari |
 | `ptb broker inventory BBCA,TLKM --from … --to …` | Inventory broker |
 | `ptb broker activity AK --from … --to …` | Saham yang paling dibeli/dijual satu broker |
-| `ptb broker stalker YP --from … --to …` | Broker Stalker |
+| `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
 | `ptb broker foreign-list` | Daftar broker asing |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar |
 | `ptb net-flow --sort haka` | Net Flow HAKA/HAKI |
 | `ptb picks today` / `ptb picks history` | Picks |
-| `ptb most-active`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
+| `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
 | `ptb index IHSG`, `ptb index-flow` | Indeks dan aliran dana IHSG |
 | `ptb premarket` | Pre-opening (IEP) |
 | `ptb stock ADRO --full` | Profil saham |

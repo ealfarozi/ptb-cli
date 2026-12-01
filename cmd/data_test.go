@@ -57,8 +57,21 @@ func TestStockFullAndBrokerQuery(t *testing.T) {
 		case "get_broker_stalker":
 			q := url.Values{}
 			s.Path([]string{"yp"}, q)
-			if q.Get("brokers") != "YP" {
+			if q.Get("brokerCode") != "YP" || q.Has("brokers") || q.Has("useNet") {
 				t.Fatalf("stalker query %v", q)
+			}
+			for _, f := range s.Flags {
+				if f.Query == "topN" || f.Query == "useNet" {
+					t.Fatalf("stalker flag %+v: the web sends limit, not topN/useNet", f)
+				}
+			}
+		case "ptb_get_most_active":
+			names := []string{}
+			for _, f := range s.Flags {
+				names = append(names, f.Name)
+			}
+			if strings.Join(names, ",") != "by,limit" {
+				t.Fatalf("most-active flags %v: the backend reads by and limit only", names)
 			}
 		}
 	}

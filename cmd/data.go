@@ -51,8 +51,9 @@ const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi 
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
-	{Use: "most-active", Short: "Saham teraktif", Tool: "ptb_get_most_active", Flags: []flagSpec{dateFlag},
-		Path: func(a []string, q url.Values) string { return "/market/most-active" }},
+	{Use: "most-active", Short: "Saham teraktif pada sesi terbaru", Tool: "ptb_get_most_active",
+		Flags: []flagSpec{{Name: "by", Usage: "urutan: value (default), volume, freq, gainer, loser"}, {Name: "limit", Usage: "jumlah saham (default 50, maks 200)"}},
+		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
 	{Use: "bubbles", Short: "Market Bubbles: seluruh saham dalam satu peta", Tool: "ptb_get_bubbles",
 		Flags: []flagSpec{{Name: "window", Usage: "jendela waktu, mis. 1D"}},
 		Path:  func(a []string, q url.Values) string { return "/market/bubbles" }},
@@ -170,9 +171,10 @@ var specs = []dataSpec{
 	{Use: "activity <BROKER>", Parent: "broker", Short: "Saham yang paling dibeli/dijual satu broker", Tool: "ptb_get_broker_activity", NArgs: 1,
 		Flags: []flagSpec{fromFlag, toFlag, limitFlag},
 		Path:  func(a []string, q url.Values) string { q.Set("broker", upper(a[0])); return "/broker-activity" }},
-	{Use: "stalker <BROKER>", Parent: "broker", Short: "Broker Stalker: saham yang dikumpulkan satu broker", Tool: "get_broker_stalker", NArgs: 1,
-		Flags: []flagSpec{fromFlag, toFlag, {Name: "limit", Query: "topN", Usage: "jumlah saham teratas"}, {Name: "net", Query: "useNet", Fixed: "true"}},
-		Path:  func(a []string, q url.Values) string { q.Set("brokers", upper(a[0])); return "/broker-stalker/data" }},
+	{Use: "stalker <BROKER>", Parent: "broker", Short: "Broker Stalker: saham yang dibeli/dijual satu broker (sama dengan halaman Stalker web)", Tool: "get_broker_stalker", NArgs: 1,
+		Example: "  ptb broker stalker YP --from 2026-11-01 --to 2026-11-30 --limit 50",
+		Flags:   []flagSpec{fromFlag, toFlag, {Name: "limit", Usage: "jumlah baris saham pada detail broker (default 20)"}},
+		Path:    func(a []string, q url.Values) string { q.Set("brokerCode", upper(a[0])); return "/broker-stalker/data" }},
 
 	// Paid live tools
 	{Use: "orderflow <SYMBOL>", Short: "Order Flow: delta, CVD, dan bar terakhir", Tool: "ptb_get_orderflow", NArgs: 1, Paid: "orderflow",
