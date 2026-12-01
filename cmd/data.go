@@ -51,8 +51,8 @@ const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi 
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
-	{Use: "most-active", Short: "Saham teraktif pada sesi terbaru", Tool: "ptb_get_most_active",
-		Flags: []flagSpec{{Name: "by", Usage: "urutan: value (default), volume, freq, gainer, loser"}, {Name: "limit", Usage: "jumlah saham (default 50, maks 200)"}},
+	{Use: "most-active", Short: "Saham teraktif (default sesi terbaru, --date untuk hari lampau)", Tool: "ptb_get_most_active",
+		Flags: []flagSpec{dateFlag, {Name: "by", Usage: "urutan: value (default), volume, freq, gainer, loser"}, {Name: "limit", Usage: "jumlah saham (default 50, maks 200)"}},
 		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
 	{Use: "bubbles", Short: "Market Bubbles: seluruh saham dalam satu peta", Tool: "ptb_get_bubbles",
 		Flags: []flagSpec{{Name: "window", Usage: "jendela waktu, mis. 1D"}},

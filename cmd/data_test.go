@@ -70,8 +70,8 @@ func TestStockFullAndBrokerQuery(t *testing.T) {
 			for _, f := range s.Flags {
 				names = append(names, f.Name)
 			}
-			if strings.Join(names, ",") != "by,limit" {
-				t.Fatalf("most-active flags %v: the backend reads by and limit only", names)
+			if strings.Join(names, ",") != "date,by,limit" {
+				t.Fatalf("most-active flags %v: the backend reads date, by and limit", names)
 			}
 		}
 	}

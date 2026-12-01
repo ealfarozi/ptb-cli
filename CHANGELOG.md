@@ -4,8 +4,8 @@
 - `ptb broker stalker` kini meminta data seperti halaman Stalker web (`brokerCode`, tanpa `useNet=true`),
   sehingga detail per saham ikut tampil; `--limit` = jumlah baris detail (dulu `topN`).
 - `ptb screener --broker` benar-benar memfilter (server sebelumnya mengabaikan `brokerCode`).
-- `ptb most-active`: `--date` diganti `--by` (value, volume, freq, gainer, loser) dan `--limit`; server selalu
-  memakai sesi terbaru.
+- `ptb most-active`: `--date` kini benar-benar dipakai (server dulu selalu memberi sesi terbaru), ditambah `--by`
+  (value, volume, freq, gainer, loser) dan `--limit`.
 - `ptb journal read events --void` kini menampilkan event yang dibatalkan (server menerima `void=true`).
 - `ptb stock`: `net_foreign_chart` berisi net asing Rupiah; persentase ada di `net_foreign_ratio_chart`.
 
