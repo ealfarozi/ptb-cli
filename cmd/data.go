@@ -73,7 +73,7 @@ var specs = []dataSpec{
 			return "/indices/" + url.PathEscape(upper(a[0]))
 		}},
 	{Use: "index-flow [CODE]", Short: "Aliran dana anggota indeks per menit (IHSG)", Tool: "ptb_get_index_flow", OptArgs: 1,
-		Flags: []flagSpec{dateFlag, {Name: "step", Usage: "lebar bucket detik (60–3600)"}},
+		Flags: []flagSpec{dateFlag, {Name: "step", Usage: "lebar bucket detik: 1/5/10/30 (khusus hari ini) atau 60–3600, default 60"}},
 		Path: func(a []string, q url.Values) string {
 			code := "IHSG"
 			if len(a) > 0 {
@@ -134,7 +134,7 @@ var specs = []dataSpec{
 		}},
 	{Use: "watchlist", Short: "Watchlist kamu (bintang di web)", Tool: "ptb_get_watchlist",
 		Path: func(a []string, q url.Values) string { return "/me/watchlist" }},
-	{Use: "extreme-results", Short: "Kalender extreme results", Tool: "ptb_get_extreme_results",
+	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results",
 		Flags: []flagSpec{{Name: "year", Usage: "tahun"}, {Name: "month", Usage: "bulan 1–12"}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
 

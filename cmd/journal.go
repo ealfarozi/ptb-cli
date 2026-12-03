@@ -15,11 +15,11 @@ import (
 )
 
 // Journal: same routes as the MCP tools ptb_journal_read / ptb_journal_write
-// (server limits them to admin and internal accounts for now).
+// (server allows active Prime members; access code `sinyal`).
 
 var journalCmd = &cobra.Command{
 	Use:   "journal",
-	Short: "Jurnal trading PTB (sementara khusus admin dan akun internal)",
+	Short: "Jurnal trading PTB (member Prime aktif)",
 }
 
 var jFrom, jTo, jAccounts, jStatus, jDim, jType, jWeek, jID, jDate, jData string

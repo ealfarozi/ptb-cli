@@ -101,7 +101,7 @@ type catalogTool struct {
 	Command string `json:"command,omitempty"`
 }
 
-var accessLabel = map[string]string{"sinyal": "Prime aktif", "token": "Punya token", "account": "Semua member"}
+var accessLabel = map[string]string{"sinyal": "Prime aktif", "token": "Punya token", "account": "Semua member", "member": "Prime/Lite (gratis)"}
 
 func commandFor(tool string) string {
 	for _, s := range specs {

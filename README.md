@@ -20,7 +20,7 @@ CLI ini klien publik dari server PTB. Semua data dan perhitungan ada di server; 
 | macOS / Linux (Homebrew) | `brew install ealfarozi/tap/ptb` |
 | Windows (Scoop) | `scoop bucket add ealfarozi https://github.com/ealfarozi/scoop-bucket` lalu `scoop install ptb` |
 | Docker | `docker run --rm -e PTB_API_KEY ghcr.io/ealfarozi/ptb account status` |
-| Windows (ZIP) | unduh `ptb_…_windows_amd64.zip` dari [Releases](https://github.com/ealfarozi/ptb-cli/releases/latest) (WinGet menyusul) |
+| Windows (ZIP) | unduh `ptb_…_windows_amd64.zip` dari [Releases](https://github.com/ealfarozi/ptb-cli/releases/latest) (paket WinGet `ealfarozi.ptb`: manifest sudah diajukan ke microsoft/winget-pkgs, menunggu persetujuan) |
 | Manual | unduh dari [Releases](https://github.com/ealfarozi/ptb-cli/releases), cocokkan `checksums.txt` |
 
 Verifikasi tanda tangan rilis (opsional, butuh [cosign](https://docs.sigstore.dev/)):
@@ -48,7 +48,7 @@ export PTB_API_KEY=ptb_xxxxxxxx
 Jangan tulis API key di argumen perintah atau file config.
 
 ```bash
-ptb whoami             # akun dan sumber login
+ptb whoami             # akun dan sumber login (sama dengan `ptb auth status`)
 ptb account status     # membership dan akses
 ptb tokens balance     # saldo token
 ptb logout             # hapus sesi lokal + cabut di server
@@ -81,25 +81,32 @@ Gratis untuk member Prime aktif:
 | `ptb broker activity AK --from … --to …` | Saham yang paling dibeli/dijual satu broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
 | `ptb broker foreign-list` | Daftar broker asing |
+| `ptb broker price BBCA` | Harga harian untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar |
 | `ptb net-flow --sort haka` | Net Flow HAKA/HAKI |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
-| `ptb index IHSG`, `ptb index-flow` | Indeks dan aliran dana IHSG |
+| `ptb index IHSG` | Indeks |
 | `ptb premarket` | Pre-opening (IEP) |
 | `ptb stock ADRO --full` | Profil saham |
 | `ptb corporate-action BBCA` | Aksi korporasi |
 | `ptb scripless --mode top` | Scripless |
 | `ptb watchlist` | Watchlist kamu |
-| `ptb extreme-results` | Kalender extreme results |
+| `ptb journal read summary --from … --to …` | Baca Jurnal trading (akun, transaksi, P&L, episode, analitik, catatan, playbook, review) |
+| `ptb journal write create-note --data '{…}'` | Ubah Jurnal; selalu minta konfirmasi (`--yes` untuk lewati), tidak mengirim order |
 | `ptb guide [fitur]` | Panduan fitur PTB (cara pakai, istilah, biaya token) |
 
-Khusus admin dan akun internal (dibatasi server):
+Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 
 | Perintah | Isi |
 |---|---|
-| `ptb journal read summary --from … --to …` | Baca Jurnal trading (akun, transaksi, P&L, episode, analitik, catatan, playbook, review) |
-| `ptb journal write create-note --data '{…}'` | Ubah Jurnal; selalu minta konfirmasi (`--yes` untuk lewati), tidak mengirim order |
+| `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
+
+Khusus admin (dibatasi server):
+
+| Perintah | Isi |
+|---|---|
+| `ptb extreme-results` | Kalender extreme results |
 
 Memotong token untuk **sesi hari ini** (sesi yang sudah selesai gratis, riwayat 180 hari):
 
@@ -143,6 +150,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
 | Kode keluar | Arti |
 |---|---|
 | 0 | berhasil |
+| 1 | galat umum lainnya |
 | 2 | argumen salah |
 | 3 | perlu login / sesi kedaluwarsa |
 | 4 | tidak punya akses (membership tidak aktif) |
@@ -178,6 +186,6 @@ go build -o ptb .
 PTB_API_URL=http://localhost:8080/api/v2/mcp PTB_AUTH_URL=http://localhost:8080 ./ptb account status
 ```
 
-Rilis: push tag `vX.Y.Z` → GitHub Actions menjalankan GoReleaser (biner multi-OS, checksum bertanda tangan Sigstore, SBOM, formula Homebrew, manifest WinGet).
+Rilis: push tag `vX.Y.Z` → GitHub Actions menjalankan GoReleaser (biner multi-OS, checksum bertanda tangan Sigstore, SBOM, formula Homebrew, dan pengajuan manifest WinGet ke microsoft/winget-pkgs; paket WinGet baru bisa dipasang setelah manifest disetujui).
 
 Lisensi Apache-2.0. Data pasar tetap milik PTB dan penyedianya; CLI ini tidak menyertakan data.

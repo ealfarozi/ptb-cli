@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.2 — 2026-12-03
+- Dokumentasi dan teks bantuan disesuaikan dengan akses server saat ini: Jurnal terbuka untuk member Prime aktif,
+  `ptb index-flow` gratis untuk Prime dan Lite, `ptb extreme-results` khusus admin.
+- `ptb index-flow --step`: teks bantuan menyebut 1/5/10/30 detik (khusus hari ini) atau 60–3600.
+- `ptb tools list` menampilkan label akses "Prime/Lite (gratis)" untuk tool berakses member.
+- README: menambahkan `ptb broker price`, `ptb auth status`, kode keluar 1; status WinGet ditulis apa adanya
+  (manifest sudah diajukan, menunggu persetujuan).
+
 ## v0.2.1 — 2026-12-02
 - `ptb broker stalker` kini meminta data seperti halaman Stalker web (`brokerCode`, tanpa `useNet=true`),
   sehingga detail per saham ikut tampil; `--limit` = jumlah baris detail (dulu `topN`).

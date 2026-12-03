@@ -76,3 +76,12 @@ func TestStockFullAndBrokerQuery(t *testing.T) {
 		}
 	}
 }
+
+// Every access level the server catalog uses must have a label for `ptb tools list`.
+func TestAccessLabels(t *testing.T) {
+	for _, a := range []string{"sinyal", "token", "account", "member"} {
+		if accessLabel[a] == "" {
+			t.Errorf("accessLabel[%q] kosong", a)
+		}
+	}
+}
