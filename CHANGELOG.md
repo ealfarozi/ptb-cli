@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1 — 2026-12-04
+
+- Biaya live yang belum pasti kini dibatasi angka perkiraan minimal (`max_tokens`); `--yes` tanpa `--max-tokens` ditolak bila perkiraan belum pasti.
+- `ptb api` mengirim `Idempotency-Key` juga untuk GET, dipakai ulang saat retry.
+- README: `ptb extreme-results` ditandai khusus admin.
+
 ## v0.3.0 — 2026-12-04
 - Selaras dengan MCP member PTB. Perintah baru:
   - `ptb alert list|create|update|delete` (Alert Autopilot, Prime): create dan `update --resume` wajib
