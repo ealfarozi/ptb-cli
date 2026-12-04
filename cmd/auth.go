@@ -161,7 +161,7 @@ var whoamiCmd = &cobra.Command{
 			if err != nil {
 				return err
 			}
-			res, err := dc.Get(cmd.Context(), "/account", nil)
+			res, err := dc.Get(cmd.Context(), "/account", nil, "")
 			if err != nil {
 				return err
 			}

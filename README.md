@@ -120,7 +120,7 @@ Khusus admin (dibatasi server):
 
 | Perintah | Isi |
 |---|---|
-| `ptb extreme-results` | Kalender extreme results |
+| `ptb extreme-results` | Kalender extreme results (khusus admin) |
 
 Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
 
@@ -145,10 +145,10 @@ Lanjutkan? [y/N] y
 Terpotong: 3 token · sisa 117 token
 ```
 
-- `--yes` (`-y`) langsung lanjut tanpa pertanyaan.
-- `--max-tokens N` adalah batas yang **ditegakkan server**: kalau perkiraannya lebih dari N, permintaan ditolak (`BUDGET_EXCEEDED`, kode keluar 5) sebelum token dipotong. Tanpa `--max-tokens`, batasnya angka perkiraan yang sudah tampil, jadi biaya tidak bisa melebihi yang kamu setujui.
+- `--yes` (`-y`) langsung lanjut tanpa pertanyaan. Kalau perkiraannya belum pasti ("minimal N token", mis. Order Flow saat sesi berjalan), `--yes` wajib disertai `--max-tokens N`; tanpa itu CLI menolak jalan (kode keluar 2).
+- `--max-tokens N` adalah batas yang **ditegakkan server**: kalau perkiraannya lebih dari N, permintaan ditolak (`BUDGET_EXCEEDED`, kode keluar 5) sebelum token dipotong. Tanpa `--max-tokens`, batasnya angka perkiraan yang sudah tampil (untuk perkiraan "minimal N", batasnya N), jadi biaya tidak bisa melebihi yang kamu setujui; kalau ternyata butuh lebih, permintaan ditolak tanpa potong token dan kamu bisa ulangi dengan `--max-tokens` yang lebih besar.
 - Kalau panggilan gagal setelah token terpotong, token **dikembalikan otomatis** (tercatat di riwayat).
-- Jaringan putus lalu CLI mengulang? Setiap panggilan berbayar membawa `Idempotency-Key`, jadi tidak ada potong dobel.
+- Jaringan putus lalu CLI mengulang? Setiap panggilan berbayar (dan setiap panggilan `ptb api`, GET juga) membawa `Idempotency-Key` yang sama saat diulang, jadi tidak ada potong dobel.
 - Perkiraan tanpa memotong: `ptb billing estimate orderflow BBCA`. Riwayat: `ptb billing history`.
 
 Contoh skrip tanpa interaksi:

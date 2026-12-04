@@ -44,8 +44,20 @@ func NewDev(base, key string, timeout time.Duration) *DevClient {
 }
 
 // Get calls a GET path of the catalog (relative to /v1).
-func (c *DevClient) Get(ctx context.Context, path string, q url.Values) (*DevResponse, error) {
-	return c.Do(ctx, http.MethodGet, path, q, nil, "")
+// GET calls also carry an Idempotency-Key (generated when idem is empty), and a
+// network failure is retried once with that same key, so a retried paid GET is
+// never charged twice.
+func (c *DevClient) Get(ctx context.Context, path string, q url.Values, idem string) (*DevResponse, error) {
+	if idem == "" {
+		idem = NewIdempotencyKey()
+	}
+	res, err := c.Do(ctx, http.MethodGet, path, q, nil, idem)
+	var ne *Error
+	if err != nil && errors.As(err, &ne) && ne.Code == "NETWORK" && ctx.Err() == nil {
+		time.Sleep(time.Second)
+		return c.Do(ctx, http.MethodGet, path, q, nil, idem)
+	}
+	return res, err
 }
 
 // Post sends a JSON body (e.g. /batch, /quota/estimate). With an idempotency

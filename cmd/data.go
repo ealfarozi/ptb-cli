@@ -47,7 +47,7 @@ var fromFlag = flagSpec{Name: "from", Usage: "tanggal awal YYYY-MM-DD"}
 var toFlag = flagSpec{Name: "to", Usage: "tanggal akhir YYYY-MM-DD"}
 var limitFlag = flagSpec{Name: "limit", Usage: "jumlah baris"}
 
-const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas."
+const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas\n(wajib bersama --yes bila perkiraannya belum pasti)."
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
@@ -283,8 +283,9 @@ func runData(ctx context.Context, s dataSpec, args []string, path string, q url.
 
 // confirmPaid shows the server quote and asks before a paid call. --yes skips
 // the question; --max-tokens is sent to the server as a hard ceiling. Without
-// --max-tokens the exact quote becomes the ceiling, so a confirmed call can
-// never cost more than what was shown.
+// --max-tokens the quoted amount (exact, or the minimum estimate when not
+// exact) becomes the ceiling, so a confirmed call can never cost more than
+// what was shown. --yes with an inexact quote requires --max-tokens.
 func confirmPaid(ctx context.Context, c *api.Client, s dataSpec, symbol, date string) (api.Options, error) {
 	opts := api.Options{IdempotencyKey: api.NewIdempotencyKey(), MaxTokens: flagMaxTokens}
 	q, err := c.Quote(ctx, s.Paid, symbol, date)
@@ -317,8 +318,16 @@ func confirmPaid(ctx context.Context, c *api.Client, s dataSpec, symbol, date st
 		if q.EstimatedTokens > flagMaxTokens {
 			return opts, exitWith(api.ExitTokens, &api.Error{Code: "BUDGET_EXCEEDED", Message: fmt.Sprintf("perkiraan %d token melebihi --max-tokens %d", q.EstimatedTokens, flagMaxTokens)})
 		}
-	} else if q.Exact {
+	} else {
+		if !q.Exact && flagYes {
+			return opts, exitWith(api.ExitUsage, fmt.Errorf("perkiraan biaya belum pasti (minimal %d token), jadi --yes wajib disertai --max-tokens N sebagai batas biaya", q.EstimatedTokens))
+		}
+		// Exact or not, the amount shown becomes the server-enforced ceiling:
+		// a confirmed call can never cost more than what the member approved.
 		opts.MaxTokens = q.EstimatedTokens
+		if !q.Exact {
+			ui.Notef("%s", ui.Dim(fmt.Sprintf("Batas biaya: %d token, ditegakkan server. Kalau ternyata lebih, permintaan ditolak tanpa potong token; ulangi dengan --max-tokens N.", q.EstimatedTokens)))
+		}
 	}
 	if q.Balance != nil && *q.Balance < q.EstimatedTokens {
 		return opts, exitWith(api.ExitTokens, &api.Error{Code: "INSUFFICIENT_TOKENS", Message: fmt.Sprintf("saldo %d token, butuh %d. Top up di papertobillion.com/account/tokens/top-up", *q.Balance, q.EstimatedTokens)})
@@ -327,7 +336,7 @@ func confirmPaid(ctx context.Context, c *api.Client, s dataSpec, symbol, date st
 		return opts, nil
 	}
 	if !ui.IsTTY(os.Stdin) {
-		return opts, exitWith(api.ExitTokens, fmt.Errorf("perintah ini memotong token dan butuh konfirmasi: tambahkan --yes (opsional --max-tokens N) untuk menjalankan tanpa tanya"))
+		return opts, exitWith(api.ExitTokens, fmt.Errorf("perintah ini memotong token dan butuh konfirmasi: tambahkan --yes dan --max-tokens N untuk menjalankan tanpa tanya"))
 	}
 	fmt.Fprint(os.Stderr, "Lanjutkan? [y/N] ")
 	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')

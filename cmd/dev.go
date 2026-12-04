@@ -95,7 +95,7 @@ func runDevReq(ctx context.Context, method, path string, q url.Values, body []by
 	if method == "POST" {
 		res, err = c.Post(ctx, path, q, body, flagIdem)
 	} else {
-		res, err = c.Get(ctx, path, q)
+		res, err = c.Get(ctx, path, q, flagIdem)
 	}
 	if err != nil {
 		return err
@@ -136,7 +136,7 @@ func loginDeveloper(cmd *cobra.Command) error {
 		return exitWith(api.ExitUsage, errors.New("bukan API key Developers: harus diawali ptbk_live_ (buat di developers.papertobillion.com → Console → API keys)"))
 	}
 	c := api.NewDev(cfg.Profile(flagProfile).DevAPI, key, flagTimeout)
-	res, err := c.Get(cmd.Context(), "/account", nil)
+	res, err := c.Get(cmd.Context(), "/account", nil, "")
 	if err != nil {
 		return err
 	}
@@ -167,8 +167,9 @@ Tagihan memakai Kredit Developers sesuai katalog; sesi yang sudah selesai juga d
 
 POST (-X POST --data '<JSON>' atau --data @file.json) hanya untuk /batch dan /quota/estimate.
 /quota/estimate gratis (perkiraan Kredit). /batch memotong Kredit: CLI meminta konfirmasi
-(--yes untuk lewati) dan selalu mengirim Idempotency-Key (otomatis, atau --idempotency-key),
-sehingga pengulangan saat jaringan putus tidak menagih dua kali.
+(--yes untuk lewati). Setiap panggilan, GET juga, membawa Idempotency-Key (otomatis, atau
+--idempotency-key) yang dipakai ulang saat retry, sehingga pengulangan saat jaringan putus
+tidak menagih dua kali.
 
 Contoh:
   ptb api /stocks/BBCA/orderflow -Q tf=5m -Q date=2026-11-27
@@ -244,6 +245,6 @@ func init() {
 	apiCmd.Flags().StringArrayVarP(&flagQuery, "query", "Q", nil, "parameter query key=value (boleh berulang)")
 	apiCmd.Flags().StringVarP(&flagMethod, "method", "X", "GET", "GET atau POST (POST hanya /batch dan /quota/estimate)")
 	apiCmd.Flags().StringVar(&flagData, "data", "", "body JSON untuk POST, atau @file.json")
-	apiCmd.Flags().StringVar(&flagIdem, "idempotency-key", "", "Idempotency-Key untuk POST (default otomatis untuk /batch)")
+	apiCmd.Flags().StringVar(&flagIdem, "idempotency-key", "", "Idempotency-Key (default otomatis untuk GET dan /batch; dipakai ulang saat retry)")
 	rootCmd.AddCommand(apiCmd, creditsCmd)
 }
