@@ -47,7 +47,7 @@ var fromFlag = flagSpec{Name: "from", Usage: "tanggal awal YYYY-MM-DD"}
 var toFlag = flagSpec{Name: "to", Usage: "tanggal akhir YYYY-MM-DD"}
 var limitFlag = flagSpec{Name: "limit", Usage: "jumlah baris"}
 
-const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas."
+const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas."
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
@@ -132,8 +132,12 @@ var specs = []dataSpec{
 			}
 			return "/scripless/summary"
 		}},
-	{Use: "watchlist", Short: "Watchlist kamu (bintang di web)", Tool: "ptb_get_watchlist",
+	{Use: "watchlist", Short: "Watchlist kamu (bintang di web; lihat: Prime/Lite, ubah: Prime)", Tool: "ptb_get_watchlist",
 		Path: func(a []string, q url.Values) string { return "/me/watchlist" }},
+	{Use: "calendar", Short: "Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis)", Tool: "ptb_get_calendar",
+		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31",
+		Flags:   []flagSpec{{Name: "from", Usage: "tanggal awal YYYY-MM-DD (wajib)"}, {Name: "to", Usage: "tanggal akhir YYYY-MM-DD (wajib, rentang maks 370 hari)"}},
+		Path:    func(a []string, q url.Values) string { return "/calendar" }},
 	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results",
 		Flags: []flagSpec{{Name: "year", Usage: "tahun"}, {Name: "month", Usage: "bulan 1–12"}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
@@ -183,8 +187,9 @@ var specs = []dataSpec{
 		Path:  live("orderflow")},
 	{Use: "big-trades <SYMBOL>", Short: "Big Trade: order terbesar", Tool: "ptb_get_big_trades", NArgs: 1, Paid: "big-trades", Long: "Order terbesar satu sesi." + paidNote,
 		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Usage: "nilai minimum (Rp)"}, limitFlag}, Path: live("big-trades")},
-	{Use: "book-events <SYMBOL>", Short: "Wall yang dicabut/diserap di order book (hari ini)", Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: "Book Events hanya untuk sesi hari ini." + paidNote,
-		Flags: []flagSpec{{Name: "percentile", Usage: "80, 90, 95, 99"}, {Name: "min-drop", Query: "minDrop", Usage: "30, 50, 70"}}, Path: live("book-events")},
+	{Use: "book-events <SYMBOL>", Short: "Wall yang dicabut/diserap di order book", Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: "Wall di order book yang dicabut atau diserap: harga, sisi, lot, waktu." + paidNote,
+		Example: "  ptb book-events BBCA\n  ptb book-events BBCA --date 2026-12-02   # sesi selesai, gratis",
+		Flags:   []flagSpec{dateFlag, {Name: "percentile", Usage: "80, 90, 95, 99"}, {Name: "min-drop", Query: "minDrop", Usage: "30, 50, 70"}}, Path: live("book-events")},
 	{Use: "auction-hub <SYMBOL>", Short: "Auction Hub: pre-opening dan pre-closing", Tool: "ptb_get_auction_hub", NArgs: 1, Paid: "auction-hub", Long: "Lelang pembukaan dan penutupan." + paidNote,
 		Flags: []flagSpec{dateFlag}, Path: live("auction-hub")},
 	{Use: "volume-profile <SYMBOL>", Short: "Volume Profile: POC, value area, HVN/LVN", Tool: "ptb_get_volume_profile", NArgs: 1, Paid: "volume-profile", Long: "Volume pada tiap harga." + paidNote,
@@ -258,7 +263,7 @@ func runData(ctx context.Context, s dataSpec, args []string, path string, q url.
 	}
 	opts := api.Options{}
 	date := q.Get("date")
-	if s.Paid != "" && (date == "" || date == wibToday() || s.Paid == "book-events") {
+	if s.Paid != "" && (date == "" || date == wibToday()) {
 		if opts, err = confirmPaid(ctx, c, s, upper(args[0]), date); err != nil {
 			return err
 		}

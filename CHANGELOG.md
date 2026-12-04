@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.0 — 2026-12-04
+- Selaras dengan MCP member PTB. Perintah baru:
+  - `ptb alert list|create|update|delete` (Alert Autopilot, Prime): create dan `update --resume` wajib
+    `--accept-cost` — gratis dibuat, 2 token per notifikasi terpicu; update/delete minta konfirmasi.
+  - `ptb notifications list|read` (Prime).
+  - `ptb journal thesis list|save|close` dan `ptb journal profile get|save` (Prime); perubahan minta konfirmasi.
+  - `ptb watchlist add|remove` (Prime, minta konfirmasi).
+  - `ptb calendar` dan `ptb episode get|reveal` (Prime/Lite, gratis).
+  - `ptb api -X POST --data` untuk `/batch` (konfirmasi + Idempotency-Key otomatis) dan `/quota/estimate`.
+- `ptb book-events --date`: sesi yang sudah selesai gratis (dulu hanya sesi hari ini).
+- Label akses `account` di `ptb tools list` kini "Prime/Lite". README: batas sesi selesai 5 hari bursa,
+  perintah Prime/Lite dipisah dari yang khusus Prime.
+
 ## v0.2.2 — 2026-12-03
 - Dokumentasi dan teks bantuan disesuaikan dengan akses server saat ini: Jurnal terbuka untuk member Prime aktif,
   `ptb index-flow` gratis untuk Prime dan Lite, `ptb extreme-results` khusus admin.

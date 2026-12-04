@@ -101,7 +101,7 @@ type catalogTool struct {
 	Command string `json:"command,omitempty"`
 }
 
-var accessLabel = map[string]string{"sinyal": "Prime aktif", "token": "Punya token", "account": "Semua member", "member": "Prime/Lite (gratis)"}
+var accessLabel = map[string]string{"sinyal": "Prime aktif", "token": "Punya token", "account": "Prime/Lite", "member": "Prime/Lite (gratis)"}
 
 func commandFor(tool string) string {
 	for _, s := range specs {
@@ -120,6 +120,40 @@ func commandFor(tool string) string {
 		return "ptb tokens balance"
 	case "ptb_get_usage_history":
 		return "ptb billing history"
+	case "ptb_get_guide":
+		return "ptb guide"
+	case "ptb_alert_list":
+		return "ptb alert list"
+	case "ptb_alert_create":
+		return "ptb alert create"
+	case "ptb_alert_update":
+		return "ptb alert update"
+	case "ptb_alert_delete":
+		return "ptb alert delete"
+	case "ptb_get_notifications":
+		return "ptb notifications list"
+	case "ptb_mark_notifications_read":
+		return "ptb notifications read"
+	case "ptb_journal_read":
+		return "ptb journal read"
+	case "ptb_journal_write":
+		return "ptb journal write"
+	case "ptb_thesis_list":
+		return "ptb journal thesis list"
+	case "ptb_thesis_save":
+		return "ptb journal thesis save"
+	case "ptb_thesis_close":
+		return "ptb journal thesis close"
+	case "ptb_profile_get":
+		return "ptb journal profile get"
+	case "ptb_profile_save":
+		return "ptb journal profile save"
+	case "ptb_watchlist_update":
+		return "ptb watchlist add|remove"
+	case "ptb_episode_get":
+		return "ptb episode get"
+	case "ptb_episode_reveal":
+		return "ptb episode reveal"
 	}
 	return ""
 }
@@ -146,7 +180,7 @@ func loadCatalog(cmd *cobra.Command) ([]catalogTool, error) {
 }
 
 var toolsListCmd = &cobra.Command{
-	Use: "list", Short: "Semua tool dengan akses dan tarifnya", Args: cobra.NoArgs,
+	Use: "list", Short: "Semua tool dengan akses dan tarifnya (Prime/Lite)", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		tools, err := loadCatalog(cmd)
 		if err != nil {

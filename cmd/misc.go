@@ -203,6 +203,10 @@ const agentText = `PTB CLI untuk agen AI
   server menolak (BUDGET_EXCEEDED, exit 5) bila perkiraan melebihi batas, sebelum token dipotong.
 - Kode keluar: 0 ok, 2 argumen salah, 3 perlu login, 4 tidak punya akses, 5 token kurang/batas,
   6 pasar tutup/riwayat, 7 rate limit, 8 jaringan/server, 10 dibatalkan.
+- Perintah yang mengubah data (alert update/delete, watchlist add/remove, journal write, journal thesis
+  save/close, journal profile save) minta konfirmasi; tanpa terminal butuh --yes. Tanyakan user dulu.
+- Alert Autopilot: setiap notifikasi terpicu memotong 2 token. ptb alert create dan
+  ptb alert update --resume wajib --accept-cost; minta persetujuan user atas biaya itu.
 - Jangan pernah menampilkan atau menyimpan PTB_API_KEY.
 `
 

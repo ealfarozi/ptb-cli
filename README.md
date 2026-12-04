@@ -63,6 +63,8 @@ ptb login --api-key          # tempel key ptbk_live_ dari Console Developers
 ptb credits                  # saldo Kredit
 ptb api /stocks/BBCA/orderflow -Q tf=5m
 ptb api /market/net-flow -Q sort=net_value -Q limit=20 -o json
+ptb api -X POST /quota/estimate --data @batch.json   # perkiraan Kredit, gratis
+ptb api -X POST /batch --data @batch.json            # minta konfirmasi, Idempotency-Key otomatis
 ```
 
 `PTB_API_KEY=ptbk_live_…` juga mengaktifkan mode developer. Login terakhir menjadi mode bawaan;
@@ -91,15 +93,27 @@ Gratis untuk member Prime aktif:
 | `ptb stock ADRO --full` | Profil saham |
 | `ptb corporate-action BBCA` | Aksi korporasi |
 | `ptb scripless --mode top` | Scripless |
-| `ptb watchlist` | Watchlist kamu |
+| `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Ubah Watchlist (sama dengan ★ di web, maks 200 saham); minta konfirmasi |
+| `ptb alert list` | Daftar alert Autopilot, status, dan kuota (maks 5 aktif) |
+| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Buat alert Autopilot (price, big_trade, close_bars, delta, giveback, foreign_net, broker_net, thesis). Gratis dibuat, **2 token per notifikasi terpicu**; wajib `--accept-cost` |
+| `ptb alert update <ID> --pause` / `--resume --accept-cost` / `--price …` | Jeda, aktifkan lagi (2 token per notifikasi, wajib `--accept-cost`), atau ubah parameter; minta konfirmasi |
+| `ptb alert delete <ID>` | Hapus alert (permanen); minta konfirmasi |
+| `ptb notifications list --unread` / `ptb notifications read --all` | Notifikasi lonceng dan tandai dibaca |
 | `ptb journal read summary --from … --to …` | Baca Jurnal trading (akun, transaksi, P&L, episode, analitik, catatan, playbook, review) |
 | `ptb journal write create-note --data '{…}'` | Ubah Jurnal; selalu minta konfirmasi (`--yes` untuk lewati), tidak mengirim order |
-| `ptb guide [fitur]` | Panduan fitur PTB (cara pakai, istilah, biaya token) |
+| `ptb journal thesis list` / `save` / `close <ID>` | Tesis trading di Jurnal; `save` dan `close` minta konfirmasi |
+| `ptb journal profile get` / `save --style swing --risk-pct 1` | Profil trading & persona analis AI; `save` minta konfirmasi |
 
 Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 
 | Perintah | Isi |
 |---|---|
+| `ptb account status`, `ptb tokens balance`, `ptb billing history` | Akun, saldo token, riwayat pemakaian token (90 hari) |
+| `ptb watchlist` | Lihat Watchlist kamu |
+| `ptb guide [fitur]` | Panduan fitur PTB (cara pakai, istilah, biaya token) |
+| `ptb tools list` / `ptb tools describe <tool>` | Semua tool dengan akses dan tarifnya |
+| `ptb calendar --from 2026-12-01 --to 2026-12-31` | Kalender bursa BEI: hari bursa, libur, jam sesi, settlement T+2 |
+| `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Kuis latihan membaca chart dari data historis |
 | `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
 
 Khusus admin (dibatasi server):
@@ -108,12 +122,12 @@ Khusus admin (dibatasi server):
 |---|---|
 | `ptb extreme-results` | Kalender extreme results |
 
-Memotong token untuk **sesi hari ini** (sesi yang sudah selesai gratis, riwayat 180 hari):
+Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
 
 | Perintah | Tarif |
 |---|---|
 | `ptb orderflow BBCA` | 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token (sama dengan Play di web) |
-| `ptb volume-profile`, `ptb big-trades`, `ptb done-trades`, `ptb auction-hub`, `ptb book-events` | sama dengan Order Flow; transaksi yang sudah dibayar tidak ditagih lagi |
+| `ptb volume-profile`, `ptb big-trades`, `ptb done-trades`, `ptb auction-hub`, `ptb book-events` (juga `--date`) | sama dengan Order Flow; transaksi yang sudah dibayar tidak ditagih lagi |
 | `ptb heatmap BBCA --minutes 30` | 1 token per menit per saham |
 
 Data live tersedia di hari bursa, 08:55–16:16 WIB. Semua tool dan tarifnya: `ptb tools list`.

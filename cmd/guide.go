@@ -40,7 +40,7 @@ func has(list []string, v string) bool {
 
 var guideCmd = &cobra.Command{
 	Use:     "guide [FITUR]",
-	Short:   "Panduan fitur PTB (cara pakai, istilah, biaya token)",
+	Short:   "Panduan fitur PTB (cara pakai, istilah, biaya token; Prime/Lite)",
 	Long:    "Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap.",
 	Example: "  ptb guide\n  ptb guide net-flow",
 	Args:    cobra.MaximumNArgs(1),

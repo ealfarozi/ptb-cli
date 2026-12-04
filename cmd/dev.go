@@ -27,7 +27,13 @@ var (
 	flagAs     string
 	flagAPIKey bool
 	flagQuery  []string
+	flagMethod string
+	flagData   string
+	flagIdem   string
 )
+
+// postPaths are the only POST routes of the catalog the CLI sends.
+var postPaths = map[string]bool{"/batch": true, "/quota/estimate": true}
 
 // mode decides how a command bills: --as, then a Developers PTB_API_KEY,
 // then a member PTB_API_KEY, then the profile's last login.
@@ -77,11 +83,20 @@ func reportDevBilling(b api.DevBilling) {
 }
 
 func runDev(ctx context.Context, path string, q url.Values) error {
+	return runDevReq(ctx, "GET", path, q, nil)
+}
+
+func runDevReq(ctx context.Context, method, path string, q url.Values, body []byte) error {
 	c, _, err := devClient()
 	if err != nil {
 		return err
 	}
-	res, err := c.Get(ctx, path, q)
+	var res *api.DevResponse
+	if method == "POST" {
+		res, err = c.Post(ctx, path, q, body, flagIdem)
+	} else {
+		res, err = c.Get(ctx, path, q)
+	}
 	if err != nil {
 		return err
 	}
@@ -146,14 +161,21 @@ func loginDeveloper(cmd *cobra.Command) error {
 
 var apiCmd = &cobra.Command{
 	Use:   "api <path>",
-	Short: "Panggil endpoint GET PTB Developers API (mode developer, Kredit)",
-	Long: `Memanggil endpoint GET di katalog PTB API v1 dengan API key Developers (ptbk_live_).
+	Short: "Panggil endpoint PTB Developers API (mode developer, Kredit)",
+	Long: `Memanggil endpoint di katalog PTB API v1 dengan API key Developers (ptbk_live_).
 Tagihan memakai Kredit Developers sesuai katalog; sesi yang sudah selesai juga ditagih.
+
+POST (-X POST --data '<JSON>' atau --data @file.json) hanya untuk /batch dan /quota/estimate.
+/quota/estimate gratis (perkiraan Kredit). /batch memotong Kredit: CLI meminta konfirmasi
+(--yes untuk lewati) dan selalu mengirim Idempotency-Key (otomatis, atau --idempotency-key),
+sehingga pengulangan saat jaringan putus tidak menagih dua kali.
 
 Contoh:
   ptb api /stocks/BBCA/orderflow -Q tf=5m -Q date=2026-11-27
   ptb api /market/net-flow -Q sort=net_value -Q limit=20
-  ptb api /account/balance`,
+  ptb api /account/balance
+  ptb api -X POST /quota/estimate --data '{"items":[{"id":"a","path":"/market/eod","params":{"date":"2026-11-27"}}]}'
+  ptb api -X POST /batch --data @batch.json --yes`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		path := args[0]
@@ -168,7 +190,42 @@ Contoh:
 			}
 			q.Add(k, v)
 		}
-		return runDev(cmd.Context(), path, q)
+		method := strings.ToUpper(flagMethod)
+		switch method {
+		case "", "GET":
+			if flagData != "" {
+				return exitWith(api.ExitUsage, errors.New("--data hanya untuk -X POST"))
+			}
+			return runDev(cmd.Context(), path, q)
+		case "POST":
+		default:
+			return exitWith(api.ExitUsage, fmt.Errorf("metode %q tidak didukung (GET atau POST)", flagMethod))
+		}
+		clean := "/" + strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(path, "/"), "v1"), "/")
+		if !postPaths[clean] {
+			return exitWith(api.ExitUsage, errors.New("POST hanya untuk /batch dan /quota/estimate"))
+		}
+		raw := flagData
+		if strings.HasPrefix(raw, "@") {
+			b, err := os.ReadFile(raw[1:])
+			if err != nil {
+				return exitWith(api.ExitUsage, err)
+			}
+			raw = string(b)
+		}
+		var v map[string]interface{}
+		if err := json.Unmarshal([]byte(raw), &v); err != nil {
+			return exitWith(api.ExitUsage, fmt.Errorf("--data wajib objek JSON valid: %w", err))
+		}
+		if clean == "/batch" {
+			if flagIdem == "" {
+				flagIdem = api.NewIdempotencyKey()
+			}
+			if err := confirmChange("POST", "/v1/batch", []byte(raw), "Batch ini memotong Kredit Developers. Lanjutkan?", "dibatalkan, tidak ada Kredit yang dipotong"); err != nil {
+				return err
+			}
+		}
+		return runDevReq(cmd.Context(), "POST", clean, q, []byte(raw))
 	},
 }
 
@@ -185,5 +242,8 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&flagAs, "as", "", "paksa mode: member (token Play) atau developer (Kredit)")
 	loginCmd.Flags().BoolVar(&flagAPIKey, "api-key", false, "login mode developer dengan API key ptbk_live_ (dibaca dari stdin atau prompt)")
 	apiCmd.Flags().StringArrayVarP(&flagQuery, "query", "Q", nil, "parameter query key=value (boleh berulang)")
+	apiCmd.Flags().StringVarP(&flagMethod, "method", "X", "GET", "GET atau POST (POST hanya /batch dan /quota/estimate)")
+	apiCmd.Flags().StringVar(&flagData, "data", "", "body JSON untuk POST, atau @file.json")
+	apiCmd.Flags().StringVar(&flagIdem, "idempotency-key", "", "Idempotency-Key untuk POST (default otomatis untuk /batch)")
 	rootCmd.AddCommand(apiCmd, creditsCmd)
 }

@@ -45,6 +45,24 @@ func NewDev(base, key string, timeout time.Duration) *DevClient {
 
 // Get calls a GET path of the catalog (relative to /v1).
 func (c *DevClient) Get(ctx context.Context, path string, q url.Values) (*DevResponse, error) {
+	return c.Do(ctx, http.MethodGet, path, q, nil, "")
+}
+
+// Post sends a JSON body (e.g. /batch, /quota/estimate). With an idempotency
+// key a network failure is retried once with the same key, so the server
+// never charges twice.
+func (c *DevClient) Post(ctx context.Context, path string, q url.Values, body []byte, idem string) (*DevResponse, error) {
+	res, err := c.Do(ctx, http.MethodPost, path, q, body, idem)
+	var ne *Error
+	if err != nil && idem != "" && errors.As(err, &ne) && ne.Code == "NETWORK" && ctx.Err() == nil {
+		time.Sleep(time.Second)
+		return c.Do(ctx, http.MethodPost, path, q, body, idem)
+	}
+	return res, err
+}
+
+// Do calls one route of the catalog.
+func (c *DevClient) Do(ctx context.Context, method, path string, q url.Values, body []byte, idem string) (*DevResponse, error) {
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
 	}
@@ -53,9 +71,19 @@ func (c *DevClient) Get(ctx context.Context, path string, q url.Values) (*DevRes
 	if enc := q.Encode(); enc != "" {
 		u += "?" + enc
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	var rd io.Reader
+	if body != nil {
+		rd = strings.NewReader(string(body))
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u, rd)
 	if err != nil {
 		return nil, &Error{Code: "INVALID_ARGUMENT", Message: err.Error()}
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if idem != "" {
+		req.Header.Set("Idempotency-Key", idem)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Key)
 	req.Header.Set("Accept", "application/json")
