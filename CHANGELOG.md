@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 — 2026-12-07
+
+- Widget Workspace di terminal:
+  - `ptb book BBCA,TLKM [--follow]`: Order Book. Gratis untuk Prime dan Lite (sama dengan Workspace).
+  - `ptb rt BBCA,TLKM`: Running Trade live, gratis untuk Prime dan Lite.
+  - `ptb rt BBCA --big --max-tokens N`: Big Trade (≥ p99 hari ini). Biaya awal 1 token per 1.000 transaksi
+    hari ini, lalu 1 token/detik, ditagih server sebelum data dikirim. Wajib `--max-tokens`; stream berhenti
+    sendiri di batas itu atau saat token habis.
+  - Mode developer (`--as developer` / key `ptbk_live_`): lewat WebSocket `/v1/stream` dengan tarif Kredit
+    API. Stream berbayar wajib `--max-tokens` (dibaca sebagai Kredit), dan koneksi ditutup saat batas tercapai.
+
 ## v0.3.1 — 2026-12-04
 
 - Biaya live yang belum pasti kini dibatasi angka perkiraan minimal (`max_tokens`); `--yes` tanpa `--max-tokens` ditolak bila perkiraan belum pasti.
