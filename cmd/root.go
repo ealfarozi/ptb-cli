@@ -203,10 +203,10 @@ func reportError(w io.Writer, err error, exit int) {
 			e.Code = "ERROR"
 		}
 		b, _ := json.Marshal(map[string]any{"error": e})
-		fmt.Fprintln(w, string(b))
+		_, _ = fmt.Fprintln(w, string(b))
 		return
 	}
-	fmt.Fprintln(w, ui.Fail(err.Error()))
+	_, _ = fmt.Fprintln(w, ui.Fail(err.Error()))
 }
 
 func init() {

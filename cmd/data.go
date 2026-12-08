@@ -378,7 +378,7 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 			continue
 		}
 		if f.Deprecated != "" {
-			fmt.Fprintf(cmd.ErrOrStderr(), "peringatan: --%s usang dan akan dihapus; %s\n", f.Name, f.Deprecated)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "peringatan: --%s usang dan akan dihapus; %s\n", f.Name, f.Deprecated)
 		}
 		if err := f.validate(v); err != nil {
 			return nil, nil, usageErr(err)

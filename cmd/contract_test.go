@@ -140,7 +140,7 @@ func TestExecuteExitCodesAndEnvelope(t *testing.T) {
 			s = status["/watchlist"]
 		}
 		w.WriteHeader(s.http)
-		w.Write([]byte(s.body))
+		_, _ = w.Write([]byte(s.body))
 	}))
 	defer srv.Close()
 	var out strings.Builder
