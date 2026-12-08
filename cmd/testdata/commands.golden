@@ -1,0 +1,295 @@
+ptb  # ptb
+    --as string=""  paksa mode: member (token Play) atau developer (Kredit)
+    --max-tokens int64="0"  batas token per perintah, ditegakkan server (0 = tanpa batas)
+    --no-animations bool="false"  tanpa animasi
+    --no-banner bool="false"  tanpa banner PTB
+    --no-color bool="false"  tanpa warna
+    --output -o string=""  format output: table, json, csv, ndjson
+    --plain bool="false"  teks polos tanpa glyph khusus dan animasi
+    --profile string="default"  profil akun
+    --quiet -q bool="false"  tanpa pesan informasi di stderr
+    --timeout duration="1m0s"  batas waktu per permintaan
+    --verbose bool="false"  tampilkan detail permintaan di stderr
+    --yes -y bool="false"  langsung lanjutkan perintah berbayar tanpa konfirmasi
+ptb account [group]  # account
+ptb account status  # status
+ptb agent [group]  # agent
+ptb agent instructions  # instructions
+ptb alert [group]  # alert
+ptb alert create  # create <KIND> <SYMBOL>
+    --accept-cost bool="false"  setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)
+    --bars int="0"  close_bars: N bar berturut (≤20); delta: jendela N bar (≤60)
+    --broker string=""  broker_net: kode broker
+    --condition string=""  price: crossing|crossing_up|crossing_down|greater|less; close_bars/delta: greater|less; foreign_net: flip|negative_streak; broker_net: flip_sell|flip_buy
+    --conditions string=""  thesis: 1–3 kondisi EOD, JSON mis. '[{"kind":"foreign_net","condition":"flip"}]'
+    --days int="0"  foreign_net negative_streak: N hari (2–20)
+    --expires-days int="0"  umur alert dalam hari (default dan maks 30)
+    --min-value int64="0"  big_trade: nilai minimum satu order agresif (Rp, ≥ 1.000.000)
+    --mode string=""  thesis: any atau all
+    --note string=""  catatan yang ikut di notifikasi (maks 300)
+    --price float64="0"  price/close_bars: level harga
+    --ref-price float64="0"  giveback: harga referensi (kosong = puncak sejak dibuat)
+    --side string=""  big_trade: BUY atau SELL (kosong = keduanya)
+    --tf string=""  close_bars/delta: timeframe 1m, 5m, 15m, 1H
+    --thesis-id string=""  thesis: id tesis di jurnal (opsional)
+    --threshold float64="0"  delta: rasio −1..1; giveback: persen turun (mis. 5)
+    --trigger string=""  once (default) atau once_day
+ptb alert delete  # delete <ID>
+ptb alert list  # list
+    --all bool="false"  termasuk alert chart Order Flow (default hanya Autopilot)
+    --symbol string=""  filter kode saham
+ptb alert update  # update <ID>
+    --accept-cost bool="false"  setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)
+    --bars int="0"  close_bars: N bar berturut (≤20); delta: jendela N bar (≤60)
+    --broker string=""  broker_net: kode broker
+    --condition string=""  price: crossing|crossing_up|crossing_down|greater|less; close_bars/delta: greater|less; foreign_net: flip|negative_streak; broker_net: flip_sell|flip_buy
+    --conditions string=""  thesis: 1–3 kondisi EOD, JSON mis. '[{"kind":"foreign_net","condition":"flip"}]'
+    --days int="0"  foreign_net negative_streak: N hari (2–20)
+    --expires-days int="0"  umur alert dalam hari (default dan maks 30)
+    --min-value int64="0"  big_trade: nilai minimum satu order agresif (Rp, ≥ 1.000.000)
+    --mode string=""  thesis: any atau all
+    --note string=""  catatan yang ikut di notifikasi (maks 300)
+    --pause bool="false"  jeda alert
+    --price float64="0"  price/close_bars: level harga
+    --ref-price float64="0"  giveback: harga referensi (kosong = puncak sejak dibuat)
+    --resume bool="false"  aktifkan lagi (wajib --accept-cost)
+    --side string=""  big_trade: BUY atau SELL (kosong = keduanya)
+    --tf string=""  close_bars/delta: timeframe 1m, 5m, 15m, 1H
+    --thesis-id string=""  thesis: id tesis di jurnal (opsional)
+    --threshold float64="0"  delta: rasio −1..1; giveback: persen turun (mis. 5)
+    --trigger string=""  once (default) atau once_day
+ptb api  # api <path>
+    --data string=""  body JSON untuk POST, atau @file.json
+    --idempotency-key string=""  Idempotency-Key (default otomatis untuk GET dan /batch; dipakai ulang saat retry)
+    --method -X string="GET"  GET atau POST (POST hanya /batch dan /quota/estimate)
+    --query -Q stringArray="[]"  parameter query key=value (boleh berulang)
+ptb auction-hub  # auction-hub <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+ptb auth [group]  # auth
+ptb auth login  # login
+    --api-key bool="false"  login mode developer dengan API key ptbk_live_ (dibaca dari stdin atau prompt)
+    --no-browser bool="false"  jangan buka browser otomatis; tampilkan URL saja
+ptb auth logout  # logout
+    --all-devices bool="false"  tampilkan cara mencabut semua perangkat
+ptb auth status  # status
+ptb big-trades  # big-trades <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–100, default 30)
+    --min-value int=""  nilai minimum (Rp) (≥ 0)
+ptb billing [group]  # billing
+ptb billing estimate  # estimate <TOOL> <SYMBOL>
+    --date string=""  tanggal YYYY-MM-DD (kosong = hari ini)
+ptb billing history  # history
+    --days int="0"  rentang hari ke belakang (1–90, default 7)
+    --limit int="0"  jumlah baris (1–100, default 30)
+ptb book  # book <SYMBOL...>
+    --depth int="5"  jumlah level harga per sisi (maks 10)
+    --follow -f bool="false"  terus perbarui sampai Ctrl+C
+ptb book-events  # book-events <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --min-drop enum=""  penurunan wall minimum % (30|50|70, default 50)
+    --percentile enum=""  ukuran wall minimum (80|90|95|99, default 90)
+ptb broker [group]  # broker
+ptb broker activity  # activity <BROKER>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --limit int=""  jumlah baris (1–50, default 10)
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb broker foreign-list  # foreign-list
+ptb broker inventory  # inventory <SYMBOL...>
+    --brokers string=""  kode broker dipisah koma
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb broker net-position  # net-position <SYMBOL>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
+    --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
+ptb broker price  # price <SYMBOL>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb broker stalker  # stalker <BROKER>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb broker summary  # summary <SYMBOL>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb broker top  # top
+    --days enum=""  hari BURSA terakhir (jendela ranking, bukan rentang --from/--to) (1|5|20, default 5)
+    --limit int=""  jumlah baris (1–20, default 8)
+    --type enum=""  jenis broker (all|foreign|domestic, default all)
+ptb broker-stalker [hidden]  # broker-stalker <BROKER>
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb bubbles  # bubbles
+    --window string=""  jendela waktu, mis. 1D (bukan rentang tanggal) (default 1D)
+ptb calendar  # calendar
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
+    --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
+ptb config [group]  # config
+ptb config get  # get <KEY>
+ptb config list  # list
+ptb config reset  # reset <KEY>
+ptb config set  # set <KEY> <VALUE>
+ptb corporate-action  # corporate-action [SYMBOL]
+    --limit int=""  jumlah baris (1–100, default 30)
+ptb credits  # credits
+ptb doctor  # doctor
+ptb done-trades  # done-trades <SYMBOL>
+    --broker string=""  kode broker
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --from-time time=""  jam mulai HH:MM WIB
+    --limit int=""  jumlah baris (1–200, default 50)
+    --min-value int=""  nilai minimum (Rp) (≥ 0)
+    --offset int=""  lewati sekian transaksi (isi nextOffset untuk halaman berikutnya) (≥ 0)
+    --side enum=""  sisi agresor (buy|sell)
+    --to-time time=""  jam akhir HH:MM WIB
+ptb episode [group]  # episode
+ptb episode get  # get
+    --difficulty string=""  easy, medium (default), hard
+    --mode string=""  chart_cut, breakout, red_flag, blind (wajib)
+    --symbol string=""  kode saham (kosong = acak dari saham likuid)
+ptb episode reveal  # reveal <EPISODE_ID> <PILIHAN>
+    --reason string=""  alasan pilihanmu (dipakai menilai proses)
+ptb exit-codes [group]  # exit-codes
+ptb extreme-results [hidden]  # extreme-results
+    --month int=""  bulan kalender (1–12)
+    --year int=""  tahun kalender (2000–2100)
+ptb foreign-flow  # foreign-flow
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb guide  # guide [FITUR]
+ptb heatmap  # heatmap <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --depth int=""  level bid/ask (1–10, default 5)
+    --minutes int=""  menit terakhir sebelum sekarang (jendela, bukan rentang tanggal) (1–120, default 30)
+ptb index  # index [CODE]
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb index-flow  # index-flow [CODE]
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --step enum=""  lebar bucket detik; 1–30 khusus hari ini (1|5|10|30|60|180|300|900|1800|3600, default 60)
+ptb index-ptb  # index-ptb
+ptb journal [group]  # journal
+ptb journal profile [group]  # profile
+ptb journal profile get  # get
+ptb journal profile save  # save
+    --fee-buy-pct float64="0"  fee beli, %
+    --fee-sell-pct float64="0"  fee jual, %
+    --horizon string=""  mis. "1-4 minggu"
+    --max-positions int="0"  jumlah posisi maksimal
+    --risk-pct float64="0"  risiko default per trade, % modal
+    --rule stringArray="[]"  aturan untuk analis AI (boleh berulang; menggantikan daftar lama)
+    --style string=""  scalping, intraday, swing, position, investing
+    --tone string=""  gaya bahasa analis AI
+ptb journal read  # read <RESOURCE>
+    --accounts string=""  ID akun dipisah koma
+    --date string=""  YYYY-MM-DD untuk daily-day
+    --dim string=""  analytics: symbol, playbook, tag, month
+    --from string=""  awal rentang YYYY-MM-DD
+    --id string=""  ID event/episode
+    --status string=""  episodes: open / closed
+    --to string=""  akhir rentang YYYY-MM-DD
+    --type string=""  reviews: jenis review
+    --void bool="false"  events: ikut tampilkan event yang dibatalkan
+    --week string=""  reviews-weekly: mis. 2026-W48
+ptb journal thesis [group]  # thesis
+ptb journal thesis close  # close <ID>
+    --reason string=""  alasan penutupan / pelajaran
+    --status string="closed"  closed atau invalidated
+    --version int="0"  version terakhir (wajib)
+ptb journal thesis list  # list
+    --status string=""  open, closed, atau invalidated (kosong = semua)
+ptb journal thesis save  # save
+    --data string=""  isi JSON tambahan, atau @file.json
+    --id string=""  id tesis yang diubah (kosong = tesis baru)
+    --reason string=""  alasan / isi tesis
+    --review-date string=""  tanggal review YYYY-MM-DD
+    --symbol string=""  kode saham
+    --title string=""  judul (maks 120)
+    --version int="0"  version terakhir (wajib saat mengubah)
+ptb journal write  # write <ACTION>
+    --data string=""  isi JSON, atau @file.json
+    --date string=""  YYYY-MM-DD untuk save-daily
+    --id string=""  ID akun/event/catatan/playbook
+ptb login  # login
+    --api-key bool="false"  login mode developer dengan API key ptbk_live_ (dibaca dari stdin atau prompt)
+    --no-browser bool="false"  jangan buka browser otomatis; tampilkan URL saja
+ptb logout  # logout
+    --all-devices bool="false"  tampilkan cara mencabut semua perangkat
+ptb most-active  # most-active
+    --by enum=""  urutan (value|volume|freq|gainer|loser, default value)
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–200, default 50)
+ptb net-flow  # net-flow [SYMBOL...]
+    --limit int=""  jumlah baris (1–100, default 20)
+    --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value, default net)
+    --symbols string="" [hidden]  kode saham dipisah koma
+ptb notifications aliases=notif [group]  # notifications
+ptb notifications list  # list
+    --limit int="0"  jumlah notifikasi (default 20, maks 100)
+    --unread bool="false"  hanya yang belum dibaca
+ptb notifications read  # read [ID...]
+    --all bool="false"  tandai semua dibaca
+ptb orderflow  # orderflow <SYMBOL>
+    --bars int=""  jumlah bar terakhir (1–120, default 48)
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --tf enum=""  timeframe (1m|3m|5m|15m|30m|1H, default 5m)
+ptb output [group]  # output
+ptb picks [group]  # picks
+ptb picks history  # history
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb picks today  # today
+ptb premarket  # premarket
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–50, default 10)
+    --slot time=""  slot waktu HH:MM, mis. 08:59
+ptb rt aliases=running-trade  # rt <SYMBOL...>
+    --backlog int="20"  developer: jumlah trade terakhir saat mulai (ditagih 5 Kredit/1.000)
+    --big bool="false"  hanya Big Trade (≥ p99), berbayar
+ptb screener  # screener
+    --broker string=""  filter kode broker
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --extreme bool="false"  hanya saham extreme list
+    --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
+    --limit int=""  jumlah baris (1–500, default 100)
+    --page int=""  halaman (≥ 1, default 1)
+    --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
+ptb scripless  # scripless [TICKER]
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --limit int=""  jumlah baris (1–100)
+    --metric enum=""  untuk top (lot|frequency, default lot)
+    --mode enum=""  tampilan (summary|top|ticker|history, default summary)
+    --period enum=""  untuk top (jendela, bukan rentang tanggal) (1D|30D|3M|6M|YTD)
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb stock  # stock <SYMBOL>
+    --full bool="false"  data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)
+ptb tokens [group]  # tokens
+ptb tokens balance  # balance
+ptb tools [group]  # tools
+ptb tools describe  # describe <TOOL|PERINTAH>
+ptb tools list  # list
+ptb update  # update
+ptb update check  # check
+ptb version  # version
+ptb volume-profile  # volume-profile <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --from-time time=""  jam mulai HH:MM WIB
+    --to-time time=""  jam akhir HH:MM WIB
+ptb watchlist  # watchlist
+ptb watchlist add  # add <SYMBOL...>
+ptb watchlist remove  # remove <SYMBOL...>
+ptb whoami  # whoami

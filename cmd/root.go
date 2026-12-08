@@ -106,15 +106,20 @@ func setup(cmd *cobra.Command) error {
 func Execute() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	return execute(ctx, os.Stderr)
+	return execute(ctx, os.Args[1:], os.Stderr)
 }
 
-// execute runs rootCmd (args set by the caller or os.Args) and reports the
-// error on w: the json envelope with -o json/ndjson, else a human line.
-func execute(ctx context.Context, w io.Writer) int {
+// execute runs rootCmd with args and reports the error on w: the json
+// envelope with -o json/ndjson, else a human line.
+func execute(ctx context.Context, args []string, w io.Writer) int {
+	rootCmd.SetArgs(args)
 	err := rootCmd.ExecuteContext(ctx)
 	if err == nil {
 		return 0
+	}
+	if flagOutput == "" {
+		// Parsing stopped before -o was read (unknown command/flag).
+		flagOutput = outputFromArgs(args)
 	}
 	code := exitCodeOf(ctx, err)
 	reportError(w, err, code)
@@ -136,6 +141,21 @@ func exitCodeOf(ctx context.Context, err error) int {
 		return api.ExitUsage
 	}
 	return api.ExitGeneric
+}
+
+// outputFromArgs finds -o/--output in raw args.
+func outputFromArgs(args []string) string {
+	for i, a := range args {
+		switch {
+		case (a == "-o" || a == "--output") && i+1 < len(args):
+			return args[i+1]
+		case strings.HasPrefix(a, "--output="):
+			return strings.TrimPrefix(a, "--output=")
+		case strings.HasPrefix(a, "-o") && len(a) > 2:
+			return strings.TrimPrefix(strings.TrimPrefix(a, "-o"), "=")
+		}
+	}
+	return ""
 }
 
 // isCobraUsage recognises cobra's own (English) usage errors.
