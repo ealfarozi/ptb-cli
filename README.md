@@ -54,6 +54,9 @@ ptb tokens balance     # saldo token
 ptb logout             # hapus sesi lokal + cabut di server
 ```
 
+`ptb login`, `ptb logout`, dan `ptb whoami` adalah perintah utama; grup `ptb auth login|logout|status` adalah aliasnya.
+Sejak v0.5.0 `ptb status` tidak ada lagi (dulu alias `whoami`, bentrok dengan `ptb auth status`).
+
 ### Mode developer (Kredit)
 
 Untuk PTB Developers API (tagihan Kredit, tarif katalog, rate limit paket):
@@ -79,14 +82,14 @@ Gratis untuk member Prime aktif:
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
 | `ptb broker net-position BBCA --from … --to …` | Posisi bersih broker per hari |
-| `ptb broker inventory BBCA,TLKM --from … --to …` | Inventory broker |
+| `ptb broker inventory BBCA TLKM --from … --to …` | Inventory broker (`BBCA,TLKM` juga boleh) |
 | `ptb broker activity AK --from … --to …` | Saham yang paling dibeli/dijual satu broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Broker teraktif: nilai beli + jual terbesar 1/5/20 hari bursa terakhir |
 | `ptb broker foreign-list` | Daftar broker asing |
 | `ptb broker price BBCA` | Harga harian untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar |
-| `ptb net-flow --sort haka` | Net Flow HAKA/HAKI |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham) |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
 | `ptb index IHSG` | Indeks |
@@ -116,12 +119,6 @@ Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | Kalender bursa BEI: hari bursa, libur, jam sesi, settlement T+2 |
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Kuis latihan membaca chart dari data historis |
 | `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
-
-Khusus admin (dibatasi server):
-
-| Perintah | Isi |
-|---|---|
-| `ptb extreme-results` | Kalender extreme results (khusus admin) |
 
 Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
 
@@ -160,19 +157,43 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
 
 ## Output untuk skrip dan agen AI
 
-`--output json|csv|ndjson` menghasilkan stdout yang bersih tanpa warna, spinner, atau banner; pesan ada di stderr. Panduan untuk agen: `ptb agent instructions`.
+`--output json|csv|ndjson` menghasilkan stdout yang bersih tanpa warna, spinner, atau banner; pesan ada di stderr. Panduan untuk agen: `ptb agent instructions`. Ringkasan di terminal: `ptb help output` dan `ptb help exit-codes`.
+
+**Kontrak mesin (stabil sejak v0.5.0):**
+
+- `-o json`: isi `data` dari jawaban server apa adanya (hanya diindentasi ulang; amplop `success` dilepas).
+- `-o ndjson` / `-o csv`: satu baris per elemen larik terbesar di `data` (atau `data` itu sendiri bila bukan larik). Ini turunan, bukan passthrough.
+- `-o table`: untuk manusia; bentuknya boleh berubah, jangan di-parse.
+- Galat dengan `-o json`/`ndjson` ditulis ke **stderr** sebagai satu baris `{"error":{"code":"…","message":"…"}}`.
+  `code` adalah kontrak: kode dari server diteruskan apa adanya (`NO_ACCESS`, `INSUFFICIENT_TOKENS`, `BUDGET_EXCEEDED`, …);
+  galat lokal memakai `INVALID_ARGUMENT`, `AUTH_REQUIRED`, `TOKENS_REQUIRED`, `CANCELLED`, `NETWORK`, `ERROR`.
+  `message` teks manusia (Bahasa Indonesia) dan bisa berubah.
+
+**Tanggal dan rentang:** `--date YYYY-MM-DD` = satu sesi; `--from`/`--to` = rentang; `--days N` = singkatan rentang
+N hari kalender terakhir s.d. hari ini WIB (tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
+`from`/`to`, kecuali `ptb screener` dan `ptb broker net-position` (`startDate`/`endDate`). Flag yang artinya lain tetap:
+`heatmap --minutes` (jendela menit terakhir), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (hari bursa).
+
+**Daftar saham:** `ptb book BBCA,TLKM` sama dengan `ptb book BBCA TLKM`; berlaku juga untuk `rt`, `net-flow`,
+`broker inventory`, `watchlist add|remove`. `net-flow --symbols` masih jalan sebagai alias usang (ada peringatan di stderr).
+
+**Validasi:** nilai flag diperiksa sebelum permintaan dikirim: angka (`--limit`, `--bars`, …) dengan rentangnya,
+tanggal `YYYY-MM-DD`, jam `HH:MM`, dan pilihan tetap (`--tf`, `--sort`, …). Salah = exit 2. Default dan batas
+`--limit` tiap perintah ada di `ptb <perintah> --help`, mis. `most-active` 50 (maks 200), `net-flow` 20 (maks 100),
+`screener` 100 (maks 500), `done-trades` 50 (maks 200), `broker top` 8 (maks 20).
 
 | Kode keluar | Arti |
 |---|---|
 | 0 | berhasil |
 | 1 | galat umum lainnya |
-| 2 | argumen salah |
+| 2 | argumen/flag salah (termasuk perintah atau flag tak dikenal) |
 | 3 | perlu login / sesi kedaluwarsa |
 | 4 | tidak punya akses (membership tidak aktif) |
-| 5 | token tidak cukup atau melebihi `--max-tokens` |
+| 5 | token tidak cukup, melebihi `--max-tokens`, atau perintah berbayar butuh `--yes` |
 | 6 | pasar tutup, riwayat lewat batas, atau data belum ada |
-| 7 | rate limit (120 permintaan/menit, 4 sekaligus) |
+| 7 | rate limit (120 permintaan/menit, 4 sekaligus) atau permintaan yang sama masih berjalan |
 | 8 | jaringan atau server |
+| 9 | dicadangkan (tidak dipakai) |
 | 10 | dibatalkan |
 
 ## Tampilan
