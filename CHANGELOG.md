@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 — belum rilis
+
+- `ptb extreme-results` disembunyikan dari bantuan dan daftar perintah (khusus admin; tetap berjalan untuk admin).
+
 ## v0.4.1 — 2026-12-08
 
 - `ptb broker top [--type all|foreign|domestic] [--days 1|5|20] [--limit 1-20]`: broker teraktif (nilai beli + jual

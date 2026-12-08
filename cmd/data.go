@@ -38,6 +38,7 @@ type dataSpec struct {
 	OptArgs int // optional positional args
 	Flags   []flagSpec
 	Paid    string // quote tool id when the call may charge tokens
+	Hidden  bool   // not listed in help (admin-only); still runs
 }
 
 func upper(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
@@ -138,7 +139,7 @@ var specs = []dataSpec{
 		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31",
 		Flags:   []flagSpec{{Name: "from", Usage: "tanggal awal YYYY-MM-DD (wajib)"}, {Name: "to", Usage: "tanggal akhir YYYY-MM-DD (wajib, rentang maks 370 hari)"}},
 		Path:    func(a []string, q url.Values) string { return "/calendar" }},
-	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results",
+	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results", Hidden: true,
 		Flags: []flagSpec{{Name: "year", Usage: "tahun"}, {Name: "month", Usage: "bulan 1–12"}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
 
@@ -221,7 +222,7 @@ func buildDataCmd(s dataSpec) *cobra.Command {
 	values := map[string]*string{}
 	bools := map[string]*bool{}
 	c := &cobra.Command{
-		Use: s.Use, Short: s.Short, Long: s.Long, Example: s.Example,
+		Use: s.Use, Short: s.Short, Long: s.Long, Example: s.Example, Hidden: s.Hidden,
 		Args: cobra.RangeArgs(s.NArgs, s.NArgs+s.OptArgs),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			q := url.Values{}
