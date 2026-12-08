@@ -172,6 +172,11 @@ var specs = []dataSpec{
 		}},
 	{Use: "foreign-list", Parent: "broker", Short: "Daftar broker asing", Tool: "get_foreign_brokers",
 		Path: func(a []string, q url.Values) string { return "/config/foreign-brokers" }},
+	{Use: "top", Parent: "broker", Short: "Broker teraktif: nilai transaksi (beli + jual) terbesar 1/5/20 hari bursa terakhir", Tool: "ptb_get_top_brokers",
+		Example: "  ptb broker top\n  ptb broker top --type foreign --days 20 --limit 10",
+		Flags: []flagSpec{{Name: "type", Usage: "all (default), foreign, domestic"}, {Name: "days", Usage: "hari bursa terakhir: 1, 5 (default), 20"},
+			{Name: "limit", Usage: "jumlah broker (default 8, maks 20)"}},
+		Path: func(a []string, q url.Values) string { return "/broker-stalker/top" }},
 	{Use: "activity <BROKER>", Parent: "broker", Short: "Saham yang paling dibeli/dijual satu broker", Tool: "ptb_get_broker_activity", NArgs: 1,
 		Flags: []flagSpec{fromFlag, toFlag, limitFlag},
 		Path:  func(a []string, q url.Values) string { q.Set("broker", upper(a[0])); return "/broker-activity" }},
@@ -370,7 +375,7 @@ func reportBilling(res *api.Response) {
 
 func init() {
 	groups := map[string]*cobra.Command{
-		"broker": {Use: "broker", Short: "Data broker: summary, posisi, inventory, activity, stalker"},
+		"broker": {Use: "broker", Short: "Data broker: summary, posisi, inventory, activity, stalker, top"},
 		"picks":  {Use: "picks", Short: "Picks PTB"},
 	}
 	for _, g := range groups {

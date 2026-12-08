@@ -20,6 +20,7 @@ func TestSpecPaths(t *testing.T) {
 		"ptb_get_scripless":         "/scripless/ticker/BBCA",
 		"ptb_get_calendar":          "/calendar",
 		"ptb_get_book_events":       "/live/book-events/BBCA",
+		"ptb_get_top_brokers":       "/broker-stalker/top",
 	}
 	seen := map[string]bool{}
 	for _, s := range specs {
@@ -43,8 +44,8 @@ func TestSpecPaths(t *testing.T) {
 			t.Fatalf("paid tool %s must take a symbol", s.Tool)
 		}
 	}
-	if len(seen) != 31 {
-		t.Fatalf("%d data commands, want 31 (every member MCP read tool except the 3 account ones)", len(seen))
+	if len(seen) != 32 {
+		t.Fatalf("%d data commands, want 32 (every member MCP read tool except the 3 account ones)", len(seen))
 	}
 }
 
@@ -66,6 +67,14 @@ func TestStockFullAndBrokerQuery(t *testing.T) {
 				if f.Query == "topN" || f.Query == "useNet" {
 					t.Fatalf("stalker flag %+v: the web sends limit, not topN/useNet", f)
 				}
+			}
+		case "ptb_get_top_brokers":
+			names := []string{}
+			for _, f := range s.Flags {
+				names = append(names, f.Name)
+			}
+			if strings.Join(names, ",") != "type,days,limit" {
+				t.Fatalf("broker top flags %v: the backend reads type, days and limit", names)
 			}
 		case "ptb_get_most_active":
 			names := []string{}

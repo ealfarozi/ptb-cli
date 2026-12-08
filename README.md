@@ -82,6 +82,7 @@ Gratis untuk member Prime aktif:
 | `ptb broker inventory BBCA,TLKM --from … --to …` | Inventory broker |
 | `ptb broker activity AK --from … --to …` | Saham yang paling dibeli/dijual satu broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
+| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Broker teraktif: nilai beli + jual terbesar 1/5/20 hari bursa terakhir |
 | `ptb broker foreign-list` | Daftar broker asing |
 | `ptb broker price BBCA` | Harga harian untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar |

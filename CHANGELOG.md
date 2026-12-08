@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `ptb broker top [--type all|foreign|domestic] [--days 1|5|20] [--limit 1-20]`: broker teraktif (nilai beli + jual
+  terbesar), sama dengan web dan tool MCP `ptb_get_top_brokers`. Gratis untuk Prime. Mode developer:
+  `ptb api GET /brokers/top` (1 Kredit per hit).
+
 ## v0.4.0 — 2026-12-07
 
 - Widget Workspace di terminal:
