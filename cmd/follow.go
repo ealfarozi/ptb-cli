@@ -37,7 +37,12 @@ var (
 
 const maxFollowSymbols = 10
 
-func parseSymbols(args []string) ([]string, error) {
+func parseSymbols(args []string) ([]string, error) { return parseSymbolList(args, maxFollowSymbols) }
+
+// parseSymbolList accepts comma-separated and variadic symbols alike
+// (`BBCA,TLKM` == `BBCA TLKM`), uppercases and de-duplicates them.
+// max 0 = no limit (the server enforces its own).
+func parseSymbolList(args []string, max int) ([]string, error) {
 	seen := map[string]bool{}
 	var out []string
 	for _, a := range args {
@@ -55,8 +60,11 @@ func parseSymbols(args []string) ([]string, error) {
 			out = append(out, s)
 		}
 	}
-	if len(out) == 0 || len(out) > maxFollowSymbols {
-		return nil, fmt.Errorf("isi 1 sampai %d kode saham, mis. BBCA atau BBCA,TLKM", maxFollowSymbols)
+	if len(out) == 0 || (max > 0 && len(out) > max) {
+		if max == 0 {
+			return nil, fmt.Errorf("isi minimal 1 kode saham, mis. BBCA atau BBCA,TLKM")
+		}
+		return nil, fmt.Errorf("isi 1 sampai %d kode saham, mis. BBCA atau BBCA,TLKM", max)
 	}
 	return out, nil
 }
@@ -530,7 +538,7 @@ func allBooks(syms []string, books map[string]*bookState) bool {
 // ── commands ─────────────────────────────────────────────────────────────
 
 var bookCmd = &cobra.Command{
-	Use:   "book <SYMBOL[,SYMBOL…]>",
+	Use:   "book <SYMBOL...>",
 	Short: "Order Book seperti widget Workspace (--follow untuk live)",
 	Long: `Order Book bid/offer per saham, seperti widget Workspace.
 
@@ -554,7 +562,7 @@ Contoh:
 }
 
 var rtCmd = &cobra.Command{
-	Use:     "rt <SYMBOL[,SYMBOL…]>",
+	Use:     "rt <SYMBOL...>",
 	Aliases: []string{"running-trade"},
 	Short:   "Running Trade live (--big untuk Big Trade berbayar)",
 	Long: `Running Trade live seperti widget Workspace, sampai Ctrl+C.

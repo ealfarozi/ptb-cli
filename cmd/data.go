@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,13 +16,28 @@ import (
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
+// Flag value types, validated client-side before any request is sent.
+const (
+	tString = ""     // free text
+	tInt    = "int"  // integer within [Min, Max] (Max 0 = no upper bound)
+	tDate   = "date" // YYYY-MM-DD
+	tTime   = "time" // HH:MM (WIB)
+	tEnum   = "enum" // one of Enum
+)
+
 // flagSpec maps a CLI flag to a query parameter.
 type flagSpec struct {
-	Name  string // CLI flag
-	Query string // query parameter ("" = same as Name)
-	Usage string
-	Bool  bool
-	Fixed string // always sent with this value
+	Name       string // CLI flag
+	Query      string // query parameter ("" = same as Name)
+	Usage      string
+	Bool       bool
+	Fixed      string // always sent with this value
+	Type       string // tString, tInt, tDate, tTime, tEnum
+	Enum       []string
+	Min, Max   int
+	Default    string // server default, shown in help
+	Required   bool   // range flags: --from/--to (or --days) must be given
+	Deprecated string // hidden synonym: still works, prints a one-line warning with this hint
 }
 
 // dataSpec is one data command. Paths and parameters mirror the PTB MCP
@@ -39,32 +55,122 @@ type dataSpec struct {
 	Flags   []flagSpec
 	Paid    string // quote tool id when the call may charge tokens
 	Hidden  bool   // not listed in help (admin-only); still runs
+	// Symbols, when set, makes the positional args a symbol list sent as this
+	// query parameter: `BBCA,TLKM` and `BBCA TLKM` are the same.
+	Symbols string
 }
 
 func upper(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
 
-var dateFlag = flagSpec{Name: "date", Usage: "tanggal YYYY-MM-DD (kosong = hari ini/terbaru)"}
-var fromFlag = flagSpec{Name: "from", Usage: "tanggal awal YYYY-MM-DD"}
-var toFlag = flagSpec{Name: "to", Usage: "tanggal akhir YYYY-MM-DD"}
-var limitFlag = flagSpec{Name: "limit", Usage: "jumlah baris"}
+// Date flags. The contract: --date = one session, --from/--to = a range,
+// --days N = shorthand for the last N calendar days ending today (WIB).
+// The range always maps explicitly to the query names the backend reads:
+// from/to (most endpoints) or startDate/endDate (screener, net-position).
+var dateFlag = flagSpec{Name: "date", Type: tDate, Usage: "tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)"}
+
+func rangeFlags(fromQ, toQ string, required bool) []flagSpec {
+	req := ""
+	if required {
+		req = " (wajib, atau pakai --days)"
+	}
+	return []flagSpec{
+		{Name: "from", Query: fromQ, Type: tDate, Required: required, Usage: "tanggal awal YYYY-MM-DD" + req},
+		{Name: "to", Query: toQ, Type: tDate, Required: required, Usage: "tanggal akhir YYYY-MM-DD" + req},
+	}
+}
+
+var fromTo = rangeFlags("from", "to", false)
+var fromToReq = rangeFlags("from", "to", true)
+var startEndReq = rangeFlags("startDate", "endDate", true)
+
+func limitF(def string, max int) flagSpec {
+	return flagSpec{Name: "limit", Type: tInt, Min: 1, Max: max, Default: def, Usage: "jumlah baris"}
+}
+
+func enumF(name, usage, def string, vals ...string) flagSpec {
+	return flagSpec{Name: name, Type: tEnum, Enum: vals, Default: def, Usage: usage}
+}
+
+func with(fs []flagSpec, more ...flagSpec) []flagSpec {
+	return append(append([]flagSpec{}, fs...), more...)
+}
+
+// help returns the usage string with type, range, and default appended.
+func (f flagSpec) help() string {
+	u := f.Usage
+	var extra []string
+	switch f.Type {
+	case tEnum:
+		extra = append(extra, strings.Join(f.Enum, "|"))
+	case tInt:
+		switch {
+		case f.Max > 0:
+			extra = append(extra, fmt.Sprintf("%d–%d", f.Min, f.Max))
+		default:
+			extra = append(extra, fmt.Sprintf("≥ %d", f.Min))
+		}
+	}
+	if f.Default != "" {
+		extra = append(extra, "default "+f.Default)
+	}
+	if len(extra) > 0 {
+		u += " (" + strings.Join(extra, ", ") + ")"
+	}
+	return u
+}
+
+// validate checks one flag value; errors are usage errors (exit 2).
+func (f flagSpec) validate(v string) error {
+	switch f.Type {
+	case tInt:
+		n, err := strconv.Atoi(v)
+		if err != nil {
+			return fmt.Errorf("--%s harus bilangan bulat, bukan %q", f.Name, v)
+		}
+		if n < f.Min || (f.Max > 0 && n > f.Max) {
+			if f.Max > 0 {
+				return fmt.Errorf("--%s harus %d–%d, bukan %d", f.Name, f.Min, f.Max, n)
+			}
+			return fmt.Errorf("--%s minimal %d, bukan %d", f.Name, f.Min, n)
+		}
+	case tDate:
+		if _, err := time.Parse("2006-01-02", v); err != nil {
+			return fmt.Errorf("--%s harus tanggal YYYY-MM-DD, bukan %q", f.Name, v)
+		}
+	case tTime:
+		if _, err := time.Parse("15:04", v); err != nil || len(v) != 5 {
+			return fmt.Errorf("--%s harus jam HH:MM, bukan %q", f.Name, v)
+		}
+	case tEnum:
+		for _, e := range f.Enum {
+			if v == e {
+				return nil
+			}
+		}
+		return fmt.Errorf("--%s harus salah satu dari %s, bukan %q", f.Name, strings.Join(f.Enum, ", "), v)
+	}
+	return nil
+}
 
 const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas\n(wajib bersama --yes bila perkiraannya belum pasti)."
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
 	{Use: "most-active", Short: "Saham teraktif (default sesi terbaru, --date untuk hari lampau)", Tool: "ptb_get_most_active",
-		Flags: []flagSpec{dateFlag, {Name: "by", Usage: "urutan: value (default), volume, freq, gainer, loser"}, {Name: "limit", Usage: "jumlah saham (default 50, maks 200)"}},
+		Flags: []flagSpec{dateFlag, enumF("by", "urutan", "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
 		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
 	{Use: "bubbles", Short: "Market Bubbles: seluruh saham dalam satu peta", Tool: "ptb_get_bubbles",
-		Flags: []flagSpec{{Name: "window", Usage: "jendela waktu, mis. 1D"}},
+		Flags: []flagSpec{{Name: "window", Default: "1D", Usage: "jendela waktu, mis. 1D (bukan rentang tanggal)"}},
 		Path:  func(a []string, q url.Values) string { return "/market/bubbles" }},
-	{Use: "net-flow", Short: "Net Flow: HAKA/HAKI dan Big Trade per saham", Tool: "ptb_get_net_flow",
-		Flags: []flagSpec{{Name: "sort", Usage: "net, net_sell, haka, haki, big_buy, big_sell, value"}, limitFlag, {Name: "symbols", Usage: "batasi ke kode saham, mis. BBCA,TLKM"}},
-		Path:  func(a []string, q url.Values) string { return "/market/net-flow" }},
+	{Use: "net-flow [SYMBOL...]", Short: "Net Flow: HAKA/HAKI dan Big Trade per saham (opsional batasi ke kode saham)", Tool: "ptb_get_net_flow", Symbols: "symbols",
+		Example: "  ptb net-flow --sort haka --limit 10\n  ptb net-flow BBCA TLKM",
+		Flags: []flagSpec{enumF("sort", "urutan", "net", "net", "net_sell", "haka", "haki", "big_buy", "big_sell", "value"), limitF("20", 100),
+			{Name: "symbols", Usage: "kode saham dipisah koma", Deprecated: "pakai argumen: ptb net-flow BBCA TLKM"}},
+		Path: func(a []string, q url.Values) string { return "/market/net-flow" }},
 	{Use: "index-ptb", Short: "Index PTB aktif", Tool: "ptb_get_index_ptb",
 		Path: func(a []string, q url.Values) string { return "/index-ptb/active" }},
 	{Use: "index [CODE]", Short: "Indeks (IHSG, LQ45, …); tanpa kode = daftar indeks", Tool: "ptb_get_index", OptArgs: 1,
-		Flags: []flagSpec{dateFlag, fromFlag, toFlag},
+		Flags: with([]flagSpec{dateFlag}, fromTo...),
 		Path: func(a []string, q url.Values) string {
 			if len(a) == 0 {
 				q.Del("from")
@@ -74,7 +180,7 @@ var specs = []dataSpec{
 			return "/indices/" + url.PathEscape(upper(a[0]))
 		}},
 	{Use: "index-flow [CODE]", Short: "Aliran dana anggota indeks per menit (IHSG)", Tool: "ptb_get_index_flow", OptArgs: 1,
-		Flags: []flagSpec{dateFlag, {Name: "step", Usage: "lebar bucket detik: 1/5/10/30 (khusus hari ini) atau 60–3600, default 60"}},
+		Flags: []flagSpec{dateFlag, enumF("step", "lebar bucket detik; 1–30 khusus hari ini", "60", "1", "5", "10", "30", "60", "180", "300", "900", "1800", "3600")},
 		Path: func(a []string, q url.Values) string {
 			code := "IHSG"
 			if len(a) > 0 {
@@ -83,13 +189,13 @@ var specs = []dataSpec{
 			return "/indices/" + url.PathEscape(code) + "/flow"
 		}},
 	{Use: "premarket", Short: "Pre-opening: harga teoritis (IEP) dan auction", Tool: "ptb_get_premarket_auction",
-		Flags: []flagSpec{dateFlag, {Name: "slot", Usage: "slot waktu, mis. 08:59"}, limitFlag},
+		Flags: []flagSpec{dateFlag, {Name: "slot", Type: tTime, Usage: "slot waktu HH:MM, mis. 08:59"}, limitF("10", 50)},
 		Path:  func(a []string, q url.Values) string { return "/premarket-auction" }},
-	{Use: "foreign-flow", Short: "Foreign flow seluruh pasar", Tool: "ptb_get_foreign_flow", Flags: []flagSpec{fromFlag, toFlag},
+	{Use: "foreign-flow", Short: "Foreign flow seluruh pasar", Tool: "ptb_get_foreign_flow", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/foreign-flow/snapshot" }},
 	{Use: "today", Parent: "picks", Short: "Picks hari ini", Tool: "ptb_get_picks_today",
 		Path: func(a []string, q url.Values) string { return "/picks/today" }},
-	{Use: "history", Parent: "picks", Short: "Riwayat picks", Tool: "ptb_get_picks_history", Flags: []flagSpec{fromFlag, toFlag},
+	{Use: "history", Parent: "picks", Short: "Riwayat picks", Tool: "ptb_get_picks_history", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/picks/history" }},
 	{Use: "stock <SYMBOL>", Short: "Profil saham", Tool: "ptb_get_stock_profile", NArgs: 1,
 		Flags: []flagSpec{{Name: "full", Bool: true, Usage: "data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)"}},
@@ -102,7 +208,7 @@ var specs = []dataSpec{
 			return "/stocks/" + url.PathEscape(upper(a[0]))
 		}},
 	{Use: "corporate-action [SYMBOL]", Short: "Aksi korporasi; tanpa kode = feed terbaru seluruh pasar", Tool: "ptb_get_corporate_actions", OptArgs: 1,
-		Flags: []flagSpec{limitFlag},
+		Flags: []flagSpec{limitF("30", 100)},
 		Path: func(a []string, q url.Values) string {
 			if len(a) > 0 {
 				q.Del("limit")
@@ -111,8 +217,8 @@ var specs = []dataSpec{
 			return "/corporate-action/feed"
 		}},
 	{Use: "scripless [TICKER]", Short: "Scripless: ringkasan, ranking, atau rincian satu saham", Tool: "ptb_get_scripless", OptArgs: 1,
-		Flags: []flagSpec{{Name: "mode", Usage: "summary (default), top, ticker, history"}, {Name: "metric", Usage: "untuk top: lot atau frequency"},
-			{Name: "period", Usage: "untuk top: 1D, 30D, 3M, 6M, YTD"}, fromFlag, toFlag, limitFlag},
+		Flags: with([]flagSpec{enumF("mode", "tampilan", "summary", "summary", "top", "ticker", "history"), enumF("metric", "untuk top", "lot", "lot", "frequency"),
+			enumF("period", "untuk top (jendela, bukan rentang tanggal)", "", "1D", "30D", "3M", "6M", "YTD")}, append(fromTo, limitF("", 100))...),
 		Path: func(a []string, q url.Values) string {
 			mode := q.Get("mode")
 			q.Del("mode")
@@ -136,37 +242,38 @@ var specs = []dataSpec{
 	{Use: "watchlist", Short: "Watchlist kamu (bintang di web; lihat: Prime/Lite, ubah: Prime)", Tool: "ptb_get_watchlist",
 		Path: func(a []string, q url.Values) string { return "/me/watchlist" }},
 	{Use: "calendar", Short: "Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis)", Tool: "ptb_get_calendar",
-		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31",
-		Flags:   []flagSpec{{Name: "from", Usage: "tanggal awal YYYY-MM-DD (wajib)"}, {Name: "to", Usage: "tanggal akhir YYYY-MM-DD (wajib, rentang maks 370 hari)"}},
+		Long:    "Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis). Rentang maks 370 hari.",
+		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31\n  ptb calendar --days 30",
+		Flags:   fromToReq,
 		Path:    func(a []string, q url.Values) string { return "/calendar" }},
 	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results", Hidden: true,
-		Flags: []flagSpec{{Name: "year", Usage: "tahun"}, {Name: "month", Usage: "bulan 1–12"}},
+		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2000, Max: 2100, Usage: "tahun kalender"}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: "bulan kalender"}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
 
 	// Broker (free for live Prime members)
 	{Use: "screener", Short: "Broker Screener (shark screener)", Tool: "get_shark_screener",
 		Example: "  ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP",
-		Flags: []flagSpec{{Name: "from", Query: "startDate", Usage: "tanggal awal YYYY-MM-DD (wajib)"}, {Name: "to", Query: "endDate", Usage: "tanggal akhir YYYY-MM-DD (wajib)"},
-			{Name: "broker", Query: "brokerCode", Usage: "filter kode broker"}, {Name: "extreme", Query: "isUsingExtremeList", Bool: true, Usage: "hanya saham extreme list"},
-			{Name: "page", Usage: "halaman"}, limitFlag},
+		Flags: with(startEndReq,
+			flagSpec{Name: "broker", Query: "brokerCode", Usage: "filter kode broker"}, flagSpec{Name: "extreme", Query: "isUsingExtremeList", Bool: true, Usage: "hanya saham extreme list"},
+			flagSpec{Name: "page", Type: tInt, Min: 1, Default: "1", Usage: "halaman"}, limitF("100", 500)),
 		Path: func(a []string, q url.Values) string { return "/broker-inventory/results" }},
 	{Use: "summary <SYMBOL>", Parent: "broker", Short: "Broker summary satu saham", Tool: "get_broker_summary", NArgs: 1,
-		Flags: []flagSpec{fromFlag, toFlag},
+		Flags: fromTo,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/summary"
 		}},
 	{Use: "net-position <SYMBOL>", Parent: "broker", Short: "Posisi bersih broker per hari", Tool: "get_broker_net_position", NArgs: 1,
-		Flags: []flagSpec{{Name: "from", Query: "startDate", Usage: "tanggal awal"}, {Name: "to", Query: "endDate", Usage: "tanggal akhir"}},
+		Flags: startEndReq,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/timeseries"
 		}},
-	{Use: "inventory <SYMBOLS>", Parent: "broker", Short: "Inventory broker (kode dipisah koma)", Tool: "get_inventory_chart", NArgs: 1,
-		Flags: []flagSpec{fromFlag, toFlag, {Name: "brokers", Usage: "kode broker dipisah koma"}},
-		Path:  func(a []string, q url.Values) string { q.Set("symbols", upper(a[0])); return "/broker-inventory/chart" }},
+	{Use: "inventory <SYMBOL...>", Parent: "broker", Short: "Inventory broker (BBCA,TLKM atau BBCA TLKM)", Tool: "get_inventory_chart", NArgs: 1, Symbols: "symbols",
+		Flags: with(fromTo, flagSpec{Name: "brokers", Usage: "kode broker dipisah koma"}),
+		Path:  func(a []string, q url.Values) string { return "/broker-inventory/chart" }},
 	{Use: "price <SYMBOL>", Parent: "broker", Short: "Harga harian untuk analisa broker", Tool: "get_price_chart", NArgs: 1,
-		Flags: []flagSpec{fromFlag, toFlag},
+		Flags: fromTo,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/price-chart"
@@ -175,38 +282,39 @@ var specs = []dataSpec{
 		Path: func(a []string, q url.Values) string { return "/config/foreign-brokers" }},
 	{Use: "top", Parent: "broker", Short: "Broker teraktif: nilai transaksi (beli + jual) terbesar 1/5/20 hari bursa terakhir", Tool: "ptb_get_top_brokers",
 		Example: "  ptb broker top\n  ptb broker top --type foreign --days 20 --limit 10",
-		Flags: []flagSpec{{Name: "type", Usage: "all (default), foreign, domestic"}, {Name: "days", Usage: "hari bursa terakhir: 1, 5 (default), 20"},
-			{Name: "limit", Usage: "jumlah broker (default 8, maks 20)"}},
+		Flags: []flagSpec{enumF("type", "jenis broker", "all", "all", "foreign", "domestic"),
+			enumF("days", "hari BURSA terakhir (jendela ranking, bukan rentang --from/--to)", "5", "1", "5", "20"), limitF("8", 20)},
 		Path: func(a []string, q url.Values) string { return "/broker-stalker/top" }},
 	{Use: "activity <BROKER>", Parent: "broker", Short: "Saham yang paling dibeli/dijual satu broker", Tool: "ptb_get_broker_activity", NArgs: 1,
-		Flags: []flagSpec{fromFlag, toFlag, limitFlag},
+		Flags: with(fromTo, limitF("10", 50)),
 		Path:  func(a []string, q url.Values) string { q.Set("broker", upper(a[0])); return "/broker-activity" }},
 	{Use: "stalker <BROKER>", Parent: "broker", Short: "Broker Stalker: saham yang dibeli/dijual satu broker (sama dengan halaman Stalker web)", Tool: "get_broker_stalker", NArgs: 1,
 		Example: "  ptb broker stalker YP --from 2026-11-01 --to 2026-11-30 --limit 50",
-		Flags:   []flagSpec{fromFlag, toFlag, {Name: "limit", Usage: "jumlah baris saham pada detail broker (default 20)"}},
+		Flags:   with(fromTo, flagSpec{Name: "limit", Type: tInt, Min: 1, Default: "20", Usage: "jumlah baris saham pada detail broker (web memakai 300)"}),
 		Path:    func(a []string, q url.Values) string { q.Set("brokerCode", upper(a[0])); return "/broker-stalker/data" }},
 
 	// Paid live tools
 	{Use: "orderflow <SYMBOL>", Short: "Order Flow: delta, CVD, dan bar terakhir", Tool: "ptb_get_orderflow", NArgs: 1, Paid: "orderflow",
 		Long: "Ringkasan Order Flow satu sesi: delta, CVD, VWAP, POC per bar." + paidNote, Example: "  ptb orderflow BBCA --tf 5m\n  ptb orderflow BBCA --date 2026-11-24   # sesi selesai, gratis",
-		Flags: []flagSpec{dateFlag, {Name: "tf", Usage: "timeframe 1m, 3m, 5m, 15m, 30m, 1H (default 5m)"}, {Name: "bars", Usage: "jumlah bar terakhir (maks 120)"}},
+		Flags: []flagSpec{dateFlag, enumF("tf", "timeframe", "5m", "1m", "3m", "5m", "15m", "30m", "1H"), {Name: "bars", Type: tInt, Min: 1, Max: 120, Default: "48", Usage: "jumlah bar terakhir"}},
 		Path:  live("orderflow")},
 	{Use: "big-trades <SYMBOL>", Short: "Big Trade: order terbesar", Tool: "ptb_get_big_trades", NArgs: 1, Paid: "big-trades", Long: "Order terbesar satu sesi." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Usage: "nilai minimum (Rp)"}, limitFlag}, Path: live("big-trades")},
+		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Type: tInt, Usage: "nilai minimum (Rp)"}, limitF("30", 100)}, Path: live("big-trades")},
 	{Use: "book-events <SYMBOL>", Short: "Wall yang dicabut/diserap di order book", Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: "Wall di order book yang dicabut atau diserap: harga, sisi, lot, waktu." + paidNote,
 		Example: "  ptb book-events BBCA\n  ptb book-events BBCA --date 2026-12-02   # sesi selesai, gratis",
-		Flags:   []flagSpec{dateFlag, {Name: "percentile", Usage: "80, 90, 95, 99"}, {Name: "min-drop", Query: "minDrop", Usage: "30, 50, 70"}}, Path: live("book-events")},
+		Flags:   []flagSpec{dateFlag, enumF("percentile", "ukuran wall minimum", "90", "80", "90", "95", "99"), {Name: "min-drop", Query: "minDrop", Type: tEnum, Enum: []string{"30", "50", "70"}, Default: "50", Usage: "penurunan wall minimum %"}}, Path: live("book-events")},
 	{Use: "auction-hub <SYMBOL>", Short: "Auction Hub: pre-opening dan pre-closing", Tool: "ptb_get_auction_hub", NArgs: 1, Paid: "auction-hub", Long: "Lelang pembukaan dan penutupan." + paidNote,
 		Flags: []flagSpec{dateFlag}, Path: live("auction-hub")},
 	{Use: "volume-profile <SYMBOL>", Short: "Volume Profile: POC, value area, HVN/LVN", Tool: "ptb_get_volume_profile", NArgs: 1, Paid: "volume-profile", Long: "Volume pada tiap harga." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Usage: "jam mulai HH:MM WIB"}, {Name: "to-time", Query: "toTime", Usage: "jam akhir HH:MM WIB"}}, Path: live("volume-profile")},
+		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Type: tTime, Usage: "jam mulai HH:MM WIB"}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: "jam akhir HH:MM WIB"}}, Path: live("volume-profile")},
 	{Use: "done-trades <SYMBOL>", Short: "Done trade (running trade) dengan broker", Tool: "ptb_get_done_trades", NArgs: 1, Paid: "done-trades", Long: "Transaksi terbaru beserta broker." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: "kode broker"}, {Name: "side", Usage: "buy atau sell"}, {Name: "from-time", Query: "fromTime", Usage: "HH:MM"},
-			{Name: "to-time", Query: "toTime", Usage: "HH:MM"}, {Name: "min-value", Query: "minValue", Usage: "nilai minimum (Rp)"}, limitFlag, {Name: "offset", Usage: "lewati sekian transaksi"}},
+		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: "kode broker"}, enumF("side", "sisi agresor", "", "buy", "sell"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: "jam mulai HH:MM WIB"},
+			{Name: "to-time", Query: "toTime", Type: tTime, Usage: "jam akhir HH:MM WIB"}, {Name: "min-value", Query: "minValue", Type: tInt, Usage: "nilai minimum (Rp)"}, limitF("50", 200),
+			{Name: "offset", Type: tInt, Usage: "lewati sekian transaksi (isi nextOffset untuk halaman berikutnya)"}},
 		Path: live("done-trades")},
 	{Use: "heatmap <SYMBOL>", Short: "Heatmap order book per menit", Tool: "ptb_get_heatmap", NArgs: 1, Paid: "heatmap",
 		Long:  "Order book beberapa menit terakhir.\n\nBERBAYAR untuk hari ini: 1 token per menit per saham; menit yang sudah dibayar tidak ditagih lagi.\nHari yang sudah selesai (--date) gratis. Pakai --yes untuk langsung lanjut.",
-		Flags: []flagSpec{dateFlag, {Name: "minutes", Usage: "menit terakhir (maks 120)"}, {Name: "depth", Usage: "level bid/ask (maks 10)"}}, Path: live("heatmap")},
+		Flags: []flagSpec{dateFlag, {Name: "minutes", Type: tInt, Min: 1, Max: 120, Default: "30", Usage: "menit terakhir sebelum sekarang (jendela, bukan rentang tanggal)"}, {Name: "depth", Type: tInt, Min: 1, Max: 10, Default: "5", Usage: "level bid/ask"}}, Path: live("heatmap")},
 }
 
 func live(kind string) func([]string, url.Values) string {
@@ -214,35 +322,140 @@ func live(kind string) func([]string, url.Values) string {
 }
 
 func wibToday() string {
-	loc := time.FixedZone("WIB", 7*3600)
-	return time.Now().In(loc).Format("2006-01-02")
+	return wibNow().Format("2006-01-02")
+}
+
+// wibNow is replaceable in tests.
+var wibNow = func() time.Time { return time.Now().In(time.FixedZone("WIB", 7*3600)) }
+
+// hasRange reports whether a spec takes --from/--to (and so gets --days).
+func (s dataSpec) hasRange() bool {
+	n := 0
+	for _, f := range s.Flags {
+		if f.Name == "from" || f.Name == "to" {
+			n++
+		}
+		if f.Name == "days" {
+			return false // own meaning (e.g. broker top: trading days)
+		}
+	}
+	return n == 2
+}
+
+func (s dataSpec) flag(name string) flagSpec {
+	for _, f := range s.Flags {
+		if f.Name == name {
+			return f
+		}
+	}
+	return flagSpec{}
+}
+
+func usageErr(err error) error { return exitWith(api.ExitUsage, err) }
+
+// buildQuery validates flags and args and builds the query. It never touches
+// the network, so every usage error is caught before a request (or a charge).
+func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Values, error) {
+	q := url.Values{}
+	fl := cmd.Flags()
+	for _, f := range s.Flags {
+		name := f.Query
+		if name == "" {
+			name = f.Name
+		}
+		if f.Fixed != "" {
+			q.Set(name, f.Fixed)
+			continue
+		}
+		if f.Bool {
+			if v, _ := fl.GetBool(f.Name); v {
+				q.Set(name, "true")
+			}
+			continue
+		}
+		v := strings.TrimSpace(fl.Lookup(f.Name).Value.String())
+		if v == "" {
+			continue
+		}
+		if f.Deprecated != "" {
+			fmt.Fprintf(cmd.ErrOrStderr(), "peringatan: --%s usang dan akan dihapus; %s\n", f.Name, f.Deprecated)
+		}
+		if err := f.validate(v); err != nil {
+			return nil, nil, usageErr(err)
+		}
+		q.Set(name, v)
+	}
+	if s.hasRange() {
+		fromQ, toQ := s.flag("from").Query, s.flag("to").Query
+		if days := fl.Lookup("days").Value.String(); days != "" {
+			if q.Get(fromQ) != "" || q.Get(toQ) != "" {
+				return nil, nil, usageErr(fmt.Errorf("--days tidak bisa digabung dengan --from/--to"))
+			}
+			df := flagSpec{Name: "days", Type: tInt, Min: 1, Max: 370}
+			if err := df.validate(days); err != nil {
+				return nil, nil, usageErr(err)
+			}
+			n, _ := strconv.Atoi(days)
+			now := wibNow()
+			q.Set(fromQ, now.AddDate(0, 0, -(n-1)).Format("2006-01-02"))
+			q.Set(toQ, now.Format("2006-01-02"))
+		}
+		if f, t := q.Get(fromQ), q.Get(toQ); f != "" && t != "" && f > t {
+			return nil, nil, usageErr(fmt.Errorf("--from (%s) setelah --to (%s)", f, t))
+		}
+		if s.flag("from").Required && (q.Get(fromQ) == "" || q.Get(toQ) == "") {
+			return nil, nil, usageErr(fmt.Errorf("isi --from dan --to (YYYY-MM-DD), atau --days N"))
+		}
+	}
+	if s.Symbols != "" {
+		list := args
+		if old := q.Get(s.Symbols); old != "" {
+			list = append(append([]string{}, args...), old)
+		}
+		if len(list) > 0 {
+			syms, err := parseSymbolList(list, 0)
+			if err != nil {
+				return nil, nil, usageErr(err)
+			}
+			q.Set(s.Symbols, strings.Join(syms, ","))
+		}
+		args = nil
+	}
+	return args, q, nil
+}
+
+// typedValue is a string flag whose help shows its type (int, date, …);
+// validation happens in buildQuery so errors share one format and exit code.
+type typedValue struct{ v, typ string }
+
+func (t *typedValue) String() string     { return t.v }
+func (t *typedValue) Set(v string) error { t.v = v; return nil }
+func (t *typedValue) Type() string {
+	if t.typ == tString {
+		return "string"
+	}
+	return t.typ
 }
 
 func buildDataCmd(s dataSpec) *cobra.Command {
-	values := map[string]*string{}
-	bools := map[string]*bool{}
+	argsCheck := cobra.RangeArgs(s.NArgs, s.NArgs+s.OptArgs)
+	if s.Symbols != "" {
+		argsCheck = cobra.MinimumNArgs(s.NArgs)
+	}
 	c := &cobra.Command{
 		Use: s.Use, Short: s.Short, Long: s.Long, Example: s.Example, Hidden: s.Hidden,
-		Args: cobra.RangeArgs(s.NArgs, s.NArgs+s.OptArgs),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			q := url.Values{}
-			for _, f := range s.Flags {
-				name := f.Query
-				if name == "" {
-					name = f.Name
-				}
-				switch {
-				case f.Fixed != "":
-					q.Set(name, f.Fixed)
-				case f.Bool:
-					if *bools[f.Name] {
-						q.Set(name, "true")
-					}
-				case *values[f.Name] != "":
-					q.Set(name, *values[f.Name])
-				}
+		Args: func(cmd *cobra.Command, args []string) error {
+			if err := argsCheck(cmd, args); err != nil {
+				return usageErr(err)
 			}
-			path := s.Path(args, q)
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rest, q, err := buildQuery(cmd, s, args)
+			if err != nil {
+				return err
+			}
+			path := s.Path(rest, q)
 			return runData(cmd.Context(), s, args, path, q)
 		},
 	}
@@ -254,10 +467,16 @@ func buildDataCmd(s dataSpec) *cobra.Command {
 			continue
 		}
 		if f.Bool {
-			bools[f.Name] = c.Flags().Bool(f.Name, false, f.Usage)
+			c.Flags().Bool(f.Name, false, f.help())
 		} else {
-			values[f.Name] = c.Flags().String(f.Name, "", f.Usage)
+			c.Flags().Var(&typedValue{typ: f.Type}, f.Name, f.help())
 		}
+		if f.Deprecated != "" {
+			_ = c.Flags().MarkHidden(f.Name)
+		}
+	}
+	if s.hasRange() {
+		c.Flags().Var(&typedValue{typ: tInt}, "days", "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)")
 	}
 	return c
 }
