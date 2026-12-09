@@ -1,0 +1,26 @@
+most-active
+exit=4 {"error":{"code":"NO_ACCESS","message":"butuh Prime"}}
+net-flow
+exit=5 {"error":{"code":"INSUFFICIENT_TOKENS","message":"saldo kurang"}}
+bubbles
+exit=7 {"error":{"code":"RATE_LIMITED","message":"pelan-pelan"}}
+picks today
+exit=3 {"error":{"code":"AUTH_REQUIRED","message":"sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (x)"}}
+index-ptb
+exit=6 {"error":{"code":"NO_DATA","message":"kosong"}}
+watchlist
+exit=8 {"error":{"code":"INTERNAL","message":"down"}}
+most-active --limit abc
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"--limit harus bilangan bulat, bukan \"abc\""}}
+most-active --limit 999
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"--limit harus 1–200, bukan 999"}}
+broker summary
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"accepts between 1 and 1 arg(s), received 0"}}
+most-active --bogus
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"unknown flag: --bogus"}}
+nope
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"nope\" for \"ptb\""}}
+calendar
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"isi --from dan --to (YYYY-MM-DD), atau --days N"}}
+orderflow BBCA --date 24-11-2026
+exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"--date harus tanggal YYYY-MM-DD, bukan \"24-11-2026\""}}

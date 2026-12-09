@@ -20,7 +20,8 @@ import (
 	"github.com/ealfarozi/ptb-cli/internal/version"
 )
 
-// Exit codes (stable, see `ptb help exit-codes`).
+// Exit codes (stable contract, see `ptb help exit-codes` and README).
+// Never renumber; new conditions get a new, unused number.
 const (
 	ExitOK          = 0
 	ExitGeneric     = 1
@@ -29,9 +30,10 @@ const (
 	ExitEntitlement = 4
 	ExitTokens      = 5
 	ExitMarket      = 6
-	ExitRateLimit   = 7
+	ExitRateLimit   = 7 // reserved for rate limiting / request in progress only: retry later, same command
 	ExitNetwork     = 8
-	ExitCancelled   = 10
+	// 9 is unused and reserved.
+	ExitCancelled = 10
 )
 
 // Error is a refusal from the server (or the network).

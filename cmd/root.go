@@ -3,10 +3,13 @@ package cmd
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -103,36 +106,107 @@ func setup(cmd *cobra.Command) error {
 func Execute() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
+	return execute(ctx, os.Args[1:], os.Stderr)
+}
+
+// execute runs rootCmd with args and reports the error on w: the json
+// envelope with -o json/ndjson, else a human line.
+func execute(ctx context.Context, args []string, w io.Writer) int {
+	rootCmd.SetArgs(args)
 	err := rootCmd.ExecuteContext(ctx)
 	if err == nil {
 		return 0
 	}
-	code := api.ExitGeneric
-	var ee *exitError
-	if errors.As(err, &ee) {
-		code = ee.code
-	} else if errors.Is(err, auth.ErrNotLoggedIn) {
-		code = api.ExitAuth
-	} else if c := api.ExitCode(err); c != api.ExitGeneric {
-		code = c
-	} else if ctx.Err() != nil {
-		code = api.ExitCancelled
+	if flagOutput == "" {
+		// Parsing stopped before -o was read (unknown command/flag).
+		flagOutput = outputFromArgs(args)
 	}
-	reportError(err)
+	code := exitCodeOf(ctx, err)
+	reportError(w, err, code)
 	return code
 }
 
-func reportError(err error) {
-	if flagOutput == "json" || flagOutput == "ndjson" {
-		var ae *api.Error
-		e := map[string]string{"message": err.Error()}
-		if errors.As(err, &ae) {
-			e["code"], e["message"] = ae.Code, ae.Message
+func exitCodeOf(ctx context.Context, err error) int {
+	var ee *exitError
+	switch {
+	case errors.As(err, &ee):
+		return ee.code
+	case errors.Is(err, auth.ErrNotLoggedIn):
+		return api.ExitAuth
+	case api.ExitCode(err) != api.ExitGeneric:
+		return api.ExitCode(err)
+	case ctx.Err() != nil:
+		return api.ExitCancelled
+	case isCobraUsage(err):
+		return api.ExitUsage
+	}
+	return api.ExitGeneric
+}
+
+// outputFromArgs finds -o/--output in raw args.
+func outputFromArgs(args []string) string {
+	for i, a := range args {
+		switch {
+		case (a == "-o" || a == "--output") && i+1 < len(args):
+			return args[i+1]
+		case strings.HasPrefix(a, "--output="):
+			return strings.TrimPrefix(a, "--output=")
+		case strings.HasPrefix(a, "-o") && len(a) > 2:
+			return strings.TrimPrefix(strings.TrimPrefix(a, "-o"), "=")
 		}
-		ui.Errf(`{"error":{"code":%q,"message":%q}}`, e["code"], e["message"])
+	}
+	return ""
+}
+
+// isCobraUsage recognises cobra's own (English) usage errors.
+func isCobraUsage(err error) bool {
+	m := err.Error()
+	for _, p := range []string{"unknown command", "unknown flag", "unknown shorthand flag", "flag needs an argument", "invalid argument", "accepts ", "requires at least", "requires at most", "required flag"} {
+		if strings.HasPrefix(m, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// errorCodes is the stable `code` for errors that did not come from the
+// server (which sends its own code, passed through unchanged).
+var errorCodes = map[int]string{
+	api.ExitGeneric:     "ERROR",
+	api.ExitUsage:       "INVALID_ARGUMENT",
+	api.ExitAuth:        "AUTH_REQUIRED",
+	api.ExitEntitlement: "NO_ACCESS",
+	api.ExitTokens:      "TOKENS_REQUIRED",
+	api.ExitMarket:      "NO_DATA",
+	api.ExitRateLimit:   "RATE_LIMITED",
+	api.ExitNetwork:     "NETWORK",
+	api.ExitCancelled:   "CANCELLED",
+}
+
+// reportError writes the error. With -o json/ndjson it is one line
+// {"error":{"code":"…","message":"…"}}: code is the stable contract, message
+// is human text (Indonesian) and may change.
+func reportError(w io.Writer, err error, exit int) {
+	if flagOutput == "json" || flagOutput == "ndjson" {
+		e := struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		}{Code: errorCodes[exit], Message: err.Error()}
+		var ae *api.Error
+		if errors.As(err, &ae) {
+			if ae.Code != "" {
+				e.Code = ae.Code
+			}
+			e.Message = ae.Message
+		}
+		if e.Code == "" {
+			e.Code = "ERROR"
+		}
+		b, _ := json.Marshal(map[string]any{"error": e})
+		_, _ = fmt.Fprintln(w, string(b))
 		return
 	}
-	ui.Errf("%s", ui.Fail(err.Error()))
+	_, _ = fmt.Fprintln(w, ui.Fail(err.Error()))
 }
 
 func init() {
@@ -151,6 +225,7 @@ func init() {
 	rootCmd.Version = version.Version
 	rootCmd.SetVersionTemplate(version.String() + "\n")
 	rootCmd.SetHelpCommandGroupID("")
+	rootCmd.SetFlagErrorFunc(func(c *cobra.Command, err error) error { return exitWith(api.ExitUsage, err) })
 }
 
 func envOr(k, def string) string {

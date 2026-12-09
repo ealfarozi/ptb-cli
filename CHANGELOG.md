@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.5.0 — belum rilis
+
+Menetapkan kontrak skrip sebelum 1.0. Ringkasan: `ptb help output`, `ptb help exit-codes`.
+
+- `ptb extreme-results` disembunyikan dari bantuan dan daftar perintah (khusus admin; tetap berjalan untuk admin).
+- **Berubah:** `ptb status` dihapus (dulu alias `whoami`, bentrok dengan `ptb auth status`). Pakai `ptb whoami` atau `ptb auth status`.
+- `ptb auth login|logout|status` kini lengkap sebagai grup alias dari `ptb login`, `ptb logout`, `ptb whoami`.
+- Tanggal: `--date` (satu sesi), `--from/--to` (rentang), dan baru `--days N` (N hari kalender terakhir) di semua perintah
+  yang punya `--from/--to`. Pemetaan ke `from/to` atau `startDate/endDate` kini eksplisit.
+- Daftar saham: `ptb net-flow BBCA TLKM` dan `ptb broker inventory BBCA TLKM` (koma juga boleh).
+  `net-flow --symbols` jadi alias tersembunyi yang mencetak peringatan usang.
+- Validasi flag di sisi CLI: angka + rentang, tanggal `YYYY-MM-DD`, jam `HH:MM`, pilihan tetap. Help menampilkan tipe,
+  rentang, dan default (mis. `--limit int (1–200, default 50)`).
+- **Berubah:** galat pemakaian (perintah/flag tak dikenal, jumlah argumen salah) kini exit 2, dulu 1.
+  `calendar`, `screener`, `broker net-position` tanpa rentang ditolak di CLI (exit 2) sebelum memanggil server.
+- Envelope galat json selalu punya `code`; galat lokal memakai `INVALID_ARGUMENT`, `AUTH_REQUIRED`, `TOKENS_REQUIRED`,
+  `CANCELLED`, `NETWORK`, `ERROR`. Juga untuk perintah/flag tak dikenal dengan `-o json`.
+- Tes: golden pohon perintah (`cmd/testdata/commands.golden`), golden galat/exit code, config, auth.
+
 ## v0.4.1 — 2026-12-08
 
 - `ptb broker top [--type all|foreign|domestic] [--days 1|5|20] [--limit 1-20]`: broker teraktif (nilai beli + jual

@@ -202,7 +202,11 @@ const agentText = `PTB CLI untuk agen AI
 - Tanpa terminal interaktif, tool berbayar butuh --yes. Selalu sertakan --max-tokens N sebagai batas;
   server menolak (BUDGET_EXCEEDED, exit 5) bila perkiraan melebihi batas, sebelum token dipotong.
 - Kode keluar: 0 ok, 2 argumen salah, 3 perlu login, 4 tidak punya akses, 5 token kurang/batas,
-  6 pasar tutup/riwayat, 7 rate limit, 8 jaringan/server, 10 dibatalkan.
+  6 pasar tutup/riwayat, 7 rate limit, 8 jaringan/server, 10 dibatalkan (ptb help exit-codes).
+- Galat dengan --output json ada di stderr: {"error":{"code","message"}}. Cocokkan "code" (stabil),
+  jangan "message" (teks manusia, bisa berubah). Lihat: ptb help output
+- Tanggal: --date YYYY-MM-DD (satu sesi), --from/--to (rentang), --days N (N hari terakhir).
+  Daftar saham: BBCA,TLKM atau BBCA TLKM. Nilai flag divalidasi sebelum ada permintaan (exit 2).
 - Perintah yang mengubah data (alert update/delete, watchlist add/remove, journal write, journal thesis
   save/close, journal profile save) minta konfirmasi; tanpa terminal butuh --yes. Tanyakan user dulu.
 - Alert Autopilot: setiap notifikasi terpicu memotong 2 token. ptb alert create dan

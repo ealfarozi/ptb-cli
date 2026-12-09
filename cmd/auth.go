@@ -151,10 +151,9 @@ var logoutCmd = &cobra.Command{
 }
 
 var whoamiCmd = &cobra.Command{
-	Use:     "whoami",
-	Aliases: []string{"status"},
-	Short:   "Akun yang sedang dipakai dan sumber login",
-	Args:    cobra.NoArgs,
+	Use:   "whoami",
+	Short: "Akun yang sedang dipakai dan sumber login",
+	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if mode() == modeDeveloper {
 			dc, src, err := devClient()
@@ -195,14 +194,18 @@ var whoamiCmd = &cobra.Command{
 	},
 }
 
-var authCmd = &cobra.Command{Use: "auth", Short: "Login, logout, dan status sesi"}
+// authCmd groups the same commands as aliases: `ptb login`/`ptb logout`/
+// `ptb whoami` are primary; `ptb auth login|logout|status` do the same.
+var authCmd = &cobra.Command{Use: "auth", Short: "Login, logout, dan status sesi (alias dari ptb login, ptb logout, ptb whoami)"}
 
 func init() {
 	loginCmd.Flags().BoolVar(&flagNoBrowser, "no-browser", false, "jangan buka browser otomatis; tampilkan URL saja")
 	logoutCmd.Flags().BoolVar(&flagAllDevices, "all-devices", false, "tampilkan cara mencabut semua perangkat")
-	authStatus := *whoamiCmd
-	authStatus.Use, authStatus.Aliases = "status", nil
-	authCmd.AddCommand(&authStatus)
+	// Copies share the flag sets (already created above), so flags added
+	// later (e.g. login --api-key in dev.go) appear on both.
+	authLogin, authLogout, authStatus := *loginCmd, *logoutCmd, *whoamiCmd
+	authStatus.Use = "status"
+	authCmd.AddCommand(&authLogin, &authLogout, &authStatus)
 	rootCmd.AddCommand(loginCmd, logoutCmd, whoamiCmd, authCmd)
 }
 
