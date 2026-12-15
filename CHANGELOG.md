@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.5.0 — belum rilis
+## v0.5.0 — 2026-12-09
 
 Menetapkan kontrak skrip sebelum 1.0. Ringkasan: `ptb help output`, `ptb help exit-codes`.
 

@@ -170,7 +170,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` teks manusia (Bahasa Indonesia) dan bisa berubah.
 
 **Tanggal dan rentang:** `--date YYYY-MM-DD` = satu sesi; `--from`/`--to` = rentang; `--days N` = singkatan rentang
-N hari kalender terakhir s.d. hari ini WIB (tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
+N hari kalender terakhir s.d. hari ini WIB (1–370; server membatasi member maks 180 hari ke belakang, staf lebih; tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
 `from`/`to`, kecuali `ptb screener` dan `ptb broker net-position` (`startDate`/`endDate`). Flag yang artinya lain tetap:
 `heatmap --minutes` (jendela menit terakhir), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (hari bursa).
 
