@@ -1,10 +1,11 @@
 package auth
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 
 	"github.com/zalando/go-keyring"
 
@@ -21,7 +22,7 @@ const (
 )
 
 // ErrNoDevKey: developer mode without a key.
-var ErrNoDevKey = errors.New("mode developer belum login: jalankan `ptb login --api-key` atau set PTB_API_KEY=ptbk_live_…")
+var ErrNoDevKey = i18n.New("mode developer belum login: jalankan `ptb login --api-key` atau set PTB_API_KEY=ptbk_live_…")
 
 func IsDevKey(k string) bool { return strings.HasPrefix(strings.TrimSpace(k), DevKeyPrefix) }
 

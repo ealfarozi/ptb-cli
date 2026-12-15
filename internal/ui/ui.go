@@ -17,6 +17,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
+
 	"golang.org/x/term"
 )
 
@@ -86,8 +88,8 @@ func Warn(s string) string  { return paint(yellow, s) }
 
 // Status prefixes keep meaning without color (accessibility).
 func OK(msg string) string      { return Good("✓ OK") + "  " + msg }
-func Fail(msg string) string    { return Bad("✗ GAGAL") + "  " + msg }
-func Caution(msg string) string { return Warn("! PERHATIAN") + "  " + msg }
+func Fail(msg string) string    { return Bad("✗ "+i18n.T("GAGAL")) + "  " + msg }
+func Caution(msg string) string { return Warn("! "+i18n.T("PERHATIAN")) + "  " + msg }
 
 // Errf prints a line on stderr (never on stdout).
 func Errf(format string, a ...interface{}) {
@@ -117,12 +119,12 @@ func PrintBanner(w io.Writer, version, channel string) {
 		fmt.Fprintln(w, Brand(l))
 	}
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, Bold("Welcome to PaperToBillion CLI"))
+	fmt.Fprintln(w, Bold(i18n.T("Welcome to PaperToBillion CLI")))
 	sep := " • "
 	if S.Plain {
 		sep = " - "
 	}
-	fmt.Fprintln(w, Dim("Version "+version+sep+channel))
+	fmt.Fprintln(w, Dim(i18n.T("Version")+" "+version+sep+channel))
 }
 
 func animate(w io.Writer, lines []string) {
@@ -173,7 +175,7 @@ func ParseFormat(s string) (Format, error) {
 	case Table, JSON, CSV, NDJSON:
 		return Format(s), nil
 	}
-	return "", fmt.Errorf("format output tidak dikenal %q: pilih table, json, csv, atau ndjson", s)
+	return "", i18n.Errorf("format output tidak dikenal %q: pilih table, json, csv, atau ndjson", s)
 }
 
 // Render writes data (the API's data field) in the chosen format.
@@ -367,7 +369,7 @@ func renderTable(w io.Writer, data json.RawMessage) error {
 		return nil
 	}
 	if len(rows) == 0 {
-		fmt.Fprintln(w, Dim("(tidak ada baris)"))
+		fmt.Fprintln(w, Dim(i18n.T("(tidak ada baris)")))
 		return nil
 	}
 	cols := columns(rows)

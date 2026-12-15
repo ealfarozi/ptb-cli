@@ -10,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 )
 
 const (
@@ -40,6 +42,10 @@ type File struct {
 	Profiles map[string]*Profile `json:"profiles"`
 	UI       UI                  `json:"ui"`
 	Output   string              `json:"output,omitempty"` // default output format
+	Lang     string              `json:"lang,omitempty"`   // message language (ptb config set lang)
+	// AccountLocale is the locale saved on the PTB account, remembered from
+	// the last account status; it applies when lang is not set.
+	AccountLocale string `json:"account_locale,omitempty"`
 }
 
 func Dir() (string, error) {
@@ -145,7 +151,7 @@ func (f *File) SetClientID(profile, id string) {
 }
 
 // Keys lists settable keys for `ptb config`.
-var Keys = []string{"ui.theme", "ui.animations", "ui.banner", "ui.color", "output", "api", "issuer"}
+var Keys = []string{"ui.theme", "ui.animations", "ui.banner", "ui.color", "output", "lang", "api", "issuer"}
 
 func boolp(s string) (*bool, error) {
 	switch s {
@@ -158,7 +164,7 @@ func boolp(s string) (*bool, error) {
 	case "":
 		return nil, nil
 	}
-	return nil, errors.New("nilai harus true atau false")
+	return nil, i18n.New("nilai harus true atau false")
 }
 
 func strb(b *bool) string {
@@ -188,12 +194,14 @@ func (f *File) Get(profile, key string) (string, error) {
 		return strb(f.UI.Color), nil
 	case "output":
 		return f.Output, nil
+	case "lang":
+		return f.Lang, nil
 	case "api":
 		return p.API, nil
 	case "issuer":
 		return p.Issuer, nil
 	}
-	return "", errors.New("kunci tidak dikenal: " + key)
+	return "", i18n.Errorf("kunci tidak dikenal: %s", key)
 }
 
 // Set changes a setting; "" resets it to the default.
@@ -202,7 +210,7 @@ func (f *File) Set(profile, key, val string) error {
 	switch key {
 	case "ui.theme":
 		if val != "" && val != "dark" && val != "light" {
-			return errors.New("ui.theme: dark atau light")
+			return i18n.New("ui.theme: dark atau light")
 		}
 		f.UI.Theme = val
 	case "ui.animations":
@@ -213,9 +221,15 @@ func (f *File) Set(profile, key, val string) error {
 		f.UI.Color, err = boolp(val)
 	case "output":
 		if val != "" && val != "table" && val != "json" && val != "csv" && val != "ndjson" {
-			return errors.New("output: table, json, csv, atau ndjson")
+			return i18n.New("output: table, json, csv, atau ndjson")
 		}
 		f.Output = val
+	case "lang":
+		code := i18n.Normalize(val)
+		if val != "" && code == "" {
+			return i18n.New("lang: id, en, zh-hk, zh-cn, ko, atau ja")
+		}
+		f.Lang = code
 	case "api", "issuer":
 		p := f.Profiles[profile]
 		if p == nil {
@@ -228,7 +242,7 @@ func (f *File) Set(profile, key, val string) error {
 			p.Issuer = val
 		}
 	default:
-		return errors.New("kunci tidak dikenal: " + key)
+		return i18n.Errorf("kunci tidak dikenal: %s", key)
 	}
 	return err
 }

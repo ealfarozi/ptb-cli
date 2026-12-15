@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/url"
 	"os"
 	"strconv"
@@ -11,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
@@ -26,22 +26,25 @@ func simple(use, short, path string) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if path == "/me/status" {
+				rememberAccountLocale(res.Data)
+			}
 			return ui.Render(os.Stdout, res.Data, format())
 		},
 	}
 }
 
 var (
-	accountCmd = &cobra.Command{Use: "account", Short: "Akun dan membership"}
-	tokensCmd  = &cobra.Command{Use: "tokens", Short: "Saldo token"}
-	billingCmd = &cobra.Command{Use: "billing", Short: "Riwayat pemakaian dan perkiraan biaya"}
-	toolsCmd   = &cobra.Command{Use: "tools", Short: "Daftar tool PTB, akses, dan tarif"}
+	accountCmd = &cobra.Command{Use: "account", Short: i18n.T("Akun dan membership")}
+	tokensCmd  = &cobra.Command{Use: "tokens", Short: i18n.T("Saldo token")}
+	billingCmd = &cobra.Command{Use: "billing", Short: i18n.T("Riwayat pemakaian dan perkiraan biaya")}
+	toolsCmd   = &cobra.Command{Use: "tools", Short: i18n.T("Daftar tool PTB, akses, dan tarif")}
 )
 
 var histDays, histLimit int
 
 var billingHistoryCmd = &cobra.Command{
-	Use: "history", Short: "Riwayat pemakaian token (sama dengan Integrasi → Pemakaian token)", Args: cobra.NoArgs,
+	Use: "history", Short: i18n.T("Riwayat pemakaian token (sama dengan Integrasi → Pemakaian token)"), Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c, _, err := client(cmd.Context())
 		if err != nil {
@@ -66,9 +69,9 @@ var estDate string
 
 var billingEstimateCmd = &cobra.Command{
 	Use:   "estimate <TOOL> <SYMBOL>",
-	Short: "Perkiraan biaya tool berbayar tanpa memotong token",
-	Long: `Menampilkan perkiraan biaya dari server tanpa memotong token.
-TOOL: orderflow, big-trades, book-events, auction-hub, volume-profile, done-trades, heatmap.`,
+	Short: i18n.T("Perkiraan biaya tool berbayar tanpa memotong token"),
+	Long: i18n.T(`Menampilkan perkiraan biaya dari server tanpa memotong token.
+TOOL: orderflow, big-trades, book-events, auction-hub, volume-profile, done-trades, heatmap.`),
 	Example: "  ptb billing estimate orderflow BBCA",
 	Args:    cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -101,7 +104,7 @@ type catalogTool struct {
 	Command string `json:"command,omitempty"`
 }
 
-var accessLabel = map[string]string{"sinyal": "Prime aktif", "token": "Punya token", "account": "Prime/Lite", "member": "Prime/Lite (gratis)"}
+var accessLabel = map[string]string{"sinyal": i18n.T("Prime aktif"), "token": i18n.T("Punya token"), "account": "Prime/Lite", "member": i18n.T("Prime/Lite (gratis)")}
 
 func commandFor(tool string) string {
 	for _, s := range specs {
@@ -180,7 +183,7 @@ func loadCatalog(cmd *cobra.Command) ([]catalogTool, error) {
 }
 
 var toolsListCmd = &cobra.Command{
-	Use: "list", Short: "Semua tool dengan akses dan tarifnya (Prime/Lite)", Args: cobra.NoArgs,
+	Use: "list", Short: i18n.T("Semua tool dengan akses dan tarifnya (Prime/Lite)"), Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		tools, err := loadCatalog(cmd)
 		if err != nil {
@@ -192,7 +195,7 @@ var toolsListCmd = &cobra.Command{
 		}
 		rows := make([]map[string]string, 0, len(tools))
 		for _, t := range tools {
-			rows = append(rows, map[string]string{"1 perintah": t.Command, "2 judul": t.Title, "3 akses": accessLabel[t.Access], "4 tarif": t.Price})
+			rows = append(rows, map[string]string{"1 " + i18n.T("perintah"): t.Command, "2 " + i18n.T("judul"): t.Title, "3 " + i18n.T("akses"): accessLabel[t.Access], "4 " + i18n.T("tarif"): t.Price})
 		}
 		b, _ := json.Marshal(rows)
 		return ui.Render(os.Stdout, b, ui.Table)
@@ -200,7 +203,7 @@ var toolsListCmd = &cobra.Command{
 }
 
 var toolsDescribeCmd = &cobra.Command{
-	Use: "describe <TOOL|PERINTAH>", Short: "Detail satu tool: isi, parameter, tarif, contoh", Args: cobra.MinimumNArgs(1),
+	Use: "describe <TOOL|PERINTAH>", Short: i18n.T("Detail satu tool: isi, parameter, tarif, contoh"), Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		want := strings.Join(args, " ")
 		tools, err := loadCatalog(cmd)
@@ -213,16 +216,16 @@ var toolsDescribeCmd = &cobra.Command{
 				return ui.Render(os.Stdout, b, format())
 			}
 		}
-		return exitWith(api.ExitUsage, fmt.Errorf("tool %q tidak ada; lihat `ptb tools list`", want))
+		return exitWith(api.ExitUsage, i18n.Errorf("tool %q tidak ada; lihat `ptb tools list`", want))
 	},
 }
 
 func init() {
-	accountCmd.AddCommand(simple("status", "Status akun, membership, dan akses tool", "/me/status"))
-	tokensCmd.AddCommand(simple("balance", "Saldo token, token yang akan kedaluwarsa, dan link top up", "/me/wallet"))
-	billingHistoryCmd.Flags().IntVar(&histDays, "days", 0, "rentang hari ke belakang (1–90, default 7)")
-	billingHistoryCmd.Flags().IntVar(&histLimit, "limit", 0, "jumlah baris (1–100, default 30)")
-	billingEstimateCmd.Flags().StringVar(&estDate, "date", "", "tanggal YYYY-MM-DD (kosong = hari ini)")
+	accountCmd.AddCommand(simple("status", i18n.T("Status akun, membership, dan akses tool"), "/me/status"))
+	tokensCmd.AddCommand(simple("balance", i18n.T("Saldo token, token yang akan kedaluwarsa, dan link top up"), "/me/wallet"))
+	billingHistoryCmd.Flags().IntVar(&histDays, "days", 0, i18n.T("rentang hari ke belakang (1–90, default 7)"))
+	billingHistoryCmd.Flags().IntVar(&histLimit, "limit", 0, i18n.T("jumlah baris (1–100, default 30)"))
+	billingEstimateCmd.Flags().StringVar(&estDate, "date", "", i18n.T("tanggal YYYY-MM-DD (kosong = hari ini)"))
 	billingCmd.AddCommand(billingHistoryCmd, billingEstimateCmd)
 	toolsCmd.AddCommand(toolsListCmd, toolsDescribeCmd)
 	rootCmd.AddCommand(accountCmd, tokensCmd, billingCmd, toolsCmd)

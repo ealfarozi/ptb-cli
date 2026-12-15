@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
+
 	"github.com/ealfarozi/ptb-cli/internal/version"
 )
 
@@ -100,12 +102,13 @@ func (c *DevClient) Do(ctx context.Context, method, path string, q url.Values, b
 	req.Header.Set("Authorization", "Bearer "+c.Key)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "ptb-cli/"+version.Version)
+	req.Header.Set(i18n.Header, i18n.Lang())
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		var nerr net.Error
-		msg := "tidak bisa menghubungi PTB API: " + err.Error()
+		msg := i18n.Tf("tidak bisa menghubungi PTB API: %s", err.Error())
 		if errors.As(err, &nerr) && nerr.Timeout() {
-			msg = "PTB API tidak menjawab (timeout)"
+			msg = i18n.T("PTB API tidak menjawab (timeout)")
 		}
 		return nil, &Error{Code: "NETWORK", Message: msg}
 	}
