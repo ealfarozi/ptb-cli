@@ -390,7 +390,6 @@
   "sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi": "セッションを更新できませんでした（%v）: `ptb login` をもう一度実行してください",
   "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)": "セッションが無効か期限切れです: `ptb login` をもう一度実行してください（%s）",
   "setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)": "発生した通知 1 件につき 2 token の費用に同意（create/resume では必須）",
-  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)": "期間の省略形: 本日（WIB）までの直近 N 暦日。--from/--to を埋めます（1–370）",
   "sisa %s token": "残り %s token",
   "sisi agresor": "アグレッサー側",
   "slot waktu HH:MM, mis. 08:59": "時間枠 HH:MM、例: 08:59",
@@ -442,5 +441,6 @@
   "urutan": "並び順",
   "version terakhir (wajib saat mengubah)": "最新の version（変更時は必須）",
   "version terakhir (wajib)": "最新の version（必須）",
-  "✓ PTB CLI tersambung": "✓ PTB CLI が接続されました"
+  "✓ PTB CLI tersambung": "✓ PTB CLI が接続されました",
+  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)": "期間の省略形: 本日（WIB）までの直近 N 暦日。--from/--to を埋めます（1–370。メンバーは最大 180 日前まで、スタッフはそれ以上）"
 }

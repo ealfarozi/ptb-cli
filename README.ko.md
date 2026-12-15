@@ -174,7 +174,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message`는 사람용 텍스트(표시 언어를 따름, [언어](#언어) 참고)이며 바뀔 수 있습니다.
 
 **날짜와 범위:** `--date YYYY-MM-DD` = 한 세션; `--from`/`--to` = 범위; `--days N` = 오늘(WIB)까지 최근
-N 역일 범위의 축약형(`--from/--to`와 함께 쓸 수 없음). 서버에는 범위가 `from`/`to`로 전송되며,
+N 역일 범위의 축약형(1–370; 서버는 회원을 최대 180일 전까지로 제한하며 스태프는 더 길게; `--from/--to`와 함께 쓸 수 없음). 서버에는 범위가 `from`/`to`로 전송되며,
 `ptb screener`와 `ptb broker net-position`만 예외입니다(`startDate`/`endDate`). 의미가 다른 flag는 그대로입니다:
 `heatmap --minutes`(최근 몇 분의 창), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20`(거래일).
 

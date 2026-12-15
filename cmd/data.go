@@ -477,7 +477,7 @@ func buildDataCmd(s dataSpec) *cobra.Command {
 		}
 	}
 	if s.hasRange() {
-		c.Flags().Var(&typedValue{typ: tInt}, "days", i18n.T("singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)"))
+		c.Flags().Var(&typedValue{typ: tInt}, "days", i18n.T("singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)"))
 	}
 	return c
 }

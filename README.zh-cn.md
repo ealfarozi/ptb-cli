@@ -174,7 +174,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` 是供人阅读的文本（跟随显示语言，见[语言](#语言)），可能会变化。
 
 **日期和范围：**`--date YYYY-MM-DD` = 单个时段；`--from`/`--to` = 范围；`--days N` = 截至今日（WIB）最近
-N 个自然日范围的简写（不能与 `--from/--to` 同时使用）。范围以 `from`/`to` 发送到服务器，
+N 个自然日范围的简写（1–370；服务器限制会员最多回溯 180 天，员工可更长；不能与 `--from/--to` 同时使用）。范围以 `from`/`to` 发送到服务器，
 但 `ptb screener` 和 `ptb broker net-position` 除外（`startDate`/`endDate`）。含义不同的 flag 保持不变：
 `heatmap --minutes`（最近几分钟的窗口）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（交易日）。
 

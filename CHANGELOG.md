@@ -1,8 +1,6 @@
 # Changelog
 
-## v0.5.0 — belum rilis
-
-Menetapkan kontrak skrip sebelum 1.0. Ringkasan: `ptb help output`, `ptb help exit-codes`.
+## v0.6.0 — belum rilis
 
 - Bahasa: semua teks CLI (bantuan, konfirmasi biaya, galat, pesan login dan keluar) kini tersedia dalam id, en,
   zh-hk, zh-cn, ko, dan ja. Urutan pilihan: flag global `--lang <kode>`, env `PTB_LANG`, `ptb config set lang <kode>`,
@@ -10,6 +8,11 @@ Menetapkan kontrak skrip sebelum 1.0. Ringkasan: `ptb help output`, `ptb help ex
   zh_HK/zh_TW → zh-hk, zh_CN/zh → zh-cn), lalu Bahasa Indonesia. Teks yang belum diterjemahkan jatuh ke en, lalu id.
   Nama perintah, flag, kunci JSON, kode galat `code`, dan exit code tidak berubah; hanya `message` yang ikut bahasa.
   Bahasa dikirim ke server sebagai header `X-PTB-Lang`. `--lang` tidak dikenal ditolak (exit 2).
+
+## v0.5.0 — 2026-12-09
+
+Menetapkan kontrak skrip sebelum 1.0. Ringkasan: `ptb help output`, `ptb help exit-codes`.
+
 - `ptb extreme-results` disembunyikan dari bantuan dan daftar perintah (khusus admin; tetap berjalan untuk admin).
 - **Berubah:** `ptb status` dihapus (dulu alias `whoami`, bentrok dengan `ptb auth status`). Pakai `ptb whoami` atau `ptb auth status`.
 - `ptb auth login|logout|status` kini lengkap sebagai grup alias dari `ptb login`, `ptb logout`, `ptb whoami`.

@@ -390,7 +390,6 @@
   "sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi": "the session could not be renewed (%v): run `ptb login` again",
   "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)": "invalid or expired session: run `ptb login` again (%s)",
   "setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)": "agree to the cost of 2 tokens per triggered notification (required for create/resume)",
-  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)": "range shorthand: the last N calendar days up to today WIB, fills --from/--to (1–370)",
   "sisa %s token": "%s token left",
   "sisi agresor": "aggressor side",
   "slot waktu HH:MM, mis. 08:59": "time slot HH:MM, e.g. 08:59",
@@ -442,5 +441,6 @@
   "urutan": "order",
   "version terakhir (wajib saat mengubah)": "latest version (required when changing)",
   "version terakhir (wajib)": "latest version (required)",
-  "✓ PTB CLI tersambung": "✓ PTB CLI connected"
+  "✓ PTB CLI tersambung": "✓ PTB CLI connected",
+  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)": "range shorthand: the last N calendar days up to today WIB, fills --from/--to (1–370; members up to 180 days back, staff more)"
 }

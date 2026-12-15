@@ -174,7 +174,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` は人間向けのテキスト（表示言語に従う。[言語](#言語)を参照）で、変わることがあります。
 
 **日付と範囲：**`--date YYYY-MM-DD` = 1 セッション、`--from`/`--to` = 範囲、`--days N` = 本日（WIB）までの直近
-N 暦日の範囲の省略形（`--from/--to` とは併用不可）。サーバーには範囲が `from`/`to` として送られますが、
+N 暦日の範囲の省略形（1–370。サーバーはメンバーを最大 180 日前までに制限し、スタッフはそれ以上。`--from/--to` とは併用不可）。サーバーには範囲が `from`/`to` として送られますが、
 `ptb screener` と `ptb broker net-position` は例外です（`startDate`/`endDate`）。意味の異なる flag はそのままです：
 `heatmap --minutes`（直近数分のウィンドウ）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（営業日）。
 

@@ -174,7 +174,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` is human text (follows the display language, see [Language](#language)) and may change.
 
 **Dates and ranges:** `--date YYYY-MM-DD` = one session; `--from`/`--to` = a range; `--days N` = shorthand for the range of
-the last N calendar days up to today WIB (cannot be combined with `--from/--to`). On the server the range is sent as
+the last N calendar days up to today WIB (1–370; the server limits members to 180 days back, staff more; cannot be combined with `--from/--to`). On the server the range is sent as
 `from`/`to`, except for `ptb screener` and `ptb broker net-position` (`startDate`/`endDate`). Flags with a different meaning stay as they are:
 `heatmap --minutes` (window of the last minutes), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (trading days).
 

@@ -390,7 +390,6 @@
   "sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi": "無法延續工作階段（%v）：請再執行 `ptb login`",
   "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)": "工作階段無效或已過期：請再執行 `ptb login`（%s）",
   "setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)": "同意每則觸發的通知收費 2 token（create/resume 時必填）",
-  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370)": "範圍簡寫：至今日（WIB）為止最近 N 個曆日，會填入 --from/--to（1–370）",
   "sisa %s token": "剩餘 %s token",
   "sisi agresor": "主動方",
   "slot waktu HH:MM, mis. 08:59": "時段 HH:MM，例如 08:59",
@@ -442,5 +441,6 @@
   "urutan": "排序",
   "version terakhir (wajib saat mengubah)": "最新 version（修改時必填）",
   "version terakhir (wajib)": "最新 version（必填）",
-  "✓ PTB CLI tersambung": "✓ PTB CLI 已連接"
+  "✓ PTB CLI tersambung": "✓ PTB CLI 已連接",
+  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)": "範圍簡寫：至今日（WIB）為止最近 N 個曆日，會填入 --from/--to（1–370；會員最多回溯 180 日，員工可更長）"
 }
