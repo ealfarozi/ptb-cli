@@ -17,6 +17,7 @@ import (
 	"github.com/ealfarozi/ptb-cli/internal/api"
 	"github.com/ealfarozi/ptb-cli/internal/auth"
 	"github.com/ealfarozi/ptb-cli/internal/config"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 	"github.com/ealfarozi/ptb-cli/internal/version"
 )
@@ -34,6 +35,7 @@ var (
 	flagYes          bool
 	flagQuiet        bool
 	flagVerbose      bool
+	flagLang         string
 )
 
 // exitError carries an exit code to main.
@@ -51,11 +53,11 @@ var cfg *config.File
 
 var rootCmd = &cobra.Command{
 	Use:   "ptb",
-	Short: "PaperToBillion CLI — data PTB dari terminal, skrip, dan agen AI",
-	Long: `PTB CLI membaca data PTB (broker flow, foreign flow, picks, Order Flow, Heatmap, dan lainnya)
+	Short: i18n.T("PaperToBillion CLI — data PTB dari terminal, skrip, dan agen AI"),
+	Long: i18n.T(`PTB CLI membaca data PTB (broker flow, foreign flow, picks, Order Flow, Heatmap, dan lainnya)
 langsung dari terminal. Membership, saldo token, dan tarifnya sama dengan web dan menu Integrasi.
 
-Mulai:  ptb login   lalu   ptb account status`,
+Mulai:  ptb login   lalu   ptb account status`),
 	SilenceUsage:  true,
 	SilenceErrors: true,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
@@ -73,13 +75,16 @@ func setup(cmd *cobra.Command) error {
 	var err error
 	cfg, err = config.Load()
 	if err != nil {
-		ui.Errf("%s", ui.Caution("config tidak terbaca, memakai bawaan: "+err.Error()))
+		ui.Errf("%s", ui.Caution(i18n.Tf("config tidak terbaca, memakai bawaan: %s", err.Error())))
 	}
 	if flagOutput == "" {
 		flagOutput = cfg.Output
 	}
 	if flagOutput == "" {
 		flagOutput = "table"
+	}
+	if flagLang != "" && i18n.Normalize(flagLang) == "" {
+		return exitWith(api.ExitUsage, i18n.Errorf("--lang tidak dikenal %q: pilih %s", flagLang, strings.Join(i18n.Supported, ", ")))
 	}
 	if _, err := ui.ParseFormat(flagOutput); err != nil {
 		return exitWith(api.ExitUsage, err)
@@ -185,7 +190,7 @@ var errorCodes = map[int]string{
 
 // reportError writes the error. With -o json/ndjson it is one line
 // {"error":{"code":"…","message":"…"}}: code is the stable contract, message
-// is human text (Indonesian) and may change.
+// is human text (in the chosen language, see --lang) and may change.
 func reportError(w io.Writer, err error, exit int) {
 	if flagOutput == "json" || flagOutput == "ndjson" {
 		e := struct {
@@ -211,17 +216,18 @@ func reportError(w io.Writer, err error, exit int) {
 
 func init() {
 	pf := rootCmd.PersistentFlags()
-	pf.StringVar(&flagProfile, "profile", envOr("PTB_PROFILE", "default"), "profil akun")
-	pf.StringVarP(&flagOutput, "output", "o", "", "format output: table, json, csv, ndjson")
-	pf.BoolVar(&flagNoColor, "no-color", false, "tanpa warna")
-	pf.BoolVar(&flagPlain, "plain", false, "teks polos tanpa glyph khusus dan animasi")
-	pf.BoolVar(&flagNoAnimations, "no-animations", false, "tanpa animasi")
-	pf.BoolVar(&flagNoBanner, "no-banner", false, "tanpa banner PTB")
-	pf.DurationVar(&flagTimeout, "timeout", 60*time.Second, "batas waktu per permintaan")
-	pf.Int64Var(&flagMaxTokens, "max-tokens", 0, "batas token per perintah, ditegakkan server (0 = tanpa batas)")
-	pf.BoolVarP(&flagYes, "yes", "y", false, "langsung lanjutkan perintah berbayar tanpa konfirmasi")
-	pf.BoolVarP(&flagQuiet, "quiet", "q", false, "tanpa pesan informasi di stderr")
-	pf.BoolVar(&flagVerbose, "verbose", false, "tampilkan detail permintaan di stderr")
+	pf.StringVar(&flagProfile, "profile", envOr("PTB_PROFILE", "default"), i18n.T("profil akun"))
+	pf.StringVarP(&flagOutput, "output", "o", "", i18n.T("format output: table, json, csv, ndjson"))
+	pf.BoolVar(&flagNoColor, "no-color", false, i18n.T("tanpa warna"))
+	pf.BoolVar(&flagPlain, "plain", false, i18n.T("teks polos tanpa glyph khusus dan animasi"))
+	pf.BoolVar(&flagNoAnimations, "no-animations", false, i18n.T("tanpa animasi"))
+	pf.BoolVar(&flagNoBanner, "no-banner", false, i18n.T("tanpa banner PTB"))
+	pf.DurationVar(&flagTimeout, "timeout", 60*time.Second, i18n.T("batas waktu per permintaan"))
+	pf.Int64Var(&flagMaxTokens, "max-tokens", 0, i18n.T("batas token per perintah, ditegakkan server (0 = tanpa batas)"))
+	pf.BoolVarP(&flagYes, "yes", "y", false, i18n.T("langsung lanjutkan perintah berbayar tanpa konfirmasi"))
+	pf.BoolVarP(&flagQuiet, "quiet", "q", false, i18n.T("tanpa pesan informasi di stderr"))
+	pf.BoolVar(&flagVerbose, "verbose", false, i18n.T("tampilkan detail permintaan di stderr"))
+	pf.StringVar(&flagLang, "lang", "", i18n.T("bahasa pesan: id, en, zh-hk, zh-cn, ko, ja (juga PTB_LANG atau ptb config set lang)"))
 	rootCmd.Version = version.Version
 	rootCmd.SetVersionTemplate(version.String() + "\n")
 	rootCmd.SetHelpCommandGroupID("")
@@ -254,4 +260,22 @@ func client(ctx context.Context) (*api.Client, auth.Source, error) {
 func format() ui.Format {
 	f, _ := ui.ParseFormat(flagOutput)
 	return f
+}
+
+// rememberAccountLocale keeps the locale saved on the PTB account (field
+// "locale" of the account status) in the config, so later runs use it when
+// --lang, PTB_LANG and config lang are not set. It never changes this run.
+func rememberAccountLocale(data json.RawMessage) {
+	var v struct {
+		Locale string `json:"locale"`
+	}
+	if json.Unmarshal(data, &v) != nil || cfg == nil {
+		return
+	}
+	code := i18n.Normalize(v.Locale)
+	if code == "" || code == cfg.AccountLocale {
+		return
+	}
+	cfg.AccountLocale = code
+	_ = cfg.Save()
 }

@@ -1,5 +1,6 @@
 ptb  # ptb
     --as string=""  paksa mode: member (token Play) atau developer (Kredit)
+    --lang string=""  bahasa pesan: id, en, zh-hk, zh-cn, ko, ja (juga PTB_LANG atau ptb config set lang)
     --max-tokens int64="0"  batas token per perintah, ditegakkan server (0 = tanpa batas)
     --no-animations bool="false"  tanpa animasi
     --no-banner bool="false"  tanpa banner PTB

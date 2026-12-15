@@ -4,11 +4,12 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 
 	"github.com/gorilla/websocket"
 
@@ -38,13 +39,14 @@ func (c *Client) Stream(ctx context.Context, path string, q url.Values, on func(
 	req.Header.Set("Authorization", "Bearer "+c.Bearer)
 	req.Header.Set("Accept", "text/event-stream")
 	req.Header.Set("User-Agent", "ptb-cli/"+version.Version)
+	req.Header.Set(i18n.Header, i18n.Lang())
 	// No overall timeout: the stream lives as long as the member keeps it.
 	res, err := (&http.Client{Transport: c.HTTP.Transport}).Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return &Error{Code: "NETWORK", Message: "tidak bisa terhubung ke PTB: " + err.Error()}
+		return &Error{Code: "NETWORK", Message: i18n.Tf("tidak bisa terhubung ke PTB: %s", err.Error())}
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK || !strings.HasPrefix(res.Header.Get("Content-Type"), "text/event-stream") {
@@ -93,7 +95,7 @@ func decodeErr(res *http.Response) error {
 	if json.Unmarshal(body, &v) == nil && v.Error.Code != "" {
 		return &Error{Status: res.StatusCode, Code: v.Error.Code, Message: v.Error.Message}
 	}
-	return &Error{Status: res.StatusCode, Message: fmt.Sprintf("PTB menjawab %d", res.StatusCode)}
+	return &Error{Status: res.StatusCode, Message: i18n.Tf("PTB menjawab %d", res.StatusCode)}
 }
 
 // DevStream is a PTB Developers WebSocket (/v1/stream), billed in Kredit by
@@ -115,13 +117,14 @@ func (c *DevClient) Stream(ctx context.Context) (*DevStream, error) {
 	h := http.Header{}
 	h.Set("Authorization", "Bearer "+c.Key)
 	h.Set("User-Agent", "ptb-cli/"+version.Version)
+	h.Set(i18n.Header, i18n.Lang())
 	ws, res, err := websocket.DefaultDialer.DialContext(ctx, u, h)
 	if err != nil {
 		if res != nil {
 			defer res.Body.Close()
 			return nil, decodeDevErr(res)
 		}
-		return nil, &Error{Code: "NETWORK", Message: "tidak bisa terhubung ke PTB: " + err.Error()}
+		return nil, &Error{Code: "NETWORK", Message: i18n.Tf("tidak bisa terhubung ke PTB: %s", err.Error())}
 	}
 	return &DevStream{ws: ws}, nil
 }
@@ -137,7 +140,7 @@ func decodeDevErr(res *http.Response) error {
 	if json.Unmarshal(body, &v) == nil && v.Error.Code != "" {
 		return &Error{Status: res.StatusCode, Code: strings.ToUpper(v.Error.Code), Message: v.Error.Message}
 	}
-	return &Error{Status: res.StatusCode, Message: fmt.Sprintf("PTB menjawab %d", res.StatusCode)}
+	return &Error{Status: res.StatusCode, Message: i18n.Tf("PTB menjawab %d", res.StatusCode)}
 }
 
 // Send writes one control message ({op, channel, symbols, …}).

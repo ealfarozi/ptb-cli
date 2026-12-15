@@ -10,7 +10,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"html"
 	"net"
@@ -20,6 +19,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 
 	"github.com/zalando/go-keyring"
 
@@ -33,7 +34,7 @@ const (
 )
 
 // ErrNotLoggedIn: no API key and no stored session.
-var ErrNotLoggedIn = errors.New("belum login: jalankan `ptb login` atau set PTB_API_KEY")
+var ErrNotLoggedIn = i18n.New("belum login: jalankan `ptb login` atau set PTB_API_KEY")
 
 // Session is what the keychain stores for a profile.
 type Session struct {
@@ -123,7 +124,7 @@ func Bearer(ctx context.Context, profile string, prof *config.Profile) (string, 
 		return s.AccessToken, SourceOAuth, nil
 	}
 	if s.RefreshToken == "" {
-		return "", "", errors.New("sesi kedaluwarsa: jalankan `ptb login` lagi")
+		return "", "", i18n.New("sesi kedaluwarsa: jalankan `ptb login` lagi")
 	}
 	issuer := s.Issuer
 	if issuer == "" {
@@ -133,7 +134,7 @@ func Bearer(ctx context.Context, profile string, prof *config.Profile) (string, 
 		"grant_type": {"refresh_token"}, "refresh_token": {s.RefreshToken}, "client_id": {s.ClientID},
 	})
 	if err != nil {
-		return "", "", fmt.Errorf("sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi", err)
+		return "", "", i18n.Errorf("sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi", err)
 	}
 	s.AccessToken, s.Expiry = tok.AccessToken, time.Now().Add(time.Duration(tok.ExpiresIn)*time.Second)
 	if tok.RefreshToken != "" {
@@ -160,6 +161,7 @@ var httpClient = &http.Client{Timeout: 30 * time.Second}
 func tokenRequest(ctx context.Context, issuer string, form url.Values) (*tokenResponse, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, issuer+"/oauth/token", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set(i18n.Header, i18n.Lang())
 	res, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -167,7 +169,7 @@ func tokenRequest(ctx context.Context, issuer string, form url.Values) (*tokenRe
 	defer res.Body.Close()
 	var t tokenResponse
 	if err := json.NewDecoder(res.Body).Decode(&t); err != nil {
-		return nil, fmt.Errorf("respons token tidak valid (HTTP %d)", res.StatusCode)
+		return nil, i18n.Errorf("respons token tidak valid (HTTP %d)", res.StatusCode)
 	}
 	if res.StatusCode != http.StatusOK || t.AccessToken == "" {
 		if t.Error == "" {
@@ -191,6 +193,7 @@ func Register(ctx context.Context, issuer string) (string, error) {
 	})
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, issuer+"/oauth/register", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(i18n.Header, i18n.Lang())
 	res, err := httpClient.Do(req)
 	if err != nil {
 		return "", err
@@ -202,7 +205,7 @@ func Register(ctx context.Context, issuer string) (string, error) {
 	}
 	_ = json.NewDecoder(res.Body).Decode(&out)
 	if out.ClientID == "" {
-		return "", fmt.Errorf("pendaftaran klien gagal (HTTP %d) %s", res.StatusCode, out.Error)
+		return "", i18n.Errorf("pendaftaran klien gagal (HTTP %d) %s", res.StatusCode, out.Error)
 	}
 	return out.ClientID, nil
 }
@@ -246,20 +249,20 @@ func Login(ctx context.Context, issuer, clientID string, open func(string)) (*Se
 		v := r.URL.Query()
 		page := func(title, msg string) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			fmt.Fprintf(w, `<!doctype html><meta charset="utf-8"><title>PTB CLI</title><body style="font-family:system-ui;background:#131519;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><h1>%s</h1><p>%s</p></div>`, html.EscapeString(title), html.EscapeString(msg))
+			fmt.Fprintf(w, `<!doctype html><html lang="%s"><meta charset="utf-8"><title>PTB CLI</title><body style="font-family:system-ui;background:#131519;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><h1>%s</h1><p>%s</p></div>`, i18n.Lang(), html.EscapeString(title), html.EscapeString(msg))
 		}
 		switch {
 		case v.Get("state") != state:
-			page("Login gagal", "State tidak cocok. Ulangi ptb login.")
-			done <- result{err: errors.New("state tidak cocok (kemungkinan permintaan palsu)")}
+			page(i18n.T("Login gagal"), i18n.T("State tidak cocok. Ulangi ptb login."))
+			done <- result{err: i18n.New("state tidak cocok (kemungkinan permintaan palsu)")}
 		case v.Get("error") != "":
-			page("Login dibatalkan", v.Get("error_description"))
-			done <- result{err: fmt.Errorf("login ditolak: %s %s", v.Get("error"), v.Get("error_description"))}
+			page(i18n.T("Login dibatalkan"), v.Get("error_description"))
+			done <- result{err: i18n.Errorf("login ditolak: %s %s", v.Get("error"), v.Get("error_description"))}
 		case v.Get("code") == "":
-			page("Login gagal", "Kode otorisasi tidak ada.")
-			done <- result{err: errors.New("kode otorisasi tidak ada")}
+			page(i18n.T("Login gagal"), i18n.T("Kode otorisasi tidak ada."))
+			done <- result{err: i18n.New("kode otorisasi tidak ada")}
 		default:
-			page("✓ PTB CLI tersambung", "Kamu boleh menutup tab ini dan kembali ke terminal.")
+			page(i18n.T("✓ PTB CLI tersambung"), i18n.T("Kamu boleh menutup tab ini dan kembali ke terminal."))
 			done <- result{code: v.Get("code")}
 		}
 	})
@@ -272,7 +275,7 @@ func Login(ctx context.Context, issuer, clientID string, open func(string)) (*Se
 	select {
 	case r = <-done:
 	case <-ctx.Done():
-		return nil, errors.New("login dibatalkan atau melewati batas waktu")
+		return nil, i18n.New("login dibatalkan atau melewati batas waktu")
 	}
 	if r.err != nil {
 		return nil, r.err
@@ -293,6 +296,7 @@ func Revoke(ctx context.Context, issuer, clientID, refresh string) error {
 	form := url.Values{"token": {refresh}, "token_type_hint": {"refresh_token"}, "client_id": {clientID}}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, issuer+"/oauth/revoke", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set(i18n.Header, i18n.Lang())
 	res, err := httpClient.Do(req)
 	if err != nil {
 		return err

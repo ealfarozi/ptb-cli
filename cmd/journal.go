@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
@@ -19,7 +20,7 @@ import (
 
 var journalCmd = &cobra.Command{
 	Use:   "journal",
-	Short: "Jurnal trading PTB (member Prime aktif)",
+	Short: i18n.T("Jurnal trading PTB (member Prime aktif)"),
 }
 
 var jFrom, jTo, jAccounts, jStatus, jDim, jType, jWeek, jID, jDate, jData string
@@ -28,7 +29,7 @@ var jVoid bool
 func jPath(resource string) (string, error) {
 	need := func(v, what string) error {
 		if v == "" {
-			return fmt.Errorf("--%s wajib untuk %s", what, resource)
+			return i18n.Errorf("--%s wajib untuk %s", what, resource)
 		}
 		return nil
 	}
@@ -50,14 +51,14 @@ func jPath(resource string) (string, error) {
 	case "scan-access":
 		return "/journal/formula/scan-access", nil
 	}
-	return "", fmt.Errorf("resource tidak dikenal %q", resource)
+	return "", i18n.Errorf("resource tidak dikenal %q", resource)
 }
 
 var journalReadCmd = &cobra.Command{
 	Use:   "read <RESOURCE>",
-	Short: "Baca Jurnal",
-	Long: `RESOURCE: accounts, events, event-audit (--id), summary, episodes, episode-checks (--id),
-analytics, daily, daily-day (--date), notes, playbooks, reviews, reviews-weekly, formula-catalog, scan-access.`,
+	Short: i18n.T("Baca Jurnal"),
+	Long: i18n.T(`RESOURCE: accounts, events, event-audit (--id), summary, episodes, episode-checks (--id),
+analytics, daily, daily-day (--date), notes, playbooks, reviews, reviews-weekly, formula-catalog, scan-access.`),
 	Example: "  ptb journal read summary --from 2026-11-01 --to 2026-11-30\n  ptb journal read analytics --dim playbook",
 	Args:    cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -114,23 +115,23 @@ var journalWrites = map[string]jWrite{
 
 var journalWriteCmd = &cobra.Command{
 	Use:   "write <ACTION>",
-	Short: "Ubah Jurnal (selalu minta konfirmasi; --yes untuk lewati)",
-	Long: `ACTION: create-account, update-account, delete-account, create-event, update-event, void-event,
+	Short: i18n.T("Ubah Jurnal (selalu minta konfirmasi; --yes untuk lewati)"),
+	Long: i18n.T(`ACTION: create-account, update-account, delete-account, create-event, update-event, void-event,
 save-daily (--date), create-note, update-note, delete-note, create-playbook, update-playbook,
 delete-playbook, save-review, validate-formula, eval-formula, scan-playbook.
-Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim order ke broker.`,
-	Example: `  ptb journal write create-note --data '{"title":"Evaluasi","body":"…"}'`,
+Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim order ke broker.`),
+	Example: i18n.T(`  ptb journal write create-note --data '{"title":"Evaluasi","body":"…"}'`),
 	Args:    cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		w, ok := journalWrites[args[0]]
 		if !ok {
-			return exitWith(api.ExitUsage, fmt.Errorf("action tidak dikenal %q; lihat `ptb journal write --help`", args[0]))
+			return exitWith(api.ExitUsage, i18n.Errorf("action tidak dikenal %q; lihat `ptb journal write --help`", args[0]))
 		}
 		if w.needID && jID == "" {
-			return exitWith(api.ExitUsage, fmt.Errorf("--id wajib untuk %s", args[0]))
+			return exitWith(api.ExitUsage, i18n.Errorf("--id wajib untuk %s", args[0]))
 		}
 		if args[0] == "save-daily" && jDate == "" {
-			return exitWith(api.ExitUsage, fmt.Errorf("--date wajib untuk save-daily"))
+			return exitWith(api.ExitUsage, i18n.Errorf("--date wajib untuk save-daily"))
 		}
 		var body []byte
 		if jData != "" {
@@ -144,7 +145,7 @@ Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim ord
 			}
 			var v interface{}
 			if err := json.Unmarshal([]byte(raw), &v); err != nil {
-				return exitWith(api.ExitUsage, fmt.Errorf("--data bukan JSON valid: %w", err))
+				return exitWith(api.ExitUsage, i18n.Errorf("--data bukan JSON valid: %w", err))
 			}
 			body = []byte(raw)
 		} else if w.method != "DELETE" {
@@ -154,12 +155,12 @@ Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim ord
 		ui.Notef("%s %s %s", ui.Bold(w.method), path, ui.Dim(string(body)))
 		if !flagYes {
 			if !ui.IsTTY(os.Stdin) {
-				return exitWith(api.ExitUsage, fmt.Errorf("perubahan Jurnal butuh konfirmasi: tambahkan --yes"))
+				return exitWith(api.ExitUsage, i18n.Errorf("perubahan Jurnal butuh konfirmasi: tambahkan --yes"))
 			}
-			fmt.Fprint(os.Stderr, "Simpan perubahan ini? [y/N] ")
+			fmt.Fprint(os.Stderr, i18n.T("Simpan perubahan ini?")+" [y/N] ")
 			line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 			if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "ya" && a != "yes" {
-				return exitWith(api.ExitCancelled, fmt.Errorf("dibatalkan, Jurnal tidak diubah"))
+				return exitWith(api.ExitCancelled, i18n.Errorf("dibatalkan, Jurnal tidak diubah"))
 			}
 		}
 		c, _, err := client(cmd.Context())
@@ -176,20 +177,20 @@ Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim ord
 
 func init() {
 	f := journalReadCmd.Flags()
-	f.StringVar(&jFrom, "from", "", "awal rentang YYYY-MM-DD")
-	f.StringVar(&jTo, "to", "", "akhir rentang YYYY-MM-DD")
-	f.StringVar(&jAccounts, "accounts", "", "ID akun dipisah koma")
-	f.StringVar(&jStatus, "status", "", "episodes: open / closed")
-	f.StringVar(&jDim, "dim", "", "analytics: symbol, playbook, tag, month")
-	f.StringVar(&jType, "type", "", "reviews: jenis review")
-	f.StringVar(&jWeek, "week", "", "reviews-weekly: mis. 2026-W48")
-	f.StringVar(&jID, "id", "", "ID event/episode")
-	f.StringVar(&jDate, "date", "", "YYYY-MM-DD untuk daily-day")
-	f.BoolVar(&jVoid, "void", false, "events: ikut tampilkan event yang dibatalkan")
+	f.StringVar(&jFrom, "from", "", i18n.T("awal rentang YYYY-MM-DD"))
+	f.StringVar(&jTo, "to", "", i18n.T("akhir rentang YYYY-MM-DD"))
+	f.StringVar(&jAccounts, "accounts", "", i18n.T("ID akun dipisah koma"))
+	f.StringVar(&jStatus, "status", "", i18n.T("episodes: open / closed"))
+	f.StringVar(&jDim, "dim", "", i18n.T("analytics: symbol, playbook, tag, month"))
+	f.StringVar(&jType, "type", "", i18n.T("reviews: jenis review"))
+	f.StringVar(&jWeek, "week", "", i18n.T("reviews-weekly: mis. 2026-W48"))
+	f.StringVar(&jID, "id", "", i18n.T("ID event/episode"))
+	f.StringVar(&jDate, "date", "", i18n.T("YYYY-MM-DD untuk daily-day"))
+	f.BoolVar(&jVoid, "void", false, i18n.T("events: ikut tampilkan event yang dibatalkan"))
 	wf := journalWriteCmd.Flags()
-	wf.StringVar(&jID, "id", "", "ID akun/event/catatan/playbook")
-	wf.StringVar(&jDate, "date", "", "YYYY-MM-DD untuk save-daily")
-	wf.StringVar(&jData, "data", "", "isi JSON, atau @file.json")
+	wf.StringVar(&jID, "id", "", i18n.T("ID akun/event/catatan/playbook"))
+	wf.StringVar(&jDate, "date", "", i18n.T("YYYY-MM-DD untuk save-daily"))
+	wf.StringVar(&jData, "data", "", i18n.T("isi JSON, atau @file.json"))
 	journalCmd.AddCommand(journalReadCmd, journalWriteCmd)
 	rootCmd.AddCommand(journalCmd)
 }

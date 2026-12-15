@@ -1,14 +1,18 @@
 package cmd
 
-import "github.com/spf13/cobra"
+import (
+	"github.com/spf13/cobra"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
+)
 
 // Help topics: commands without Run show up under "Additional help topics"
 // and are read with `ptb help <topic>`.
 
 var exitCodesTopic = &cobra.Command{
 	Use:   "exit-codes",
-	Short: "Arti kode keluar (exit code) ptb untuk skrip",
-	Long: `Kode keluar ptb stabil dan aman dipakai di skrip:
+	Short: i18n.T("Arti kode keluar (exit code) ptb untuk skrip"),
+	Long: i18n.T(`Kode keluar ptb stabil dan aman dipakai di skrip:
 
   0   berhasil
   1   galat lain
@@ -22,13 +26,13 @@ var exitCodesTopic = &cobra.Command{
   9   dicadangkan (tidak dipakai)
   10  dibatalkan (Ctrl+C atau menjawab "tidak" di konfirmasi)
 
-Lihat juga: ptb help output`,
+Lihat juga: ptb help output`),
 }
 
 var outputTopic = &cobra.Command{
 	Use:   "output",
-	Short: "Kontrak output mesin: -o json/ndjson dan format galat",
-	Long: `Output untuk skrip dan agen AI:
+	Short: i18n.T("Kontrak output mesin: -o json/ndjson dan format galat"),
+	Long: i18n.T(`Output untuk skrip dan agen AI:
 
   -o json     isi "data" dari jawaban server apa adanya (hanya diindentasi), ke stdout.
   -o ndjson   satu objek JSON per baris: baris dari larik terbesar di "data"
@@ -47,7 +51,7 @@ Pesan informasi (perkiraan biaya, token terpotong) selalu ke stderr; --quiet mem
 
 Tanggal: --date = satu sesi, --from/--to = rentang, --days N = N hari kalender
 terakhir s.d. hari ini WIB (mengisi --from/--to). Daftar saham boleh BBCA,TLKM
-atau BBCA TLKM. Lihat juga: ptb help exit-codes`,
+atau BBCA TLKM. Lihat juga: ptb help exit-codes`),
 }
 
 func init() {

@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -16,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 
 	"github.com/ealfarozi/ptb-cli/internal/version"
 )
@@ -187,15 +188,16 @@ func (c *Client) doMethod(ctx context.Context, method, u string, body []byte, o 
 	req.Header.Set("Authorization", "Bearer "+c.Bearer)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "ptb-cli/"+version.Version)
+	req.Header.Set(i18n.Header, i18n.Lang())
 	if o.IdempotencyKey != "" {
 		req.Header.Set("Idempotency-Key", o.IdempotencyKey)
 	}
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		var nerr net.Error
-		msg := "tidak bisa menghubungi server PTB: " + err.Error()
+		msg := i18n.Tf("tidak bisa menghubungi server PTB: %s", err.Error())
 		if errors.As(err, &nerr) && nerr.Timeout() {
-			msg = "server PTB tidak menjawab (timeout)"
+			msg = i18n.T("server PTB tidak menjawab (timeout)")
 		}
 		return nil, &Error{Code: "NETWORK", Message: msg}
 	}
@@ -229,7 +231,7 @@ func (c *Client) doMethod(ctx context.Context, method, u string, body []byte, o 
 		if e.Code == "" {
 			switch res.StatusCode {
 			case http.StatusUnauthorized:
-				e.Code, e.Message = "AUTH_REQUIRED", "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi ("+e.Message+")"
+				e.Code, e.Message = "AUTH_REQUIRED", i18n.Tf("sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)", e.Message)
 			case http.StatusTooManyRequests:
 				e.Code = "RATE_LIMITED"
 			}
@@ -288,7 +290,7 @@ func (c *Client) Quote(ctx context.Context, tool, symbol, date string) (*Quote, 
 	}
 	var out Quote
 	if err := json.Unmarshal(res.Data, &out); err != nil {
-		return nil, fmt.Errorf("quote tidak valid: %w", err)
+		return nil, i18n.Errorf("quote tidak valid: %w", err)
 	}
 	return &out, nil
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
@@ -66,16 +67,16 @@ func upper(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
 // --days N = shorthand for the last N calendar days ending today (WIB).
 // The range always maps explicitly to the query names the backend reads:
 // from/to (most endpoints) or startDate/endDate (screener, net-position).
-var dateFlag = flagSpec{Name: "date", Type: tDate, Usage: "tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)"}
+var dateFlag = flagSpec{Name: "date", Type: tDate, Usage: i18n.T("tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)")}
 
 func rangeFlags(fromQ, toQ string, required bool) []flagSpec {
 	req := ""
 	if required {
-		req = " (wajib, atau pakai --days)"
+		req = i18n.T(" (wajib, atau pakai --days)")
 	}
 	return []flagSpec{
-		{Name: "from", Query: fromQ, Type: tDate, Required: required, Usage: "tanggal awal YYYY-MM-DD" + req},
-		{Name: "to", Query: toQ, Type: tDate, Required: required, Usage: "tanggal akhir YYYY-MM-DD" + req},
+		{Name: "from", Query: fromQ, Type: tDate, Required: required, Usage: i18n.T("tanggal awal YYYY-MM-DD") + req},
+		{Name: "to", Query: toQ, Type: tDate, Required: required, Usage: i18n.T("tanggal akhir YYYY-MM-DD") + req},
 	}
 }
 
@@ -84,7 +85,7 @@ var fromToReq = rangeFlags("from", "to", true)
 var startEndReq = rangeFlags("startDate", "endDate", true)
 
 func limitF(def string, max int) flagSpec {
-	return flagSpec{Name: "limit", Type: tInt, Min: 1, Max: max, Default: def, Usage: "jumlah baris"}
+	return flagSpec{Name: "limit", Type: tInt, Min: 1, Max: max, Default: def, Usage: i18n.T("jumlah baris")}
 }
 
 func enumF(name, usage, def string, vals ...string) flagSpec {
@@ -125,21 +126,21 @@ func (f flagSpec) validate(v string) error {
 	case tInt:
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			return fmt.Errorf("--%s harus bilangan bulat, bukan %q", f.Name, v)
+			return i18n.Errorf("--%s harus bilangan bulat, bukan %q", f.Name, v)
 		}
 		if n < f.Min || (f.Max > 0 && n > f.Max) {
 			if f.Max > 0 {
-				return fmt.Errorf("--%s harus %d–%d, bukan %d", f.Name, f.Min, f.Max, n)
+				return i18n.Errorf("--%s harus %d–%d, bukan %d", f.Name, f.Min, f.Max, n)
 			}
-			return fmt.Errorf("--%s minimal %d, bukan %d", f.Name, f.Min, n)
+			return i18n.Errorf("--%s minimal %d, bukan %d", f.Name, f.Min, n)
 		}
 	case tDate:
 		if _, err := time.Parse("2006-01-02", v); err != nil {
-			return fmt.Errorf("--%s harus tanggal YYYY-MM-DD, bukan %q", f.Name, v)
+			return i18n.Errorf("--%s harus tanggal YYYY-MM-DD, bukan %q", f.Name, v)
 		}
 	case tTime:
 		if _, err := time.Parse("15:04", v); err != nil || len(v) != 5 {
-			return fmt.Errorf("--%s harus jam HH:MM, bukan %q", f.Name, v)
+			return i18n.Errorf("--%s harus jam HH:MM, bukan %q", f.Name, v)
 		}
 	case tEnum:
 		for _, e := range f.Enum {
@@ -147,29 +148,29 @@ func (f flagSpec) validate(v string) error {
 				return nil
 			}
 		}
-		return fmt.Errorf("--%s harus salah satu dari %s, bukan %q", f.Name, strings.Join(f.Enum, ", "), v)
+		return i18n.Errorf("--%s harus salah satu dari %s, bukan %q", f.Name, strings.Join(f.Enum, ", "), v)
 	}
 	return nil
 }
 
-const paidNote = "\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas\n(wajib bersama --yes bila perkiraannya belum pasti)."
+var paidNote = i18n.T("\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas\n(wajib bersama --yes bila perkiraannya belum pasti).")
 
 var specs = []dataSpec{
 	// Market (free for live Prime members)
-	{Use: "most-active", Short: "Saham teraktif (default sesi terbaru, --date untuk hari lampau)", Tool: "ptb_get_most_active",
-		Flags: []flagSpec{dateFlag, enumF("by", "urutan", "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
+	{Use: "most-active", Short: i18n.T("Saham teraktif (default sesi terbaru, --date untuk hari lampau)"), Tool: "ptb_get_most_active",
+		Flags: []flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
 		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
-	{Use: "bubbles", Short: "Market Bubbles: seluruh saham dalam satu peta", Tool: "ptb_get_bubbles",
-		Flags: []flagSpec{{Name: "window", Default: "1D", Usage: "jendela waktu, mis. 1D (bukan rentang tanggal)"}},
+	{Use: "bubbles", Short: i18n.T("Market Bubbles: seluruh saham dalam satu peta"), Tool: "ptb_get_bubbles",
+		Flags: []flagSpec{{Name: "window", Default: "1D", Usage: i18n.T("jendela waktu, mis. 1D (bukan rentang tanggal)")}},
 		Path:  func(a []string, q url.Values) string { return "/market/bubbles" }},
-	{Use: "net-flow [SYMBOL...]", Short: "Net Flow: HAKA/HAKI dan Big Trade per saham (opsional batasi ke kode saham)", Tool: "ptb_get_net_flow", Symbols: "symbols",
+	{Use: "net-flow [SYMBOL...]", Short: i18n.T("Net Flow: HAKA/HAKI dan Big Trade per saham (opsional batasi ke kode saham)"), Tool: "ptb_get_net_flow", Symbols: "symbols",
 		Example: "  ptb net-flow --sort haka --limit 10\n  ptb net-flow BBCA TLKM",
-		Flags: []flagSpec{enumF("sort", "urutan", "net", "net", "net_sell", "haka", "haki", "big_buy", "big_sell", "value"), limitF("20", 100),
-			{Name: "symbols", Usage: "kode saham dipisah koma", Deprecated: "pakai argumen: ptb net-flow BBCA TLKM"}},
+		Flags: []flagSpec{enumF("sort", i18n.T("urutan"), "net", "net", "net_sell", "haka", "haki", "big_buy", "big_sell", "value"), limitF("20", 100),
+			{Name: "symbols", Usage: i18n.T("kode saham dipisah koma"), Deprecated: "pakai argumen: ptb net-flow BBCA TLKM"}},
 		Path: func(a []string, q url.Values) string { return "/market/net-flow" }},
-	{Use: "index-ptb", Short: "Index PTB aktif", Tool: "ptb_get_index_ptb",
+	{Use: "index-ptb", Short: i18n.T("Index PTB aktif"), Tool: "ptb_get_index_ptb",
 		Path: func(a []string, q url.Values) string { return "/index-ptb/active" }},
-	{Use: "index [CODE]", Short: "Indeks (IHSG, LQ45, …); tanpa kode = daftar indeks", Tool: "ptb_get_index", OptArgs: 1,
+	{Use: "index [CODE]", Short: i18n.T("Indeks (IHSG, LQ45, …); tanpa kode = daftar indeks"), Tool: "ptb_get_index", OptArgs: 1,
 		Flags: with([]flagSpec{dateFlag}, fromTo...),
 		Path: func(a []string, q url.Values) string {
 			if len(a) == 0 {
@@ -179,8 +180,8 @@ var specs = []dataSpec{
 			}
 			return "/indices/" + url.PathEscape(upper(a[0]))
 		}},
-	{Use: "index-flow [CODE]", Short: "Aliran dana anggota indeks per menit (IHSG)", Tool: "ptb_get_index_flow", OptArgs: 1,
-		Flags: []flagSpec{dateFlag, enumF("step", "lebar bucket detik; 1–30 khusus hari ini", "60", "1", "5", "10", "30", "60", "180", "300", "900", "1800", "3600")},
+	{Use: "index-flow [CODE]", Short: i18n.T("Aliran dana anggota indeks per menit (IHSG)"), Tool: "ptb_get_index_flow", OptArgs: 1,
+		Flags: []flagSpec{dateFlag, enumF("step", i18n.T("lebar bucket detik; 1–30 khusus hari ini"), "60", "1", "5", "10", "30", "60", "180", "300", "900", "1800", "3600")},
 		Path: func(a []string, q url.Values) string {
 			code := "IHSG"
 			if len(a) > 0 {
@@ -188,17 +189,17 @@ var specs = []dataSpec{
 			}
 			return "/indices/" + url.PathEscape(code) + "/flow"
 		}},
-	{Use: "premarket", Short: "Pre-opening: harga teoritis (IEP) dan auction", Tool: "ptb_get_premarket_auction",
-		Flags: []flagSpec{dateFlag, {Name: "slot", Type: tTime, Usage: "slot waktu HH:MM, mis. 08:59"}, limitF("10", 50)},
+	{Use: "premarket", Short: i18n.T("Pre-opening: harga teoritis (IEP) dan auction"), Tool: "ptb_get_premarket_auction",
+		Flags: []flagSpec{dateFlag, {Name: "slot", Type: tTime, Usage: i18n.T("slot waktu HH:MM, mis. 08:59")}, limitF("10", 50)},
 		Path:  func(a []string, q url.Values) string { return "/premarket-auction" }},
-	{Use: "foreign-flow", Short: "Foreign flow seluruh pasar", Tool: "ptb_get_foreign_flow", Flags: fromTo,
+	{Use: "foreign-flow", Short: i18n.T("Foreign flow seluruh pasar"), Tool: "ptb_get_foreign_flow", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/foreign-flow/snapshot" }},
-	{Use: "today", Parent: "picks", Short: "Picks hari ini", Tool: "ptb_get_picks_today",
+	{Use: "today", Parent: "picks", Short: i18n.T("Picks hari ini"), Tool: "ptb_get_picks_today",
 		Path: func(a []string, q url.Values) string { return "/picks/today" }},
-	{Use: "history", Parent: "picks", Short: "Riwayat picks", Tool: "ptb_get_picks_history", Flags: fromTo,
+	{Use: "history", Parent: "picks", Short: i18n.T("Riwayat picks"), Tool: "ptb_get_picks_history", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/picks/history" }},
-	{Use: "stock <SYMBOL>", Short: "Profil saham", Tool: "ptb_get_stock_profile", NArgs: 1,
-		Flags: []flagSpec{{Name: "full", Bool: true, Usage: "data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)"}},
+	{Use: "stock <SYMBOL>", Short: i18n.T("Profil saham"), Tool: "ptb_get_stock_profile", NArgs: 1,
+		Flags: []flagSpec{{Name: "full", Bool: true, Usage: i18n.T("data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)")}},
 		Path: func(a []string, q url.Values) string {
 			full := q.Get("full") == "true"
 			q.Del("full")
@@ -207,7 +208,7 @@ var specs = []dataSpec{
 			}
 			return "/stocks/" + url.PathEscape(upper(a[0]))
 		}},
-	{Use: "corporate-action [SYMBOL]", Short: "Aksi korporasi; tanpa kode = feed terbaru seluruh pasar", Tool: "ptb_get_corporate_actions", OptArgs: 1,
+	{Use: "corporate-action [SYMBOL]", Short: i18n.T("Aksi korporasi; tanpa kode = feed terbaru seluruh pasar"), Tool: "ptb_get_corporate_actions", OptArgs: 1,
 		Flags: []flagSpec{limitF("30", 100)},
 		Path: func(a []string, q url.Values) string {
 			if len(a) > 0 {
@@ -216,9 +217,9 @@ var specs = []dataSpec{
 			}
 			return "/corporate-action/feed"
 		}},
-	{Use: "scripless [TICKER]", Short: "Scripless: ringkasan, ranking, atau rincian satu saham", Tool: "ptb_get_scripless", OptArgs: 1,
-		Flags: with([]flagSpec{enumF("mode", "tampilan", "summary", "summary", "top", "ticker", "history"), enumF("metric", "untuk top", "lot", "lot", "frequency"),
-			enumF("period", "untuk top (jendela, bukan rentang tanggal)", "", "1D", "30D", "3M", "6M", "YTD")}, append(fromTo, limitF("", 100))...),
+	{Use: "scripless [TICKER]", Short: i18n.T("Scripless: ringkasan, ranking, atau rincian satu saham"), Tool: "ptb_get_scripless", OptArgs: 1,
+		Flags: with([]flagSpec{enumF("mode", i18n.T("tampilan"), "summary", "summary", "top", "ticker", "history"), enumF("metric", i18n.T("untuk top"), "lot", "lot", "frequency"),
+			enumF("period", i18n.T("untuk top (jendela, bukan rentang tanggal)"), "", "1D", "30D", "3M", "6M", "YTD")}, append(fromTo, limitF("", 100))...),
 		Path: func(a []string, q url.Values) string {
 			mode := q.Get("mode")
 			q.Del("mode")
@@ -239,82 +240,82 @@ var specs = []dataSpec{
 			}
 			return "/scripless/summary"
 		}},
-	{Use: "watchlist", Short: "Watchlist kamu (bintang di web; lihat: Prime/Lite, ubah: Prime)", Tool: "ptb_get_watchlist",
+	{Use: "watchlist", Short: i18n.T("Watchlist kamu (bintang di web; lihat: Prime/Lite, ubah: Prime)"), Tool: "ptb_get_watchlist",
 		Path: func(a []string, q url.Values) string { return "/me/watchlist" }},
-	{Use: "calendar", Short: "Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis)", Tool: "ptb_get_calendar",
-		Long:    "Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis). Rentang maks 370 hari.",
+	{Use: "calendar", Short: i18n.T("Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis)"), Tool: "ptb_get_calendar",
+		Long:    i18n.T("Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis). Rentang maks 370 hari."),
 		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31\n  ptb calendar --days 30",
 		Flags:   fromToReq,
 		Path:    func(a []string, q url.Values) string { return "/calendar" }},
-	{Use: "extreme-results", Short: "Kalender extreme results (khusus admin)", Tool: "ptb_get_extreme_results", Hidden: true,
-		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2000, Max: 2100, Usage: "tahun kalender"}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: "bulan kalender"}},
+	{Use: "extreme-results", Short: i18n.T("Kalender extreme results (khusus admin)"), Tool: "ptb_get_extreme_results", Hidden: true,
+		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2000, Max: 2100, Usage: i18n.T("tahun kalender")}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: i18n.T("bulan kalender")}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
 
 	// Broker (free for live Prime members)
-	{Use: "screener", Short: "Broker Screener (shark screener)", Tool: "get_shark_screener",
+	{Use: "screener", Short: i18n.T("Broker Screener (shark screener)"), Tool: "get_shark_screener",
 		Example: "  ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP",
 		Flags: with(startEndReq,
-			flagSpec{Name: "broker", Query: "brokerCode", Usage: "filter kode broker"}, flagSpec{Name: "extreme", Query: "isUsingExtremeList", Bool: true, Usage: "hanya saham extreme list"},
-			flagSpec{Name: "page", Type: tInt, Min: 1, Default: "1", Usage: "halaman"}, limitF("100", 500)),
+			flagSpec{Name: "broker", Query: "brokerCode", Usage: i18n.T("filter kode broker")}, flagSpec{Name: "extreme", Query: "isUsingExtremeList", Bool: true, Usage: i18n.T("hanya saham extreme list")},
+			flagSpec{Name: "page", Type: tInt, Min: 1, Default: "1", Usage: i18n.T("halaman")}, limitF("100", 500)),
 		Path: func(a []string, q url.Values) string { return "/broker-inventory/results" }},
-	{Use: "summary <SYMBOL>", Parent: "broker", Short: "Broker summary satu saham", Tool: "get_broker_summary", NArgs: 1,
+	{Use: "summary <SYMBOL>", Parent: "broker", Short: i18n.T("Broker summary satu saham"), Tool: "get_broker_summary", NArgs: 1,
 		Flags: fromTo,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/summary"
 		}},
-	{Use: "net-position <SYMBOL>", Parent: "broker", Short: "Posisi bersih broker per hari", Tool: "get_broker_net_position", NArgs: 1,
+	{Use: "net-position <SYMBOL>", Parent: "broker", Short: i18n.T("Posisi bersih broker per hari"), Tool: "get_broker_net_position", NArgs: 1,
 		Flags: startEndReq,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/timeseries"
 		}},
-	{Use: "inventory <SYMBOL...>", Parent: "broker", Short: "Inventory broker (BBCA,TLKM atau BBCA TLKM)", Tool: "get_inventory_chart", NArgs: 1, Symbols: "symbols",
-		Flags: with(fromTo, flagSpec{Name: "brokers", Usage: "kode broker dipisah koma"}),
+	{Use: "inventory <SYMBOL...>", Parent: "broker", Short: i18n.T("Inventory broker (BBCA,TLKM atau BBCA TLKM)"), Tool: "get_inventory_chart", NArgs: 1, Symbols: "symbols",
+		Flags: with(fromTo, flagSpec{Name: "brokers", Usage: i18n.T("kode broker dipisah koma")}),
 		Path:  func(a []string, q url.Values) string { return "/broker-inventory/chart" }},
-	{Use: "price <SYMBOL>", Parent: "broker", Short: "Harga harian untuk analisa broker", Tool: "get_price_chart", NArgs: 1,
+	{Use: "price <SYMBOL>", Parent: "broker", Short: i18n.T("Harga harian untuk analisa broker"), Tool: "get_price_chart", NArgs: 1,
 		Flags: fromTo,
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/price-chart"
 		}},
-	{Use: "foreign-list", Parent: "broker", Short: "Daftar broker asing", Tool: "get_foreign_brokers",
+	{Use: "foreign-list", Parent: "broker", Short: i18n.T("Daftar broker asing"), Tool: "get_foreign_brokers",
 		Path: func(a []string, q url.Values) string { return "/config/foreign-brokers" }},
-	{Use: "top", Parent: "broker", Short: "Broker teraktif: nilai transaksi (beli + jual) terbesar 1/5/20 hari bursa terakhir", Tool: "ptb_get_top_brokers",
+	{Use: "top", Parent: "broker", Short: i18n.T("Broker teraktif: nilai transaksi (beli + jual) terbesar 1/5/20 hari bursa terakhir"), Tool: "ptb_get_top_brokers",
 		Example: "  ptb broker top\n  ptb broker top --type foreign --days 20 --limit 10",
-		Flags: []flagSpec{enumF("type", "jenis broker", "all", "all", "foreign", "domestic"),
-			enumF("days", "hari BURSA terakhir (jendela ranking, bukan rentang --from/--to)", "5", "1", "5", "20"), limitF("8", 20)},
+		Flags: []flagSpec{enumF("type", i18n.T("jenis broker"), "all", "all", "foreign", "domestic"),
+			enumF("days", i18n.T("hari BURSA terakhir (jendela ranking, bukan rentang --from/--to)"), "5", "1", "5", "20"), limitF("8", 20)},
 		Path: func(a []string, q url.Values) string { return "/broker-stalker/top" }},
-	{Use: "activity <BROKER>", Parent: "broker", Short: "Saham yang paling dibeli/dijual satu broker", Tool: "ptb_get_broker_activity", NArgs: 1,
+	{Use: "activity <BROKER>", Parent: "broker", Short: i18n.T("Saham yang paling dibeli/dijual satu broker"), Tool: "ptb_get_broker_activity", NArgs: 1,
 		Flags: with(fromTo, limitF("10", 50)),
 		Path:  func(a []string, q url.Values) string { q.Set("broker", upper(a[0])); return "/broker-activity" }},
-	{Use: "stalker <BROKER>", Parent: "broker", Short: "Broker Stalker: saham yang dibeli/dijual satu broker (sama dengan halaman Stalker web)", Tool: "get_broker_stalker", NArgs: 1,
+	{Use: "stalker <BROKER>", Parent: "broker", Short: i18n.T("Broker Stalker: saham yang dibeli/dijual satu broker (sama dengan halaman Stalker web)"), Tool: "get_broker_stalker", NArgs: 1,
 		Example: "  ptb broker stalker YP --from 2026-11-01 --to 2026-11-30 --limit 50",
-		Flags:   with(fromTo, flagSpec{Name: "limit", Type: tInt, Min: 1, Default: "20", Usage: "jumlah baris saham pada detail broker (web memakai 300)"}),
+		Flags:   with(fromTo, flagSpec{Name: "limit", Type: tInt, Min: 1, Default: "20", Usage: i18n.T("jumlah baris saham pada detail broker (web memakai 300)")}),
 		Path:    func(a []string, q url.Values) string { q.Set("brokerCode", upper(a[0])); return "/broker-stalker/data" }},
 
 	// Paid live tools
-	{Use: "orderflow <SYMBOL>", Short: "Order Flow: delta, CVD, dan bar terakhir", Tool: "ptb_get_orderflow", NArgs: 1, Paid: "orderflow",
-		Long: "Ringkasan Order Flow satu sesi: delta, CVD, VWAP, POC per bar." + paidNote, Example: "  ptb orderflow BBCA --tf 5m\n  ptb orderflow BBCA --date 2026-11-24   # sesi selesai, gratis",
-		Flags: []flagSpec{dateFlag, enumF("tf", "timeframe", "5m", "1m", "3m", "5m", "15m", "30m", "1H"), {Name: "bars", Type: tInt, Min: 1, Max: 120, Default: "48", Usage: "jumlah bar terakhir"}},
+	{Use: "orderflow <SYMBOL>", Short: i18n.T("Order Flow: delta, CVD, dan bar terakhir"), Tool: "ptb_get_orderflow", NArgs: 1, Paid: "orderflow",
+		Long: i18n.T("Ringkasan Order Flow satu sesi: delta, CVD, VWAP, POC per bar.") + paidNote, Example: "  ptb orderflow BBCA --tf 5m\n  ptb orderflow BBCA --date 2026-11-24   # sesi selesai, gratis",
+		Flags: []flagSpec{dateFlag, enumF("tf", i18n.T("timeframe"), "5m", "1m", "3m", "5m", "15m", "30m", "1H"), {Name: "bars", Type: tInt, Min: 1, Max: 120, Default: "48", Usage: i18n.T("jumlah bar terakhir")}},
 		Path:  live("orderflow")},
-	{Use: "big-trades <SYMBOL>", Short: "Big Trade: order terbesar", Tool: "ptb_get_big_trades", NArgs: 1, Paid: "big-trades", Long: "Order terbesar satu sesi." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Type: tInt, Usage: "nilai minimum (Rp)"}, limitF("30", 100)}, Path: live("big-trades")},
-	{Use: "book-events <SYMBOL>", Short: "Wall yang dicabut/diserap di order book", Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: "Wall di order book yang dicabut atau diserap: harga, sisi, lot, waktu." + paidNote,
-		Example: "  ptb book-events BBCA\n  ptb book-events BBCA --date 2026-12-02   # sesi selesai, gratis",
-		Flags:   []flagSpec{dateFlag, enumF("percentile", "ukuran wall minimum", "90", "80", "90", "95", "99"), {Name: "min-drop", Query: "minDrop", Type: tEnum, Enum: []string{"30", "50", "70"}, Default: "50", Usage: "penurunan wall minimum %"}}, Path: live("book-events")},
-	{Use: "auction-hub <SYMBOL>", Short: "Auction Hub: pre-opening dan pre-closing", Tool: "ptb_get_auction_hub", NArgs: 1, Paid: "auction-hub", Long: "Lelang pembukaan dan penutupan." + paidNote,
+	{Use: "big-trades <SYMBOL>", Short: i18n.T("Big Trade: order terbesar"), Tool: "ptb_get_big_trades", NArgs: 1, Paid: "big-trades", Long: i18n.T("Order terbesar satu sesi.") + paidNote,
+		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")}, limitF("30", 100)}, Path: live("big-trades")},
+	{Use: "book-events <SYMBOL>", Short: i18n.T("Wall yang dicabut/diserap di order book"), Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: i18n.T("Wall di order book yang dicabut atau diserap: harga, sisi, lot, waktu.") + paidNote,
+		Example: i18n.T("  ptb book-events BBCA\n  ptb book-events BBCA --date 2026-12-02   # sesi selesai, gratis"),
+		Flags:   []flagSpec{dateFlag, enumF("percentile", i18n.T("ukuran wall minimum"), "90", "80", "90", "95", "99"), {Name: "min-drop", Query: "minDrop", Type: tEnum, Enum: []string{"30", "50", "70"}, Default: "50", Usage: i18n.T("penurunan wall minimum %")}}, Path: live("book-events")},
+	{Use: "auction-hub <SYMBOL>", Short: i18n.T("Auction Hub: pre-opening dan pre-closing"), Tool: "ptb_get_auction_hub", NArgs: 1, Paid: "auction-hub", Long: i18n.T("Lelang pembukaan dan penutupan.") + paidNote,
 		Flags: []flagSpec{dateFlag}, Path: live("auction-hub")},
-	{Use: "volume-profile <SYMBOL>", Short: "Volume Profile: POC, value area, HVN/LVN", Tool: "ptb_get_volume_profile", NArgs: 1, Paid: "volume-profile", Long: "Volume pada tiap harga." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Type: tTime, Usage: "jam mulai HH:MM WIB"}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: "jam akhir HH:MM WIB"}}, Path: live("volume-profile")},
-	{Use: "done-trades <SYMBOL>", Short: "Done trade (running trade) dengan broker", Tool: "ptb_get_done_trades", NArgs: 1, Paid: "done-trades", Long: "Transaksi terbaru beserta broker." + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: "kode broker"}, enumF("side", "sisi agresor", "", "buy", "sell"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: "jam mulai HH:MM WIB"},
-			{Name: "to-time", Query: "toTime", Type: tTime, Usage: "jam akhir HH:MM WIB"}, {Name: "min-value", Query: "minValue", Type: tInt, Usage: "nilai minimum (Rp)"}, limitF("50", 200),
-			{Name: "offset", Type: tInt, Usage: "lewati sekian transaksi (isi nextOffset untuk halaman berikutnya)"}},
+	{Use: "volume-profile <SYMBOL>", Short: i18n.T("Volume Profile: POC, value area, HVN/LVN"), Tool: "ptb_get_volume_profile", NArgs: 1, Paid: "volume-profile", Long: i18n.T("Volume pada tiap harga.") + paidNote,
+		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}}, Path: live("volume-profile")},
+	{Use: "done-trades <SYMBOL>", Short: i18n.T("Done trade (running trade) dengan broker"), Tool: "ptb_get_done_trades", NArgs: 1, Paid: "done-trades", Long: i18n.T("Transaksi terbaru beserta broker.") + paidNote,
+		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: i18n.T("kode broker")}, enumF("side", i18n.T("sisi agresor"), "", "buy", "sell"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")},
+			{Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}, {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")}, limitF("50", 200),
+			{Name: "offset", Type: tInt, Usage: i18n.T("lewati sekian transaksi (isi nextOffset untuk halaman berikutnya)")}},
 		Path: live("done-trades")},
-	{Use: "heatmap <SYMBOL>", Short: "Heatmap order book per menit", Tool: "ptb_get_heatmap", NArgs: 1, Paid: "heatmap",
-		Long:  "Order book beberapa menit terakhir.\n\nBERBAYAR untuk hari ini: 1 token per menit per saham; menit yang sudah dibayar tidak ditagih lagi.\nHari yang sudah selesai (--date) gratis. Pakai --yes untuk langsung lanjut.",
-		Flags: []flagSpec{dateFlag, {Name: "minutes", Type: tInt, Min: 1, Max: 120, Default: "30", Usage: "menit terakhir sebelum sekarang (jendela, bukan rentang tanggal)"}, {Name: "depth", Type: tInt, Min: 1, Max: 10, Default: "5", Usage: "level bid/ask"}}, Path: live("heatmap")},
+	{Use: "heatmap <SYMBOL>", Short: i18n.T("Heatmap order book per menit"), Tool: "ptb_get_heatmap", NArgs: 1, Paid: "heatmap",
+		Long:  i18n.T("Order book beberapa menit terakhir.\n\nBERBAYAR untuk hari ini: 1 token per menit per saham; menit yang sudah dibayar tidak ditagih lagi.\nHari yang sudah selesai (--date) gratis. Pakai --yes untuk langsung lanjut."),
+		Flags: []flagSpec{dateFlag, {Name: "minutes", Type: tInt, Min: 1, Max: 120, Default: "30", Usage: i18n.T("menit terakhir sebelum sekarang (jendela, bukan rentang tanggal)")}, {Name: "depth", Type: tInt, Min: 1, Max: 10, Default: "5", Usage: i18n.T("level bid/ask")}}, Path: live("heatmap")},
 }
 
 func live(kind string) func([]string, url.Values) string {
@@ -378,7 +379,7 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 			continue
 		}
 		if f.Deprecated != "" {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "peringatan: --%s usang dan akan dihapus; %s\n", f.Name, f.Deprecated)
+			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), i18n.Tf("peringatan: --%s usang dan akan dihapus; %s", f.Name, f.Deprecated))
 		}
 		if err := f.validate(v); err != nil {
 			return nil, nil, usageErr(err)
@@ -389,7 +390,7 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 		fromQ, toQ := s.flag("from").Query, s.flag("to").Query
 		if days := fl.Lookup("days").Value.String(); days != "" {
 			if q.Get(fromQ) != "" || q.Get(toQ) != "" {
-				return nil, nil, usageErr(fmt.Errorf("--days tidak bisa digabung dengan --from/--to"))
+				return nil, nil, usageErr(i18n.Errorf("--days tidak bisa digabung dengan --from/--to"))
 			}
 			df := flagSpec{Name: "days", Type: tInt, Min: 1, Max: 370}
 			if err := df.validate(days); err != nil {
@@ -401,10 +402,10 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 			q.Set(toQ, now.Format("2006-01-02"))
 		}
 		if f, t := q.Get(fromQ), q.Get(toQ); f != "" && t != "" && f > t {
-			return nil, nil, usageErr(fmt.Errorf("--from (%s) setelah --to (%s)", f, t))
+			return nil, nil, usageErr(i18n.Errorf("--from (%s) setelah --to (%s)", f, t))
 		}
 		if s.flag("from").Required && (q.Get(fromQ) == "" || q.Get(toQ) == "") {
-			return nil, nil, usageErr(fmt.Errorf("isi --from dan --to (YYYY-MM-DD), atau --days N"))
+			return nil, nil, usageErr(i18n.Errorf("isi --from dan --to (YYYY-MM-DD), atau --days N"))
 		}
 	}
 	if s.Symbols != "" {
@@ -476,7 +477,7 @@ func buildDataCmd(s dataSpec) *cobra.Command {
 		}
 	}
 	if s.hasRange() {
-		c.Flags().Var(&typedValue{typ: tInt}, "days", "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)")
+		c.Flags().Var(&typedValue{typ: tInt}, "days", i18n.T("singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)"))
 	}
 	return c
 }
@@ -519,57 +520,57 @@ func confirmPaid(ctx context.Context, c *api.Client, s dataSpec, symbol, date st
 	}
 	if q.Free || (q.EstimatedTokens == 0 && q.Exact) {
 		if q.Free {
-			ui.Notef("%s", ui.Dim("Akun ini tidak dikenai token."))
+			ui.Notef("%s", ui.Dim(i18n.T("Akun ini tidak dikenai token.")))
 		} else {
-			ui.Notef("%s", ui.Dim("Sudah dibayar sebelumnya: 0 token."))
+			ui.Notef("%s", ui.Dim(i18n.T("Sudah dibayar sebelumnya: 0 token.")))
 		}
 		return opts, nil
 	}
-	est := fmt.Sprintf("%d token", q.EstimatedTokens)
+	est := i18n.Tf("%d token", q.EstimatedTokens)
 	switch {
 	case s.Paid == "heatmap":
-		est = "maksimal " + est + " (menit yang sedang berjalan)"
+		est = i18n.Tf("maksimal %d token (menit yang sedang berjalan)", q.EstimatedTokens)
 	case !q.Exact:
-		est = "minimal " + est + " (jumlah transaksi baru pasti saat dibuka)"
+		est = i18n.Tf("minimal %d token (jumlah transaksi baru pasti saat dibuka)", q.EstimatedTokens)
 	}
 	bal := ""
 	if q.Balance != nil {
-		bal = fmt.Sprintf(" · saldo %s token", ui.Group(*q.Balance))
+		bal = " · " + i18n.Tf("saldo %s token", ui.Group(*q.Balance))
 	}
 	ui.Notef("%s %s %s", ui.Bold(s.Tool), symbol, ui.Dim(q.Date))
-	ui.Notef("Perkiraan biaya: %s%s", ui.Warn(est), bal)
+	ui.Notef(i18n.T("Perkiraan biaya: %s%s"), ui.Warn(est), bal)
 	if flagMaxTokens > 0 {
-		ui.Notef("Batas (--max-tokens): %d token, ditegakkan server", flagMaxTokens)
+		ui.Notef(i18n.T("Batas (--max-tokens): %d token, ditegakkan server"), flagMaxTokens)
 		if q.EstimatedTokens > flagMaxTokens {
-			return opts, exitWith(api.ExitTokens, &api.Error{Code: "BUDGET_EXCEEDED", Message: fmt.Sprintf("perkiraan %d token melebihi --max-tokens %d", q.EstimatedTokens, flagMaxTokens)})
+			return opts, exitWith(api.ExitTokens, &api.Error{Code: "BUDGET_EXCEEDED", Message: i18n.Tf("perkiraan %d token melebihi --max-tokens %d", q.EstimatedTokens, flagMaxTokens)})
 		}
 	} else {
 		if !q.Exact && flagYes {
-			return opts, exitWith(api.ExitUsage, fmt.Errorf("perkiraan biaya belum pasti (minimal %d token), jadi --yes wajib disertai --max-tokens N sebagai batas biaya", q.EstimatedTokens))
+			return opts, exitWith(api.ExitUsage, i18n.Errorf("perkiraan biaya belum pasti (minimal %d token), jadi --yes wajib disertai --max-tokens N sebagai batas biaya", q.EstimatedTokens))
 		}
 		// Exact or not, the amount shown becomes the server-enforced ceiling:
 		// a confirmed call can never cost more than what the member approved.
 		opts.MaxTokens = q.EstimatedTokens
 		if !q.Exact {
-			ui.Notef("%s", ui.Dim(fmt.Sprintf("Batas biaya: %d token, ditegakkan server. Kalau ternyata lebih, permintaan ditolak tanpa potong token; ulangi dengan --max-tokens N.", q.EstimatedTokens)))
+			ui.Notef("%s", ui.Dim(i18n.Tf("Batas biaya: %d token, ditegakkan server. Kalau ternyata lebih, permintaan ditolak tanpa potong token; ulangi dengan --max-tokens N.", q.EstimatedTokens)))
 		}
 	}
 	if q.Balance != nil && *q.Balance < q.EstimatedTokens {
-		return opts, exitWith(api.ExitTokens, &api.Error{Code: "INSUFFICIENT_TOKENS", Message: fmt.Sprintf("saldo %d token, butuh %d. Top up di papertobillion.com/account/tokens/top-up", *q.Balance, q.EstimatedTokens)})
+		return opts, exitWith(api.ExitTokens, &api.Error{Code: "INSUFFICIENT_TOKENS", Message: i18n.Tf("saldo %d token, butuh %d. Top up di papertobillion.com/account/tokens/top-up", *q.Balance, q.EstimatedTokens)})
 	}
 	if flagYes {
 		return opts, nil
 	}
 	if !ui.IsTTY(os.Stdin) {
-		return opts, exitWith(api.ExitTokens, fmt.Errorf("perintah ini memotong token dan butuh konfirmasi: tambahkan --yes dan --max-tokens N untuk menjalankan tanpa tanya"))
+		return opts, exitWith(api.ExitTokens, i18n.Errorf("perintah ini memotong token dan butuh konfirmasi: tambahkan --yes dan --max-tokens N untuk menjalankan tanpa tanya"))
 	}
-	fmt.Fprint(os.Stderr, "Lanjutkan? [y/N] ")
+	fmt.Fprint(os.Stderr, i18n.T("Lanjutkan?")+" [y/N] ")
 	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	switch strings.ToLower(strings.TrimSpace(line)) {
 	case "y", "ya", "yes":
 		return opts, nil
 	}
-	return opts, exitWith(api.ExitCancelled, fmt.Errorf("dibatalkan, tidak ada token yang dipotong"))
+	return opts, exitWith(api.ExitCancelled, i18n.Errorf("dibatalkan, tidak ada token yang dipotong"))
 }
 
 func reportBilling(res *api.Response) {
@@ -577,26 +578,26 @@ func reportBilling(res *api.Response) {
 	if b == nil || flagQuiet {
 		return
 	}
-	msg := fmt.Sprintf("Terpotong: %d token", b.ChargedTokens)
+	msg := i18n.Tf("Terpotong: %d token", b.ChargedTokens)
 	if b.Free {
-		msg = "Gratis untuk akun ini"
+		msg = i18n.T("Gratis untuk akun ini")
 	}
 	if b.BalanceAfter != nil {
-		msg += fmt.Sprintf(" · sisa %s token", ui.Group(*b.BalanceAfter))
+		msg += " · " + i18n.Tf("sisa %s token", ui.Group(*b.BalanceAfter))
 	}
 	if b.Refunded > 0 {
-		msg += fmt.Sprintf(" · dikembalikan %d token", b.Refunded)
+		msg += " · " + i18n.Tf("dikembalikan %d token", b.Refunded)
 	}
 	if res.Replayed {
-		msg += " · jawaban ulang tanpa potong lagi"
+		msg += " · " + i18n.T("jawaban ulang tanpa potong lagi")
 	}
 	ui.Notef("%s", ui.Dim(msg))
 }
 
 func init() {
 	groups := map[string]*cobra.Command{
-		"broker": {Use: "broker", Short: "Data broker: summary, posisi, inventory, activity, stalker, top"},
-		"picks":  {Use: "picks", Short: "Picks PTB"},
+		"broker": {Use: "broker", Short: i18n.T("Data broker: summary, posisi, inventory, activity, stalker, top")},
+		"picks":  {Use: "picks", Short: i18n.T("Picks PTB")},
 	}
 	for _, g := range groups {
 		rootCmd.AddCommand(g)

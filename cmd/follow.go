@@ -25,6 +25,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
@@ -53,7 +54,7 @@ func parseSymbolList(args []string, max int) ([]string, error) {
 			}
 			for _, r := range s {
 				if (r < 'A' || r > 'Z') && (r < '0' || r > '9') {
-					return nil, fmt.Errorf("kode saham tidak valid: %s", s)
+					return nil, i18n.Errorf("kode saham tidak valid: %s", s)
 				}
 			}
 			seen[s] = true
@@ -62,9 +63,9 @@ func parseSymbolList(args []string, max int) ([]string, error) {
 	}
 	if len(out) == 0 || (max > 0 && len(out) > max) {
 		if max == 0 {
-			return nil, fmt.Errorf("isi minimal 1 kode saham, mis. BBCA atau BBCA,TLKM")
+			return nil, i18n.Errorf("isi minimal 1 kode saham, mis. BBCA atau BBCA,TLKM")
 		}
-		return nil, fmt.Errorf("isi 1 sampai %d kode saham, mis. BBCA atau BBCA,TLKM", max)
+		return nil, i18n.Errorf("isi 1 sampai %d kode saham, mis. BBCA atau BBCA,TLKM", max)
 	}
 	return out, nil
 }
@@ -75,7 +76,7 @@ func askYes(question string) error {
 		return nil
 	}
 	if !ui.IsTTY(os.Stdin) {
-		return exitWith(api.ExitTokens, errors.New("perintah ini berbayar dan butuh konfirmasi: tambahkan --yes dan --max-tokens N"))
+		return exitWith(api.ExitTokens, i18n.New("perintah ini berbayar dan butuh konfirmasi: tambahkan --yes dan --max-tokens N"))
 	}
 	fmt.Fprintf(os.Stderr, "%s [y/N] ", question)
 	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
@@ -83,24 +84,24 @@ func askYes(question string) error {
 	case "y", "ya", "yes":
 		return nil
 	}
-	return exitWith(api.ExitCancelled, errors.New("dibatalkan, tidak ada biaya"))
+	return exitWith(api.ExitCancelled, i18n.New("dibatalkan, tidak ada biaya"))
 }
 
 // endErr maps the server's end-of-stream reason to an error and exit code.
 func endErr(reason string, total int64, unit string) error {
-	spent := fmt.Sprintf(" (terpakai %d %s)", total, unit)
+	spent := " " + i18n.Tf("(terpakai %d %s)", total, unit)
 	switch reason {
 	case "BUDGET_EXCEEDED":
-		ui.Notef("%s", ui.Dim("Batas --max-tokens tercapai, stream dihentikan server"+spent))
+		ui.Notef("%s", ui.Dim(i18n.T("Batas --max-tokens tercapai, stream dihentikan server")+spent))
 		return nil
 	case "INSUFFICIENT_TOKENS":
-		return exitWith(api.ExitTokens, &api.Error{Code: reason, Message: "token Play habis, stream dihentikan" + spent + ". Top up di papertobillion.com/account/tokens/top-up"})
+		return exitWith(api.ExitTokens, &api.Error{Code: reason, Message: i18n.Tf("token Play habis, stream dihentikan%s. Top up di papertobillion.com/account/tokens/top-up", spent)})
 	case "PLAY_REQUIRED":
-		return exitWith(api.ExitEntitlement, &api.Error{Code: reason, Message: "akses Live saham ini berakhir" + spent})
+		return exitWith(api.ExitEntitlement, &api.Error{Code: reason, Message: i18n.T("akses Live saham ini berakhir") + spent})
 	case "":
 		return nil
 	}
-	return exitWith(api.ExitNetwork, &api.Error{Code: reason, Message: "stream dihentikan server" + spent})
+	return exitWith(api.ExitNetwork, &api.Error{Code: reason, Message: i18n.T("stream dihentikan server") + spent})
 }
 
 // ── output ───────────────────────────────────────────────────────────────
@@ -147,14 +148,14 @@ func renderBooks(syms []string, books map[string]*bookState, depth int, clear bo
 		st := books[s]
 		switch {
 		case st == nil || (!st.ok && !st.denied):
-			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Dim("menunggu data…"))
+			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Dim(i18n.T("menunggu data…")))
 			continue
 		case st.denied:
-			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Warn("tidak bisa dilihat dengan akun ini (perlu Prime/Lite atau Play)"))
+			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Warn(i18n.T("tidak bisa dilihat dengan akun ini (perlu Prime/Lite atau Play)")))
 			continue
 		}
 		if len(st.bid) == 0 && len(st.offer) == 0 {
-			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Dim("belum ada antrean (pasar tutup atau belum dibuka)"))
+			fmt.Fprintf(&b, "%s  %s\n\n", ui.Bold(s), ui.Dim(i18n.T("belum ada antrean (pasar tutup atau belum dibuka)")))
 			continue
 		}
 		fmt.Fprintf(&b, "%s  %s\n", ui.Bold(s), ui.Group(st.last))
@@ -213,9 +214,9 @@ func runMemberBook(cmd *cobra.Command, syms []string, trades bool) error {
 	lastDraw := time.Time{}
 	q := url.Values{"symbols": {strings.Join(syms, ",")}}
 	if !trades && !flagQuiet {
-		ui.Notef("%s", ui.Dim("Order Book: gratis untuk Prime dan Lite (sama dengan Workspace). Ctrl+C untuk berhenti."))
+		ui.Notef("%s", ui.Dim(i18n.T("Order Book: gratis untuk Prime dan Lite (sama dengan Workspace). Ctrl+C untuk berhenti.")))
 	} else if !flagQuiet {
-		ui.Notef("%s", ui.Dim("Running Trade: gratis untuk Prime dan Lite (sama dengan Workspace). Ctrl+C untuk berhenti."))
+		ui.Notef("%s", ui.Dim(i18n.T("Running Trade: gratis untuk Prime dan Lite (sama dengan Workspace). Ctrl+C untuk berhenti.")))
 	}
 	errDone := errors.New("done")
 	err = c.Stream(cmd.Context(), "/stream/book", q, func(ev api.SSEEvent) error {
@@ -310,20 +311,20 @@ func runMemberBig(cmd *cobra.Command, syms []string) error {
 	}
 	_ = json.Unmarshal(res.Data, &quote)
 	if quote.Free {
-		ui.Notef("%s", ui.Dim("Big Trade gratis untuk akun ini (staf, atau semua saham sedang di-Play di Order Flow)."))
+		ui.Notef("%s", ui.Dim(i18n.T("Big Trade gratis untuk akun ini (staf, atau semua saham sedang di-Play di Order Flow).")))
 	} else {
 		ui.Notef("%s %s", ui.Bold("Big Trade (Running Trade)"), strings.Join(syms, ","))
-		ui.Notef("Biaya: %s di awal (%d data hari ini + 1 detik pertama), lalu %s selama stream terbuka",
-			ui.Warn(fmt.Sprintf("%d token", quote.Start)), quote.CatchUp, ui.Warn("1 token/detik"))
+		ui.Notef(i18n.T("Biaya: %s di awal (%d data hari ini + 1 detik pertama), lalu %s selama stream terbuka"),
+			ui.Warn(i18n.Tf("%d token", quote.Start)), quote.CatchUp, ui.Warn(i18n.T("1 token/detik")))
 		if flagMaxTokens <= 0 {
-			return exitWith(api.ExitUsage, fmt.Errorf("stream berbayar wajib memakai --max-tokens N sebagai batas biaya (mis. --max-tokens %d ≈ %d menit)", quote.Start+300, 5))
+			return exitWith(api.ExitUsage, i18n.Errorf("stream berbayar wajib memakai --max-tokens N sebagai batas biaya (mis. --max-tokens %d ≈ %d menit)", quote.Start+300, 5))
 		}
 		if flagMaxTokens < quote.Start {
-			return exitWith(api.ExitTokens, &api.Error{Code: "BUDGET_EXCEEDED", Message: fmt.Sprintf("biaya awal %d token melebihi --max-tokens %d", quote.Start, flagMaxTokens)})
+			return exitWith(api.ExitTokens, &api.Error{Code: "BUDGET_EXCEEDED", Message: i18n.Tf("biaya awal %d token melebihi --max-tokens %d", quote.Start, flagMaxTokens)})
 		}
 		secs := flagMaxTokens - quote.Start + 1
-		ui.Notef("Batas: %d token, ditegakkan server: stream berhenti sendiri setelah ±%s", flagMaxTokens, (time.Duration(secs) * time.Second).String())
-		if err := askYes("Mulai stream Big Trade?"); err != nil {
+		ui.Notef(i18n.T("Batas: %d token, ditegakkan server: stream berhenti sendiri setelah ±%s"), flagMaxTokens, (time.Duration(secs) * time.Second).String())
+		if err := askYes(i18n.T("Mulai stream Big Trade?")); err != nil {
 			return err
 		}
 		q.Set("max_tokens", fmt.Sprint(flagMaxTokens))
@@ -347,15 +348,15 @@ func runMemberBig(cmd *cobra.Command, syms []string) error {
 			if m.Bill != nil {
 				total = m.Bill.Total
 				if m.Bill.CatchUp > 0 || (flagVerbose && m.Bill.Charged > 0) {
-					ui.Notef("%s", ui.Dim(fmt.Sprintf("Terpotong %d token · total %d", m.Bill.Charged, m.Bill.Total)))
+					ui.Notef("%s", ui.Dim(i18n.Tf("Terpotong %d token · total %d", m.Bill.Charged, m.Bill.Total)))
 				}
 			}
 		case "p99":
 			if !structured() && !flagQuiet {
 				if m.P99 > 0 {
-					ui.Notef("%s", ui.Dim(fmt.Sprintf("%s: Big Trade ≥ Rp%s (p99 hari ini)", m.S, ui.Group(m.P99))))
+					ui.Notef("%s", ui.Dim(i18n.Tf("%s: Big Trade ≥ Rp%s (p99 hari ini)", m.S, ui.Group(m.P99))))
 				} else {
-					ui.Notef("%s", ui.Dim(m.S+": batas p99 belum terbentuk, Big Trade muncul setelah ada transaksi"))
+					ui.Notef("%s", ui.Dim(i18n.Tf("%s: batas p99 belum terbentuk, Big Trade muncul setelah ada transaksi", m.S)))
 				}
 			}
 		case "big":
@@ -373,7 +374,7 @@ func runMemberBig(cmd *cobra.Command, syms []string) error {
 		err = nil
 	}
 	if !quote.Free && !flagQuiet {
-		ui.Notef("%s", ui.Dim(fmt.Sprintf("Total terpotong: %d token", total)))
+		ui.Notef("%s", ui.Dim(i18n.Tf("Total terpotong: %d token", total)))
 	}
 	return err
 }
@@ -390,19 +391,19 @@ func runDevStream(cmd *cobra.Command, channel string, syms []string) error {
 		return err
 	}
 	rate := devRates[channel] * int64(len(syms))
-	ui.Notef("%s %s · mode developer (Kredit)", ui.Bold("/v1/stream "+channel), strings.Join(syms, ","))
+	ui.Notef(i18n.T("%s %s · mode developer (Kredit)"), ui.Bold("/v1/stream "+channel), strings.Join(syms, ","))
 	extra := ""
 	if channel != "orderbook" {
-		extra = " + data awal 5 Kredit per 1.000 trade"
+		extra = i18n.T(" + data awal 5 Kredit per 1.000 trade")
 	}
-	ui.Notef("Biaya: %s selama data mengalir%s", ui.Warn(fmt.Sprintf("%d Kredit/detik", rate)), extra)
+	ui.Notef(i18n.T("Biaya: %s selama data mengalir%s"), ui.Warn(i18n.Tf("%d Kredit/detik", rate)), extra)
 	if flagMaxTokens <= 0 && (flagYes || flagFollow || channel != "orderbook") {
-		return exitWith(api.ExitUsage, errors.New("stream berbayar wajib memakai --max-tokens N (dibaca sebagai Kredit) sebagai batas biaya"))
+		return exitWith(api.ExitUsage, i18n.New("stream berbayar wajib memakai --max-tokens N (dibaca sebagai Kredit) sebagai batas biaya"))
 	}
 	if flagMaxTokens > 0 {
-		ui.Notef("Batas: %d Kredit: koneksi ditutup saat tercapai (server berhenti menagih begitu koneksi tutup)", flagMaxTokens)
+		ui.Notef(i18n.T("Batas: %d Kredit: koneksi ditutup saat tercapai (server berhenti menagih begitu koneksi tutup)"), flagMaxTokens)
 	}
-	if err := askYes("Mulai stream?"); err != nil {
+	if err := askYes(i18n.T("Mulai stream?")); err != nil {
 		return err
 	}
 	ws, err := dc.Stream(cmd.Context())
@@ -430,7 +431,7 @@ func runDevStream(cmd *cobra.Command, channel string, syms []string) error {
 	lastDraw := time.Time{}
 	defer func() {
 		if !flagQuiet {
-			ui.Notef("%s", ui.Dim(fmt.Sprintf("Total Kredit terpotong: %d", total)))
+			ui.Notef("%s", ui.Dim(i18n.Tf("Total Kredit terpotong: %d", total)))
 		}
 	}()
 	for {
@@ -439,7 +440,7 @@ func runDevStream(cmd *cobra.Command, channel string, syms []string) error {
 			if cmd.Context().Err() != nil {
 				return nil
 			}
-			return &api.Error{Code: "NETWORK", Message: "koneksi stream terputus: " + err.Error()}
+			return &api.Error{Code: "NETWORK", Message: i18n.Tf("koneksi stream terputus: %s", err.Error())}
 		}
 		switch m["type"] {
 		case "error":
@@ -454,10 +455,10 @@ func runDevStream(cmd *cobra.Command, channel string, syms []string) error {
 			n, _ := m["credits_charged"].(float64)
 			total += int64(n)
 			if flagVerbose {
-				ui.Notef("%s", ui.Dim(fmt.Sprintf("Kredit terpotong %d · total %d", int64(n), total)))
+				ui.Notef("%s", ui.Dim(i18n.Tf("Kredit terpotong %d · total %d", int64(n), total)))
 			}
 			if flagMaxTokens > 0 && total >= flagMaxTokens {
-				ui.Notef("%s", ui.Dim("Batas --max-tokens tercapai, koneksi ditutup"))
+				ui.Notef("%s", ui.Dim(i18n.T("Batas --max-tokens tercapai, koneksi ditutup")))
 				return nil
 			}
 		case "event", "snapshot":
@@ -539,15 +540,15 @@ func allBooks(syms []string, books map[string]*bookState) bool {
 
 var bookCmd = &cobra.Command{
 	Use:   "book <SYMBOL...>",
-	Short: "Order Book seperti widget Workspace (--follow untuk live)",
-	Long: `Order Book bid/offer per saham, seperti widget Workspace.
+	Short: i18n.T("Order Book seperti widget Workspace (--follow untuk live)"),
+	Long: i18n.T(`Order Book bid/offer per saham, seperti widget Workspace.
 
 Member: gratis untuk Prime dan Lite (tier lain perlu Play saham itu).
 Developer (Kredit): 1 Kredit/detik per saham selama data mengalir; --follow wajib --max-tokens.
 
 Contoh:
   ptb book BBCA
-  ptb book BBCA,TLKM --follow`,
+  ptb book BBCA,TLKM --follow`),
 	Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		syms, err := parseSymbols(args)
@@ -564,15 +565,15 @@ Contoh:
 var rtCmd = &cobra.Command{
 	Use:     "rt <SYMBOL...>",
 	Aliases: []string{"running-trade"},
-	Short:   "Running Trade live (--big untuk Big Trade berbayar)",
-	Long: `Running Trade live seperti widget Workspace, sampai Ctrl+C.
+	Short:   i18n.T("Running Trade live (--big untuk Big Trade berbayar)"),
+	Long: i18n.T(`Running Trade live seperti widget Workspace, sampai Ctrl+C.
 
 Member:
   ptb rt BBCA,TLKM                      gratis untuk Prime dan Lite
   ptb rt BBCA --big --max-tokens 120    Big Trade (≥ p99 hari ini): biaya awal 1 token per 1.000
                                         transaksi hari ini + 1 token/detik, ditagih server sebelum
                                         data dikirim; berhenti sendiri di --max-tokens
-Developer (Kredit): trades/bigtrades 5 Kredit/detik per saham + data awal; wajib --max-tokens.`,
+Developer (Kredit): trades/bigtrades 5 Kredit/detik per saham + data awal; wajib --max-tokens.`),
 	Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		syms, err := parseSymbols(args)
@@ -594,9 +595,9 @@ Developer (Kredit): trades/bigtrades 5 Kredit/detik per saham + data awal; wajib
 }
 
 func init() {
-	bookCmd.Flags().BoolVarP(&flagFollow, "follow", "f", false, "terus perbarui sampai Ctrl+C")
-	bookCmd.Flags().IntVar(&flagDepth, "depth", 5, "jumlah level harga per sisi (maks 10)")
-	rtCmd.Flags().BoolVar(&flagBig, "big", false, "hanya Big Trade (≥ p99), berbayar")
-	rtCmd.Flags().IntVar(&flagBacklog, "backlog", 20, "developer: jumlah trade terakhir saat mulai (ditagih 5 Kredit/1.000)")
+	bookCmd.Flags().BoolVarP(&flagFollow, "follow", "f", false, i18n.T("terus perbarui sampai Ctrl+C"))
+	bookCmd.Flags().IntVar(&flagDepth, "depth", 5, i18n.T("jumlah level harga per sisi (maks 10)"))
+	rtCmd.Flags().BoolVar(&flagBig, "big", false, i18n.T("hanya Big Trade (≥ p99), berbayar"))
+	rtCmd.Flags().IntVar(&flagBacklog, "backlog", 20, i18n.T("developer: jumlah trade terakhir saat mulai (ditagih 5 Kredit/1.000)"))
 	rootCmd.AddCommand(bookCmd, rtCmd)
 }

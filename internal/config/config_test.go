@@ -77,3 +77,19 @@ func TestProfileDefaultsAndEnvOverrides(t *testing.T) {
 		t.Fatal("env override must not be written into the stored profile")
 	}
 }
+
+func TestLangSetting(t *testing.T) {
+	f := &File{Profiles: map[string]*Profile{}}
+	if err := f.Set("default", "lang", "zh_TW"); err != nil || f.Lang != "zh-hk" {
+		t.Fatalf("set zh_TW: %q %v", f.Lang, err)
+	}
+	if v, _ := f.Get("default", "lang"); v != "zh-hk" {
+		t.Fatalf("get lang = %q", v)
+	}
+	if err := f.Set("default", "lang", "fr"); err == nil {
+		t.Fatal("fr accepted")
+	}
+	if err := f.Set("default", "lang", ""); err != nil || f.Lang != "" {
+		t.Fatalf("reset: %q %v", f.Lang, err)
+	}
+}

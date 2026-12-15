@@ -15,6 +15,7 @@ import (
 	"github.com/ealfarozi/ptb-cli/internal/api"
 	"github.com/ealfarozi/ptb-cli/internal/auth"
 	"github.com/ealfarozi/ptb-cli/internal/config"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 	"github.com/ealfarozi/ptb-cli/internal/version"
 )
@@ -22,7 +23,7 @@ import (
 const repoSlug = "ealfarozi/ptb-cli"
 
 var versionCmd = &cobra.Command{
-	Use: "version", Short: "Versi, channel, dan commit build ini", Args: cobra.NoArgs,
+	Use: "version", Short: i18n.T("Versi, channel, dan commit build ini"), Args: cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		if format() == ui.JSON {
 			b, _ := json.Marshal(map[string]string{"version": version.Version, "channel": version.Channel, "commit": version.Commit, "date": version.Date, "os": runtime.GOOS, "arch": runtime.GOARCH})
@@ -33,11 +34,11 @@ var versionCmd = &cobra.Command{
 	},
 }
 
-var configCmd = &cobra.Command{Use: "config", Short: "Pengaturan tampilan dan profil"}
+var configCmd = &cobra.Command{Use: "config", Short: i18n.T("Pengaturan tampilan dan profil")}
 
 func init() {
 	configCmd.AddCommand(
-		&cobra.Command{Use: "get <KEY>", Short: "Nilai satu pengaturan", Args: cobra.ExactArgs(1),
+		&cobra.Command{Use: "get <KEY>", Short: i18n.T("Nilai satu pengaturan"), Args: cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				v, err := cfg.Get(flagProfile, args[0])
 				if err != nil {
@@ -46,25 +47,25 @@ func init() {
 				fmt.Println(v)
 				return nil
 			}},
-		&cobra.Command{Use: "set <KEY> <VALUE>", Short: "Ubah pengaturan (" + strings.Join(config.Keys, ", ") + ")", Args: cobra.ExactArgs(2),
+		&cobra.Command{Use: "set <KEY> <VALUE>", Short: i18n.Tf("Ubah pengaturan (%s)", strings.Join(config.Keys, ", ")), Args: cobra.ExactArgs(2),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if err := cfg.Set(flagProfile, args[0], args[1]); err != nil {
 					return exitWith(api.ExitUsage, err)
 				}
 				return cfg.Save()
 			}},
-		&cobra.Command{Use: "list", Short: "Semua pengaturan", Args: cobra.NoArgs,
+		&cobra.Command{Use: "list", Short: i18n.T("Semua pengaturan"), Args: cobra.NoArgs,
 			RunE: func(cmd *cobra.Command, args []string) error {
 				for _, kv := range cfg.List(flagProfile) {
 					v := kv[1]
 					if v == "" {
-						v = ui.Dim("(bawaan)")
+						v = ui.Dim(i18n.T("(bawaan)"))
 					}
 					fmt.Printf("%-15s %s\n", kv[0], v)
 				}
 				return nil
 			}},
-		&cobra.Command{Use: "reset <KEY>", Short: "Kembalikan pengaturan ke bawaan", Args: cobra.ExactArgs(1),
+		&cobra.Command{Use: "reset <KEY>", Short: i18n.T("Kembalikan pengaturan ke bawaan"), Args: cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if err := cfg.Set(flagProfile, args[0], ""); err != nil {
 					return exitWith(api.ExitUsage, err)
@@ -73,12 +74,12 @@ func init() {
 			}},
 	)
 	rootCmd.AddCommand(versionCmd, configCmd, doctorCmd, updateCmd, agentCmd)
-	updateCmd.AddCommand(&cobra.Command{Use: "check", Short: "Cek versi terbaru tanpa memasang", Args: cobra.NoArgs, RunE: runUpdateCheck})
-	agentCmd.AddCommand(&cobra.Command{Use: "instructions", Short: "Panduan singkat untuk agen AI yang memakai ptb", Args: cobra.NoArgs, RunE: runAgentInstructions})
+	updateCmd.AddCommand(&cobra.Command{Use: "check", Short: i18n.T("Cek versi terbaru tanpa memasang"), Args: cobra.NoArgs, RunE: runUpdateCheck})
+	agentCmd.AddCommand(&cobra.Command{Use: "instructions", Short: i18n.T("Panduan singkat untuk agen AI yang memakai ptb"), Args: cobra.NoArgs, RunE: runAgentInstructions})
 }
 
 var doctorCmd = &cobra.Command{
-	Use: "doctor", Short: "Diagnosa lingkungan (tanpa menampilkan rahasia)", Args: cobra.NoArgs,
+	Use: "doctor", Short: i18n.T("Diagnosa lingkungan (tanpa menampilkan rahasia)"), Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		prof := cfg.Profile(flagProfile)
 		dir, _ := config.Dir()
@@ -90,15 +91,15 @@ var doctorCmd = &cobra.Command{
 		add("config", "ok", filepath.Join(dir, "config.json"))
 		add("api", "ok", prof.API)
 		if os.Getenv("PTB_API_KEY") != "" {
-			add("login", "ok", "PTB_API_KEY di-set")
+			add("login", "ok", i18n.T("PTB_API_KEY di-set"))
 		} else if s, err := auth.Load(flagProfile); err == nil {
 			st := "ok"
 			if time.Until(s.Expiry) < 0 {
 				st = "info"
 			}
-			add("login", st, "sesi browser, akses berlaku s.d. "+s.Expiry.Local().Format("2006-01-02 15:04")+" (diperpanjang otomatis)")
+			add("login", st, i18n.Tf("sesi browser, akses berlaku s.d. %s (diperpanjang otomatis)", s.Expiry.Local().Format("2006-01-02 15:04")))
 		} else {
-			add("login", "gagal", "belum login: ptb login")
+			add("login", "gagal", i18n.T("belum login: ptb login"))
 		}
 		hc := &http.Client{Timeout: 10 * time.Second}
 		base := strings.TrimSuffix(prof.API, "/api/v2/mcp")
@@ -112,10 +113,10 @@ var doctorCmd = &cobra.Command{
 			if _, err := c.Get(cmd.Context(), "/me/status", nil, api.Options{}); err != nil {
 				add("akses", "gagal", err.Error())
 			} else {
-				add("akses", "ok", "token diterima server")
+				add("akses", "ok", i18n.T("token diterima server"))
 			}
 		}
-		add("terminal", "info", fmt.Sprintf("tty=%v color=%v", ui.IsTTY(os.Stdout), ui.S.Color))
+		add("terminal", "info", fmt.Sprintf("tty=%v color=%v lang=%s", ui.IsTTY(os.Stdout), ui.S.Color, i18n.Lang()))
 		b, _ := json.Marshal(checks)
 		return ui.Render(os.Stdout, b, format())
 	},
@@ -123,8 +124,8 @@ var doctorCmd = &cobra.Command{
 
 var updateCmd = &cobra.Command{
 	Use:   "update",
-	Short: "Cara memperbarui ptb",
-	Long:  "Menampilkan versi terbaru dan perintah pembaruan sesuai cara ptb dipasang (Homebrew, WinGet, atau unduhan manual).",
+	Short: i18n.T("Cara memperbarui ptb"),
+	Long:  i18n.T("Menampilkan versi terbaru dan perintah pembaruan sesuai cara ptb dipasang (Homebrew, WinGet, atau unduhan manual)."),
 	Args:  cobra.NoArgs,
 	RunE:  runUpdateCheck,
 }
@@ -138,7 +139,7 @@ func latestRelease() (string, string, error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return "", "", fmt.Errorf("GitHub HTTP %d", res.StatusCode)
+		return "", "", i18n.Errorf("GitHub HTTP %d", res.StatusCode)
 	}
 	var r struct {
 		Tag string `json:"tag_name"`
@@ -163,7 +164,7 @@ func installMethod() string {
 	case exe == "/usr/bin/ptb" && fileExists("/.dockerenv"):
 		return "docker pull ghcr.io/ealfarozi/ptb:latest"
 	}
-	return "unduh rilis terbaru dari https://github.com/" + repoSlug + "/releases/latest"
+	return i18n.Tf("unduh rilis terbaru dari %s", "https://github.com/"+repoSlug+"/releases/latest")
 }
 
 func fileExists(p string) bool {
@@ -174,7 +175,7 @@ func fileExists(p string) bool {
 func runUpdateCheck(cmd *cobra.Command, args []string) error {
 	latest, link, err := latestRelease()
 	if err != nil {
-		return exitWith(api.ExitNetwork, fmt.Errorf("tidak bisa cek versi terbaru: %w", err))
+		return exitWith(api.ExitNetwork, i18n.Errorf("tidak bisa cek versi terbaru: %w", err))
 	}
 	cur := strings.TrimPrefix(version.Version, "v")
 	if format() == ui.JSON {
@@ -183,14 +184,14 @@ func runUpdateCheck(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 	if cur == latest {
-		fmt.Println(ui.OK("ptb " + cur + " sudah versi terbaru."))
+		fmt.Println(ui.OK(i18n.Tf("ptb %s sudah versi terbaru.", cur)))
 		return nil
 	}
-	fmt.Printf("Versi terpasang %s, terbaru %s\n%s\nPerbarui: %s\n", cur, ui.Bold(latest), ui.Dim(link), ui.Info(installMethod()))
+	fmt.Printf(i18n.T("Versi terpasang %s, terbaru %s\n%s\nPerbarui: %s\n"), cur, ui.Bold(latest), ui.Dim(link), ui.Info(installMethod()))
 	return nil
 }
 
-const agentText = `PTB CLI untuk agen AI
+var agentText = i18n.T(`PTB CLI untuk agen AI
 
 - Selalu pakai --output json (atau ndjson/csv). stdout hanya berisi data; pesan ada di stderr.
 - Periksa akses dulu: ptb account status --output json ; saldo: ptb tokens balance --output json
@@ -212,7 +213,7 @@ const agentText = `PTB CLI untuk agen AI
 - Alert Autopilot: setiap notifikasi terpicu memotong 2 token. ptb alert create dan
   ptb alert update --resume wajib --accept-cost; minta persetujuan user atas biaya itu.
 - Jangan pernah menampilkan atau menyimpan PTB_API_KEY.
-`
+`)
 
 func runAgentInstructions(cmd *cobra.Command, args []string) error {
 	if format() == ui.JSON {
@@ -224,4 +225,4 @@ func runAgentInstructions(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-var agentCmd = &cobra.Command{Use: "agent", Short: "Bantuan untuk agen AI"}
+var agentCmd = &cobra.Command{Use: "agent", Short: i18n.T("Bantuan untuk agen AI")}

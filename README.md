@@ -1,3 +1,5 @@
+**Bahasa / Language:** [Indonesia](README.md) · [English](README.en.md) · [繁體中文（香港）](README.zh-hk.md) · [简体中文](README.zh-cn.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
+
 # PTB CLI
 
 ```text
@@ -167,7 +169,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
 - Galat dengan `-o json`/`ndjson` ditulis ke **stderr** sebagai satu baris `{"error":{"code":"…","message":"…"}}`.
   `code` adalah kontrak: kode dari server diteruskan apa adanya (`NO_ACCESS`, `INSUFFICIENT_TOKENS`, `BUDGET_EXCEEDED`, …);
   galat lokal memakai `INVALID_ARGUMENT`, `AUTH_REQUIRED`, `TOKENS_REQUIRED`, `CANCELLED`, `NETWORK`, `ERROR`.
-  `message` teks manusia (Bahasa Indonesia) dan bisa berubah.
+  `message` teks manusia (mengikuti bahasa tampilan, lihat [Bahasa](#bahasa)) dan bisa berubah.
 
 **Tanggal dan rentang:** `--date YYYY-MM-DD` = satu sesi; `--from`/`--to` = rentang; `--days N` = singkatan rentang
 N hari kalender terakhir s.d. hari ini WIB (1–370; server membatasi member maks 180 hari ke belakang, staf lebih; tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
@@ -207,6 +209,17 @@ ptb completion zsh > "${fpath[1]}/_ptb"   # juga bash, fish, powershell
 ```
 
 `NO_COLOR` dihormati. Banner dan animasi hanya muncul di terminal interaktif.
+
+### Bahasa
+
+Pesan CLI tersedia dalam Bahasa Indonesia, English, 繁體中文（香港）, 简体中文, 한국어, dan 日本語.
+
+```bash
+ptb --lang en account status       # id | en | zh-hk | zh-cn | ko | ja
+export PTB_LANG=ja                 # bahasa bawaan untuk semua perintah
+```
+
+Urutannya: flag global `--lang <id|en|zh-hk|zh-cn|ko|ja>`, lalu env `PTB_LANG`, lalu locale sistem operasi; kalau tidak ada yang cocok, Bahasa Indonesia. Bahasa tidak mengubah output mesin (`-o json|csv|ndjson`) maupun `code` galat.
 
 ## Lainnya
 

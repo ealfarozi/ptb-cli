@@ -12,6 +12,7 @@ import (
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
 	"github.com/ealfarozi/ptb-cli/internal/config"
+	"github.com/ealfarozi/ptb-cli/internal/i18n"
 	"github.com/ealfarozi/ptb-cli/internal/ui"
 )
 
@@ -40,8 +41,8 @@ func has(list []string, v string) bool {
 
 var guideCmd = &cobra.Command{
 	Use:     "guide [FITUR]",
-	Short:   "Panduan fitur PTB (cara pakai, istilah, biaya token; Prime/Lite)",
-	Long:    "Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap.",
+	Short:   i18n.T("Panduan fitur PTB (cara pakai, istilah, biaya token; Prime/Lite)"),
+	Long:    i18n.T("Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap."),
 	Example: "  ptb guide\n  ptb guide net-flow",
 	Args:    cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -58,22 +59,25 @@ var guideCmd = &cobra.Command{
 			Internal bool   `json:"internal"`
 		}
 		_ = json.Unmarshal(st.Data, &status)
+		rememberAccountLocale(st.Data)
 
 		web := os.Getenv("PTB_WEB_URL")
 		if web == "" {
 			web = config.DefaultWeb
 		}
 		hc := &http.Client{Timeout: 15 * time.Second}
-		res, err := hc.Get(web + "/api/help/guides")
+		greq, _ := http.NewRequestWithContext(cmd.Context(), http.MethodGet, web+"/api/help/guides", nil)
+		greq.Header.Set(i18n.Header, i18n.Lang())
+		res, err := hc.Do(greq)
 		if err != nil {
-			return exitWith(api.ExitNetwork, fmt.Errorf("panduan belum bisa dimuat: %w", err))
+			return exitWith(api.ExitNetwork, i18n.Errorf("panduan belum bisa dimuat: %w", err))
 		}
 		defer res.Body.Close()
 		var body struct {
 			Data []guide `json:"data"`
 		}
 		if err := json.NewDecoder(res.Body).Decode(&body); err != nil || res.StatusCode != 200 {
-			return exitWith(api.ExitNetwork, fmt.Errorf("panduan belum bisa dimuat (HTTP %d)", res.StatusCode))
+			return exitWith(api.ExitNetwork, i18n.Errorf("panduan belum bisa dimuat (HTTP %d)", res.StatusCode))
 		}
 		var visible []guide
 		for _, g := range body.Data {
@@ -91,7 +95,7 @@ var guideCmd = &cobra.Command{
 		if len(args) == 0 {
 			rows := make([]map[string]string, 0, len(visible))
 			for _, g := range visible {
-				rows = append(rows, map[string]string{"1 id": g.ID, "2 judul": g.Title, "3 kategori": g.Category})
+				rows = append(rows, map[string]string{"1 id": g.ID, "2 " + i18n.T("judul"): g.Title, "3 " + i18n.T("kategori"): g.Category})
 			}
 			if format() != ui.Table {
 				for i := range visible {
@@ -101,7 +105,7 @@ var guideCmd = &cobra.Command{
 				return ui.Render(os.Stdout, b, format())
 			}
 			b, _ := json.Marshal(rows)
-			ui.Notef("%s", ui.Dim("Buka satu panduan: ptb guide <id>"))
+			ui.Notef("%s", ui.Dim(i18n.T("Buka satu panduan: ptb guide <id>")))
 			return ui.Render(os.Stdout, b, ui.Table)
 		}
 		want := strings.ToLower(strings.TrimSpace(args[0]))
@@ -117,7 +121,7 @@ var guideCmd = &cobra.Command{
 				return nil
 			}
 		}
-		return exitWith(api.ExitUsage, fmt.Errorf("panduan %q tidak ada atau tidak terbuka untuk akun ini; lihat `ptb guide`", want))
+		return exitWith(api.ExitUsage, i18n.Errorf("panduan %q tidak ada atau tidak terbuka untuk akun ini; lihat `ptb guide`", want))
 	},
 }
 
