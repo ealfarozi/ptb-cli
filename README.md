@@ -105,6 +105,7 @@ Gratis untuk member Prime aktif:
 | `ptb alert update <ID> --pause` / `--resume --accept-cost` / `--price …` | Jeda, aktifkan lagi (2 token per notifikasi, wajib `--accept-cost`), atau ubah parameter; minta konfirmasi |
 | `ptb alert delete <ID>` | Hapus alert (permanen); minta konfirmasi |
 | `ptb notifications list --unread` / `ptb notifications read --all` | Notifikasi lonceng dan tandai dibaca |
+| `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Kuis latihan membaca chart dari data historis (khusus Prime) |
 | `ptb journal read summary --from … --to …` | Baca Jurnal trading (akun, transaksi, P&L, episode, analitik, catatan, playbook, review) |
 | `ptb journal write create-note --data '{…}'` | Ubah Jurnal; selalu minta konfirmasi (`--yes` untuk lewati), tidak mengirim order |
 | `ptb journal thesis list` / `save` / `close <ID>` | Tesis trading di Jurnal; `save` dan `close` minta konfirmasi |
@@ -119,7 +120,6 @@ Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 | `ptb guide [fitur]` | Panduan fitur PTB (cara pakai, istilah, biaya token) |
 | `ptb tools list` / `ptb tools describe <tool>` | Semua tool dengan akses dan tarifnya |
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | Kalender bursa BEI: hari bursa, libur, jam sesi, settlement T+2 |
-| `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Kuis latihan membaca chart dari data historis |
 | `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
 
 Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
