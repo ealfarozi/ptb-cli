@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 `PTB_API_KEY=ptbk_live_…` 也会启用开发者模式。最近一次登录会成为默认模式；
 `--as member` 或 `--as developer` 可强制指定模式。`ptb whoami` 会显示当前模式。
 
+开发者模式下，Workspace 数据命令、`watchlist`（查看/修改）、`alert`、`notifications`、`journal`、`episode`、`guide`、`screener` 和 `extreme-results` 会调用 PTB API v1（`/v1/me/*`、`/v1/guide`、`/v1/screener/brokers` 等），按 Developers 点数计费（会员功能每次 1 点，被拒调用 0；`guide` 免费）。访问权限仍按 key 所有者的会员资格，修改数据仍需确认。开发者模式的 `screener`：范围最多 92 天，另有 `--sort`、`--order`、`--min-avg-value`、`--all-instruments`；`--extreme` 仅限会员。
+
 ## 数据命令
 
 有效 Prime 会员免费：
@@ -121,6 +123,25 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | 印尼证券交易所（IDX）交易日历：交易日、假期、时段、T+2 交收 |
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 用历史数据练习读图的问答 |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow：按时间区间统计的主动买入/卖出流向，加上 Big Trade（`--step` 1/5/10/30 秒仅限今日，或 60–3600） |
+
+Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**每次调用 1 token**，仅在返回数据时扣除（`orderbook` 对 Prime 和 Lite 免费）。无需确认；扣除的 token 显示在 stderr。历史最多 180 天。
+
+| 命令 | 内容 |
+|---|---|
+| `ptb quote BBCA` | 最新价格：last、涨跌、OHLC、成交量、成交额、ARA/ARB 涨跌停 |
+| `ptb orderbook BBCA [--date …]` | Order book：各价位 bid/offer、排队手数、imbalance |
+| `ptb technical BBCA` | 技术解读：趋势、RSI、MACD、MA、支撑/阻力 |
+| `ptb performance BBCA --periods 1d,1w,1M` | 收益 1d、1w、1M、3M、6M、YTD |
+| `ptb pressure BBCA` | 每分钟买卖压力 |
+| `ptb compare BBCA BBRI --days 60` | 比较多只股票：价格、资金流、收益、技术 |
+| `ptb radar market\|anomaly\|technical` | 市场、异常和技术雷达 |
+| `ptb rankings --by net` | Trade Flow 排名：主动比率、净额、成交额、Big Trade |
+| `ptb movers` | 涨幅榜和跌幅榜 |
+| `ptb eod --date … [--cursor …]` | 单日全部股票 EOD，分页（`meta.next_cursor` → `--cursor`） |
+| `ptb quadrant --symbol BBCA` / `--broker YP` | 券商持仓图（Stock/Broker Quadrant） |
+| `ptb sectors sectors\|rotation\|contributors\|clusters` | 板块、板块轮动、IHSG 拉动/拖累股、mover clusters |
+| `ptb market-action action\|flow` | Market Action（IHSG、涨跌家数、每分钟主动力度）或 Market Flow |
+| `ptb index-activity IHSG LQ45` | 一次查看多个指数 |
 
 **今日时段**会扣 token。已结束的时段免费，最多可回溯 5 个交易日（`--date`）；一般会员历史数据 180 天，token 使用记录 90 天：
 

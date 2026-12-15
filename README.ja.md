@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 `PTB_API_KEY=ptbk_live_…` でもデベロッパーモードが有効になります。最後のログインがデフォルトのモードになり、
 `--as member` または `--as developer` でモードを強制できます。`ptb whoami` は有効なモードを表示します。
 
+デベロッパーモードでは、Workspace データコマンド、`watchlist`（表示/変更）、`alert`、`notifications`、`journal`、`episode`、`guide`、`screener`、`extreme-results` が PTB API v1（`/v1/me/*`、`/v1/guide`、`/v1/screener/brokers` など）を呼び出し、Developers クレジットで課金されます（会員機能は 1 回 1 クレジット、拒否された呼び出しは 0、`guide` は無料）。アクセスは引き続き key 所有者のメンバーシップに従い、データの変更は引き続き確認を求めます。デベロッパーモードの `screener`：範囲は最大 92 日、`--sort`、`--order`、`--min-avg-value`、`--all-instruments` を追加；`--extreme` は会員のみ。
+
 ## データコマンド
 
 有効な Prime メンバーは無料：
@@ -121,6 +123,25 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | インドネシア証券取引所（IDX）の取引カレンダー：営業日、休場日、セッション時間、T+2 決済 |
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 過去データでチャートの読み方を練習するクイズ |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow：時間区間ごとの積極的買い/売りのフローと Big Trade（`--step` 1/5/10/30 秒は本日のみ、または 60–3600） |
+
+Workspace データ：有効な Prime 会員とスタッフは無料、その他の会員（Lite）は**1 回の呼び出しにつき 1 token**で、データが返されたときのみ差し引かれます（`orderbook` は Prime と Lite は無料）。確認なしで実行され、差し引かれた token は stderr に表示されます。履歴は最大 180 日。
+
+| コマンド | 内容 |
+|---|---|
+| `ptb quote BBCA` | 現在値：last、変化、OHLC、出来高、売買代金、ARA/ARB 値幅制限 |
+| `ptb orderbook BBCA [--date …]` | Order book：価格ごとの bid/offer、待機ロット、imbalance |
+| `ptb technical BBCA` | テクニカル分析：トレンド、RSI、MACD、MA、サポート/レジスタンス |
+| `ptb performance BBCA --periods 1d,1w,1M` | リターン 1d、1w、1M、3M、6M、YTD |
+| `ptb pressure BBCA` | 1 分ごとの買い対売りの圧力 |
+| `ptb compare BBCA BBRI --days 60` | 複数銘柄を比較：価格、フロー、リターン、テクニカル |
+| `ptb radar market\|anomaly\|technical` | マーケット、アノマリー、テクニカルのレーダー |
+| `ptb rankings --by net` | Trade Flow ランキング：アグレッシブ比率、ネット、売買代金、Big Trade |
+| `ptb movers` | 値上がり・値下がり上位 |
+| `ptb eod --date … [--cursor …]` | 1 日分の全銘柄 EOD、ページ単位（`meta.next_cursor` → `--cursor`） |
+| `ptb quadrant --symbol BBCA` / `--broker YP` | ブローカーのポジションマップ（Stock/Broker Quadrant） |
+| `ptb sectors sectors\|rotation\|contributors\|clusters` | セクター、セクターローテーション、IHSG の牽引/押し下げ銘柄、mover clusters |
+| `ptb market-action action\|flow` | Market Action（IHSG、騰落数、1 分ごとのアグレッシブ度）または Market Flow |
+| `ptb index-activity IHSG LQ45` | 複数の指数を一度に |
 
 **本日のセッション**では token を消費します。終了したセッションは無料で、最大 5 営業日前まで（`--date`）。一般メンバーの履歴は 180 日、token 利用履歴は 90 日です：
 

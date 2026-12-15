@@ -77,3 +77,24 @@ func TestNetworkFailureRetriedOnceWithSameKey(t *testing.T) {
 		t.Fatalf("calls=%d", calls)
 	}
 }
+
+func TestDataEnvelopeMetaAndChargeHeader(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/plain" {
+			_, _ = w.Write([]byte(`{"success":true,"data":{"a":1}}`))
+			return
+		}
+		w.Header().Set("X-PTB-Tokens-Charged", "1")
+		_, _ = w.Write([]byte(`{"data":[1],"meta":{"next_cursor":"n"},"billing":{"unit":"kredit"}}`))
+	}))
+	defer srv.Close()
+	c := New(srv.URL, "t", 0)
+	res, err := c.Get(context.Background(), "/data/market/eod", nil, Options{})
+	if err != nil || string(res.Data) != "[1]" || string(res.Meta) != `{"next_cursor":"n"}` || res.TokensCharged == nil || *res.TokensCharged != 1 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	res, err = c.Get(context.Background(), "/plain", nil, Options{})
+	if err != nil || res.TokensCharged != nil || len(res.Meta) != 0 {
+		t.Fatalf("no header means no charge reported: %v %+v", err, res)
+	}
+}

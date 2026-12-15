@@ -21,6 +21,17 @@ func TestSpecPaths(t *testing.T) {
 		"ptb_get_calendar":          "/calendar",
 		"ptb_get_book_events":       "/live/book-events/BBCA",
 		"ptb_get_top_brokers":       "/broker-stalker/top",
+		// member data tools (mcp/src/datatools.ts): /api/v2/mcp/data/*
+		"ptb_get_orderbook":           "/data/stocks/BBCA/orderbook",
+		"ptb_get_quote":               "/data/stocks/BBCA/quote",
+		"ptb_get_technical":           "/data/stocks/BBCA/technical",
+		"ptb_get_performance":         "/data/stocks/BBCA/performance",
+		"ptb_get_pressure":            "/data/stocks/BBCA/pressure",
+		"ptb_compare":                 "/data/compare",
+		"ptb_get_trade_flow_rankings": "/data/rankings/trade-flow",
+		"ptb_get_movers":              "/data/market/movers",
+		"ptb_get_eod":                 "/data/market/eod",
+		"ptb_get_index_activity":      "/data/indices/activity",
 	}
 	seen := map[string]bool{}
 	for _, s := range specs {
@@ -44,8 +55,8 @@ func TestSpecPaths(t *testing.T) {
 			t.Fatalf("paid tool %s must take a symbol", s.Tool)
 		}
 	}
-	if len(seen) != 32 {
-		t.Fatalf("%d data commands, want 32 (every member MCP read tool except the 3 account ones)", len(seen))
+	if len(seen) != 46 {
+		t.Fatalf("%d data commands, want 46 (every member MCP read tool except the 3 account ones, plus the 14 data tools)", len(seen))
 	}
 }
 

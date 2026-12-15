@@ -65,6 +65,9 @@ func TestCommandTreeGolden(t *testing.T) {
 			fs = c.PersistentFlags()
 		}
 		fs.VisitAll(func(f *pflag.Flag) {
+			if f.Name == "help" {
+				return // added lazily by cobra once a command has run (test order)
+			}
 			sh := ""
 			if f.Shorthand != "" {
 				sh = " -" + f.Shorthand
@@ -207,6 +210,7 @@ func TestRangeMappingIsExplicit(t *testing.T) {
 		"ptb_get_calendar":        {"from", "to"},
 		"ptb_get_scripless":       {"from", "to"},
 		"ptb_get_index":           {"from", "to"},
+		"ptb_get_quadrant":        {"from", "to"},
 	}
 	n := 0
 	for _, s := range specs {

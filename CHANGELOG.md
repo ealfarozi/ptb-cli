@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.7.0 — belum rilis
+
+- Data Workspace untuk member (sama dengan tool MCP `/api/v2/mcp/data/*`): `ptb quote`, `ptb orderbook`, `ptb technical`,
+  `ptb performance`, `ptb pressure`, `ptb compare`, `ptb radar market|anomaly|technical`, `ptb rankings`, `ptb movers`,
+  `ptb eod` (berhalaman, `--cursor`), `ptb quadrant --symbol|--broker`, `ptb sectors sectors|rotation|contributors|clusters`,
+  `ptb market-action action|flow`, `ptb index-activity`. Gratis untuk Prime aktif dan staf; member lain 1 token per
+  panggilan bila datanya ada (`orderbook` gratis untuk Prime dan Lite). Bukan alur perkiraan→konfirmasi: token yang
+  terpotong (header `X-PTB-Tokens-Charged`) tampil di stderr. Server yang memutuskan akses dan biaya.
+- Mode developer (key `ptbk_live_`): perintah di atas memanggil path `/v1` yang sama; `watchlist` (lihat/ubah), `alert`,
+  `notifications`, `journal`, `episode`, `guide`, `screener` (`/v1/screener/brokers`, rentang maks 92 hari, plus
+  `--sort`, `--order`, `--min-avg-value`, `--all-instruments`), dan `extreme-results` kini jalan dengan Kredit Developers,
+  tidak lagi ditolak. Perintah yang mengubah data tetap minta konfirmasi dan mengirim `Idempotency-Key`.
+  `screener --extreme` ditolak di mode developer (tidak ada padanannya). Perintah Play berbayar tetap lewat `ptb api`.
+- `ptb screener` (member) mendapat `--sort`, `--order`, `--min-avg-value`.
+- Keamanan: ID dan tanggal di path (`alert update/delete`, `episode reveal`, `journal --id/--date`, `journal thesis`)
+  dan kode saham/broker divalidasi sebelum ada permintaan, sehingga `..`, `/`, atau `?` tidak bisa mengubah route (exit 2).
+
 ## v0.6.0 — belum rilis
 
 - Bahasa: semua teks CLI (bantuan, konfirmasi biaya, galat, pesan login dan keluar) kini tersedia dalam id, en,

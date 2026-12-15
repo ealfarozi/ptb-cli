@@ -213,6 +213,11 @@ var agentText = i18n.T(`PTB CLI untuk agen AI
 - Alert Autopilot: setiap notifikasi terpicu memotong 2 token. ptb alert create dan
   ptb alert update --resume wajib --accept-cost; minta persetujuan user atas biaya itu.
 - Jangan pernah menampilkan atau menyimpan PTB_API_KEY.
+`) + i18n.T(`- Data Workspace (quote, orderbook, technical, performance, pressure, compare, radar, rankings, movers, eod,
+  quadrant, sectors, market-action, index-activity): gratis untuk Prime aktif dan staf; member lain 1 token per
+  panggilan bila datanya ada (orderbook gratis untuk Prime dan Lite). Token terpotong tampil di stderr.
+- Mode developer (key ptbk_live_): perintah data di atas, watchlist, alert, notifications, journal, episode, guide,
+  dan screener memanggil PTB API v1 dengan Kredit Developers; perubahan data tetap minta konfirmasi.
 `)
 
 func runAgentInstructions(cmd *cobra.Command, args []string) error {

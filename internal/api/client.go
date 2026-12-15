@@ -113,6 +113,10 @@ type Options struct {
 type Response struct {
 	Data     json.RawMessage
 	Replayed bool // answer replayed from an earlier identical request (no new charge)
+	// Meta is the meta block of a data answer ({data, meta}), e.g. next_cursor.
+	Meta json.RawMessage
+	// TokensCharged is the X-PTB-Tokens-Charged header (nil when absent).
+	TokensCharged *int64
 }
 
 // NewIdempotencyKey returns a random key for one logical call.
@@ -211,6 +215,7 @@ func (c *Client) doMethod(ctx context.Context, method, u string, body []byte, o 
 		Data    json.RawMessage `json:"data"`
 		Error   json.RawMessage `json:"error"`
 		Message string          `json:"message"`
+		Meta    json.RawMessage `json:"meta"`
 	}
 	_ = json.Unmarshal(raw, &env)
 	if res.StatusCode >= 400 || (env.Success != nil && !*env.Success) {
@@ -242,7 +247,11 @@ func (c *Client) doMethod(ctx context.Context, method, u string, body []byte, o 
 	if len(data) == 0 {
 		data = raw
 	}
-	return &Response{Data: data, Replayed: res.Header.Get("Idempotent-Replayed") == "true"}, nil
+	out := &Response{Data: data, Meta: env.Meta, Replayed: res.Header.Get("Idempotent-Replayed") == "true"}
+	if v, err := strconv.ParseInt(strings.TrimSpace(res.Header.Get("X-PTB-Tokens-Charged")), 10, 64); err == nil && v >= 0 {
+		out.TokensCharged = &v
+	}
+	return out, nil
 }
 
 // Billing is the billing block of a paid answer.

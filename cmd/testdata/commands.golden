@@ -134,6 +134,8 @@ ptb calendar  # calendar
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
+ptb compare  # compare <SYMBOL...>
+    --days int=""  jumlah hari bursa (1–180, default 22)
 ptb config [group]  # config
 ptb config get  # get <KEY>
 ptb config list  # list
@@ -152,6 +154,13 @@ ptb done-trades  # done-trades <SYMBOL>
     --offset int=""  lewati sekian transaksi (isi nextOffset untuk halaman berikutnya) (≥ 0)
     --side enum=""  sisi agresor (buy|sell)
     --to-time time=""  jam akhir HH:MM WIB
+ptb eod  # eod
+    --cursor string=""  lanjutan halaman (meta.next_cursor)
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --fields string=""  kolom dipisah koma, mis. code,close
+    --limit int=""  jumlah baris (1–1000)
+    --order enum=""  arah urutan (asc|desc)
+    --sort string=""  urut menurut kolom, mis. value atau code
 ptb episode [group]  # episode
 ptb episode get  # get
     --difficulty string=""  easy, medium (default), hard
@@ -177,6 +186,8 @@ ptb index  # index [CODE]
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
+ptb index-activity  # index-activity [CODE...]
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
 ptb index-flow  # index-flow [CODE]
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --step enum=""  lebar bucket detik; 1–30 khusus hari ini (1|5|10|30|60|180|300|900|1800|3600, default 60)
@@ -228,10 +239,16 @@ ptb login  # login
     --no-browser bool="false"  jangan buka browser otomatis; tampilkan URL saja
 ptb logout  # logout
     --all-devices bool="false"  tampilkan cara mencabut semua perangkat
+ptb market-action  # market-action <action|flow>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --interval string=""  interval untuk action, mis. 5m
 ptb most-active  # most-active
     --by enum=""  urutan (value|volume|freq|gainer|loser, default value)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–200, default 50)
+ptb movers  # movers
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–1000)
 ptb net-flow  # net-flow [SYMBOL...]
     --limit int=""  jumlah baris (1–100, default 20)
     --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value, default net)
@@ -242,11 +259,15 @@ ptb notifications list  # list
     --unread bool="false"  hanya yang belum dibaca
 ptb notifications read  # read [ID...]
     --all bool="false"  tandai semua dibaca
+ptb orderbook  # orderbook <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
 ptb orderflow  # orderflow <SYMBOL>
     --bars int=""  jumlah bar terakhir (1–120, default 48)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --tf enum=""  timeframe (1m|3m|5m|15m|30m|1H, default 5m)
 ptb output [group]  # output
+ptb performance  # performance <SYMBOL>
+    --periods string=""  periode dipisah koma, mis. 1d,1w,1M
 ptb picks [group]  # picks
 ptb picks history  # history
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
@@ -257,16 +278,37 @@ ptb premarket  # premarket
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–50, default 10)
     --slot time=""  slot waktu HH:MM, mis. 08:59
+ptb pressure  # pressure <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+ptb quadrant  # quadrant
+    --broker string=""  kode broker
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --from date=""  tanggal awal YYYY-MM-DD
+    --symbol string=""  kode saham
+    --to date=""  tanggal akhir YYYY-MM-DD
+ptb quote  # quote <SYMBOL>
+ptb radar  # radar <market|anomaly|technical>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–1000)
+    --tab string=""  tab radar, mis. acc (market) atau updist (anomaly)
+ptb rankings  # rankings
+    --by string=""  urutan, mis. ratio, net, turnover
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–1000)
 ptb rt aliases=running-trade  # rt <SYMBOL...>
     --backlog int="20"  developer: jumlah trade terakhir saat mulai (ditagih 5 Kredit/1.000)
     --big bool="false"  hanya Big Trade (≥ p99), berbayar
 ptb screener  # screener
+    --all-instruments bool="false"  mode developer: ikut waran dan instrumen lain (default hanya saham biasa)
     --broker string=""  filter kode broker
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
     --extreme bool="false"  hanya saham extreme list
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --limit int=""  jumlah baris (1–500, default 100)
+    --min-avg-value int=""  nilai beli rata-rata harian minimum broker teratas (Rp; 0 = tanpa batas) (≥ 0)
+    --order enum=""  arah urutan (asc|desc)
     --page int=""  halaman (≥ 1, default 1)
+    --sort enum=""  urutan (diffValue|relativeValue|symbol)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb scripless  # scripless [TICKER]
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
@@ -276,8 +318,12 @@ ptb scripless  # scripless [TICKER]
     --mode enum=""  tampilan (summary|top|ticker|history, default summary)
     --period enum=""  untuk top (jendela, bukan rentang tanggal) (1D|30D|3M|6M|YTD)
     --to date=""  tanggal akhir YYYY-MM-DD
+ptb sectors  # sectors <sectors|rotation|contributors|clusters>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
 ptb stock  # stock <SYMBOL>
     --full bool="false"  data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)
+ptb technical  # technical <SYMBOL>
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
 ptb tokens [group]  # tokens
 ptb tokens balance  # balance
 ptb tools [group]  # tools

@@ -56,27 +56,19 @@ func send(cmd *cobra.Command, method, path string, body interface{}, confirm boo
 			return err
 		}
 	}
-	c, _, err := client(cmd.Context())
+	data, err := memberCall(cmd.Context(), method, path, nil, raw)
 	if err != nil {
 		return err
 	}
-	res, err := c.Send(cmd.Context(), method, path, nil, raw)
-	if err != nil {
-		return err
-	}
-	return ui.Render(os.Stdout, res.Data, format())
+	return renderData(data)
 }
 
 func get(cmd *cobra.Command, path string, q url.Values) error {
-	c, _, err := client(cmd.Context())
+	data, err := memberCall(cmd.Context(), "GET", path, q, nil)
 	if err != nil {
 		return err
 	}
-	res, err := c.Get(cmd.Context(), path, q, api.Options{})
-	if err != nil {
-		return err
-	}
-	return ui.Render(os.Stdout, res.Data, format())
+	return renderData(data)
 }
 
 // readJSON parses --data '<JSON>' or --data @file.json into an object.
@@ -243,6 +235,9 @@ var alertUpdateCmd = &cobra.Command{
 		if len(b) == 0 {
 			return exitWith(api.ExitUsage, i18n.New("tidak ada yang diubah: isi --pause, --resume, atau field alert"))
 		}
+		if err := validID("ID", args[0]); err != nil {
+			return exitWith(api.ExitUsage, err)
+		}
 		return send(cmd, "PATCH", "/alerts/"+url.PathEscape(args[0]), b, true)
 	},
 }
@@ -250,6 +245,9 @@ var alertUpdateCmd = &cobra.Command{
 var alertDeleteCmd = &cobra.Command{
 	Use: "delete <ID>", Short: i18n.T("Hapus alert (permanen; minta konfirmasi)"), Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := validID("ID", args[0]); err != nil {
+			return exitWith(api.ExitUsage, err)
+		}
 		return send(cmd, "DELETE", "/alerts/"+url.PathEscape(args[0]), nil, true)
 	},
 }
@@ -357,6 +355,9 @@ eventIds[], episodeId, playbookId). Flag menimpa --data. Tidak mengirim order.`)
 		if b["version"] == nil {
 			return exitWith(api.ExitUsage, i18n.New("--version wajib saat mengubah tesis (lihat `ptb journal thesis list`)"))
 		}
+		if err := validID("--id", thID); err != nil {
+			return exitWith(api.ExitUsage, err)
+		}
 		return send(cmd, "PUT", "/journal/theses/"+url.PathEscape(thID), b, true)
 	},
 }
@@ -379,6 +380,9 @@ var thesisCloseCmd = &cobra.Command{
 		b := map[string]interface{}{"version": thVersion, "status": st}
 		if thReason != "" {
 			b["reason"] = thReason
+		}
+		if err := validID("ID", args[0]); err != nil {
+			return exitWith(api.ExitUsage, err)
 		}
 		return send(cmd, "POST", "/journal/theses/"+url.PathEscape(args[0])+"/close", b, true)
 	},
@@ -422,16 +426,12 @@ var profileSaveCmd = &cobra.Command{
 		if len(patch) == 0 {
 			return exitWith(api.ExitUsage, i18n.New("tidak ada yang diubah; lihat `ptb journal profile save --help`"))
 		}
-		c, _, err := client(cmd.Context())
-		if err != nil {
-			return err
-		}
-		cur, err := c.Get(cmd.Context(), "/journal/profile", nil, api.Options{})
+		cur, err := memberCall(cmd.Context(), "GET", "/journal/profile", nil, nil)
 		if err != nil {
 			return err
 		}
 		base := map[string]interface{}{}
-		_ = json.Unmarshal(cur.Data, &base)
+		_ = json.Unmarshal(cur, &base)
 		if base == nil {
 			base = map[string]interface{}{}
 		}
@@ -515,6 +515,9 @@ var episodeRevealCmd = &cobra.Command{
 		b := map[string]interface{}{"choice": args[1]}
 		if epReason != "" {
 			b["reason"] = epReason
+		}
+		if err := validID("EPISODE_ID", args[0]); err != nil {
+			return exitWith(api.ExitUsage, err)
 		}
 		return send(cmd, "POST", "/episodes/"+url.PathEscape(args[0])+"/reveal", b, false)
 	},

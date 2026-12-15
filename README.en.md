@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # asks for confirmation, au
 `PTB_API_KEY=ptbk_live_…` also enables developer mode. The most recent login becomes the default mode;
 `--as member` or `--as developer` forces a mode. `ptb whoami` shows the active mode.
 
+In developer mode the Workspace data commands (see Data commands), `watchlist` (view/change), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, and `extreme-results` call PTB API v1 (`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers`, …) and are billed in Developers credits (member features 1 credit per call, refused calls 0; `guide` is free). Access still follows the key owner's membership, and data changes still ask for confirmation. `screener` in developer mode: range up to 92 days, plus `--sort`, `--order`, `--min-avg-value`, `--all-instruments`; `--extreme` is member-only.
+
 ## Data commands
 
 Free for active Prime members:
@@ -121,6 +123,25 @@ Free for active Prime members and Lite (including today's session):
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | IDX exchange calendar: trading days, holidays, session hours, T+2 settlement |
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Chart-reading practice quiz from historical data |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow: aggressive buy/sell flow per time bucket plus Big Trade (`--step` 1/5/10/30 seconds for today only, or 60–3600) |
+
+Workspace data: free for active Prime members and staff; other members (Lite) pay **1 token per call**, only when data is returned (`orderbook` is free for Prime and Lite). No confirmation; the tokens charged are shown on stderr. History up to 180 days.
+
+| Command | Contents |
+|---|---|
+| `ptb quote BBCA` | Latest price: last, change, OHLC, volume, value, ARA/ARB limits |
+| `ptb orderbook BBCA [--date …]` | Order book: bid/offer per price, lot queue, imbalance |
+| `ptb technical BBCA` | Technical reading: trend, RSI, MACD, MA, support/resistance |
+| `ptb performance BBCA --periods 1d,1w,1M` | Returns 1d, 1w, 1M, 3M, 6M, YTD |
+| `ptb pressure BBCA` | Buy vs sell pressure per minute |
+| `ptb compare BBCA BBRI --days 60` | Compare several stocks: price, flow, returns, technicals |
+| `ptb radar market\|anomaly\|technical` | Market, anomaly, and technical radar |
+| `ptb rankings --by net` | Trade Flow rankings: aggression ratio, net, turnover, Big Trade |
+| `ptb movers` | Top gainers and losers |
+| `ptb eod --date … [--cursor …]` | EOD of all stocks for one day, paged (`meta.next_cursor` → `--cursor`) |
+| `ptb quadrant --symbol BBCA` / `--broker YP` | Broker position map (Stock/Broker Quadrant) |
+| `ptb sectors sectors\|rotation\|contributors\|clusters` | Sectors, sector rotation, IHSG leaders/laggards, mover clusters |
+| `ptb market-action action\|flow` | Market Action (IHSG, breadth, aggression per minute) or Market Flow |
+| `ptb index-activity IHSG LQ45` | Several indices at once |
 
 Charges tokens for **today's session**. Finished sessions are free, up to 5 trading days back (`--date`); general member history is 180 days, token usage history 90 days:
 
