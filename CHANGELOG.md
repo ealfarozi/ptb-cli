@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.1 — 2026-12-16
+
+- Histori member tanpa batas waktu (semua hari yang tersimpan, maks 1.000 baris per panggilan); teks `--days` dan README 6 bahasa diperbarui. Data harian per broker/saham tetap maks 180 hari per permintaan.
+
 ## v0.6.0 — 2026-12-16
 
 - Data Workspace untuk member (sama dengan tool MCP `/api/v2/mcp/data/*`): `ptb quote`, `ptb orderbook`, `ptb technical`,
