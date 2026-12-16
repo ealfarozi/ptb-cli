@@ -421,7 +421,7 @@
   "sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi": "세션을 갱신하지 못했습니다(%v): `ptb login`을 다시 실행하세요",
   "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)": "세션이 잘못되었거나 만료되었습니다: `ptb login`을 다시 실행하세요(%s)",
   "setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)": "발생한 알림당 2 token 비용에 동의(create/resume 시 필수)",
-  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)": "기간 단축: 오늘(WIB)까지 최근 N 역일, --from/--to를 채움(1–370; 회원은 최대 180일 전까지, 스태프는 더 길게)",
+  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)": "범위 축약형: 오늘(WIB)까지 최근 N 역일, --from/--to를 채움 (1–370; 히스토리 기간 제한은 없지만 브로커/종목별 일별 데이터는 요청당 최대 180일)",
   "sisa %s token": "잔여 %s token",
   "sisi agresor": "공격 주체 방향",
   "slot waktu HH:MM, mis. 08:59": "시간대 HH:MM, 예: 08:59",

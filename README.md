@@ -124,7 +124,7 @@ Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | Kalender bursa BEI: hari bursa, libur, jam sesi, settlement T+2 |
 | `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
 
-Data Workspace: gratis untuk member Prime aktif dan staf; member lain (Lite) **1 token per panggilan**, hanya bila datanya ada (`orderbook` gratis untuk Prime dan Lite). Tanpa konfirmasi; token yang terpotong tampil di stderr. Histori maks 180 hari.
+Data Workspace: gratis untuk member Prime aktif dan staf; member lain (Lite) **1 token per panggilan**, hanya bila datanya ada (`orderbook` gratis untuk Prime dan Lite). Tanpa konfirmasi; token yang terpotong tampil di stderr. Histori tanpa batas waktu (semua hari yang tersimpan), maks 1.000 baris per panggilan.
 
 | Perintah | Isi |
 |---|---|
@@ -143,7 +143,7 @@ Data Workspace: gratis untuk member Prime aktif dan staf; member lain (Lite) **1
 | `ptb market-action action\|flow` | Market Action (IHSG, breadth, agresi per menit) atau Market Flow |
 | `ptb index-activity IHSG LQ45` | Beberapa indeks sekaligus |
 
-Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
+Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member tanpa batas waktu (maks 1.000 baris per panggilan), riwayat pemakaian token 90 hari:
 
 | Perintah | Tarif |
 |---|---|
@@ -193,7 +193,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` teks manusia (mengikuti bahasa tampilan, lihat [Bahasa](#bahasa)) dan bisa berubah.
 
 **Tanggal dan rentang:** `--date YYYY-MM-DD` = satu sesi; `--from`/`--to` = rentang; `--days N` = singkatan rentang
-N hari kalender terakhir s.d. hari ini WIB (1–370; server membatasi member maks 180 hari ke belakang, staf lebih; tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
+N hari kalender terakhir s.d. hari ini WIB (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan; tidak bisa digabung dengan `--from/--to`). Di server rentang dikirim sebagai
 `from`/`to`, kecuali `ptb screener` dan `ptb broker net-position` (`startDate`/`endDate`). Flag yang artinya lain tetap:
 `heatmap --minutes` (jendela menit terakhir), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (hari bursa).
 

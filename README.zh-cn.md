@@ -124,7 +124,7 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 用历史数据练习读图的问答 |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow：按时间区间统计的主动买入/卖出流向，加上 Big Trade（`--step` 1/5/10/30 秒仅限今日，或 60–3600） |
 
-Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**每次调用 1 token**，仅在返回数据时扣除（`orderbook` 对 Prime 和 Lite 免费）。无需确认；扣除的 token 显示在 stderr。历史最多 180 天。
+Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**每次调用 1 token**，仅在返回数据时扣除（`orderbook` 对 Prime 和 Lite 免费）。无需确认；扣除的 token 显示在 stderr。历史数据无时间限制（所有已存储的日期），每次调用最多 1,000 行。
 
 | 命令 | 内容 |
 |---|---|
@@ -143,7 +143,7 @@ Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**
 | `ptb market-action action\|flow` | Market Action（IHSG、涨跌家数、每分钟主动力度）或 Market Flow |
 | `ptb index-activity IHSG LQ45` | 一次查看多个指数 |
 
-**今日时段**会扣 token。已结束的时段免费，最多可回溯 5 个交易日（`--date`）；一般会员历史数据 180 天，token 使用记录 90 天：
+**今日时段**会扣 token。已结束的时段免费，最多可回溯 5 个交易日（`--date`）；一般会员历史数据无时间限制（每次调用最多 1,000 行），token 使用记录 90 天：
 
 | 命令 | 收费 |
 |---|---|
@@ -195,7 +195,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` 是供人阅读的文本（跟随显示语言，见[语言](#语言)），可能会变化。
 
 **日期和范围：**`--date YYYY-MM-DD` = 单个时段；`--from`/`--to` = 范围；`--days N` = 截至今日（WIB）最近
-N 个自然日范围的简写（1–370；服务器限制会员最多回溯 180 天，员工可更长；不能与 `--from/--to` 同时使用）。范围以 `from`/`to` 发送到服务器，
+N 个自然日范围的简写（1–370；历史数据无时间限制，但按经纪商/股票的每日数据每次请求最多 180 天；不能与 `--from/--to` 同时使用）。范围以 `from`/`to` 发送到服务器，
 但 `ptb screener` 和 `ptb broker net-position` 除外（`startDate`/`endDate`）。含义不同的 flag 保持不变：
 `heatmap --minutes`（最近几分钟的窗口）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（交易日）。
 
