@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.7.0 — belum rilis
+## v0.6.0 — 2026-12-16
 
 - Data Workspace untuk member (sama dengan tool MCP `/api/v2/mcp/data/*`): `ptb quote`, `ptb orderbook`, `ptb technical`,
   `ptb performance`, `ptb pressure`, `ptb compare`, `ptb radar market|anomaly|technical`, `ptb rankings`, `ptb movers`,
@@ -16,8 +16,6 @@
 - `ptb screener` (member) mendapat `--sort`, `--order`, `--min-avg-value`.
 - Keamanan: ID dan tanggal di path (`alert update/delete`, `episode reveal`, `journal --id/--date`, `journal thesis`)
   dan kode saham/broker divalidasi sebelum ada permintaan, sehingga `..`, `/`, atau `?` tidak bisa mengubah route (exit 2).
-
-## v0.6.0 — belum rilis
 
 - Bahasa: semua teks CLI (bantuan, konfirmasi biaya, galat, pesan login dan keluar) kini tersedia dalam id, en,
   zh-hk, zh-cn, ko, dan ja. Urutan pilihan: flag global `--lang <kode>`, env `PTB_LANG`, `ptb config set lang <kode>`,
