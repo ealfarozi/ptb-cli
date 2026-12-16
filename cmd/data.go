@@ -59,6 +59,14 @@ type dataSpec struct {
 	// Symbols, when set, makes the positional args a symbol list sent as this
 	// query parameter: `BBCA,TLKM` and `BBCA TLKM` are the same.
 	Symbols string
+	// Dev, when set, is the PTB API v1 path for developer mode (Kredit); the
+	// command then runs with a ptbk_live_ key instead of refusing.
+	Dev func(args []string, q url.Values) string
+	// Charged: the server bills at most 1 token a call and reports it in the
+	// X-PTB-Tokens-Charged header (member data tools, no quote/confirm).
+	Charged bool
+	// Check validates positional args and the built query before any request.
+	Check func(args []string, q url.Values) error
 }
 
 func upper(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
@@ -155,7 +163,7 @@ func (f flagSpec) validate(v string) error {
 
 var paidNote = i18n.T("\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 transaksi yang belum dibayar, minimal 1 token\n(sama dengan Play di web). Sesi yang sudah selesai (--date, maks 5 hari bursa\nke belakang) gratis. CLI menampilkan perkiraan\nbiaya dan meminta konfirmasi; pakai --yes untuk langsung lanjut dan --max-tokens sebagai batas\n(wajib bersama --yes bila perkiraannya belum pasti).")
 
-var specs = []dataSpec{
+var specs = append([]dataSpec{
 	// Market (free for live Prime members)
 	{Use: "most-active", Short: i18n.T("Saham teraktif (default sesi terbaru, --date untuk hari lampau)"), Tool: "ptb_get_most_active",
 		Flags: []flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
@@ -241,7 +249,8 @@ var specs = []dataSpec{
 			return "/scripless/summary"
 		}},
 	{Use: "watchlist", Short: i18n.T("Watchlist kamu (bintang di web; lihat: Prime/Lite, ubah: Prime)"), Tool: "ptb_get_watchlist",
-		Path: func(a []string, q url.Values) string { return "/me/watchlist" }},
+		Path: func(a []string, q url.Values) string { return "/me/watchlist" },
+		Dev:  func(a []string, q url.Values) string { return "/me/watchlist" }},
 	{Use: "calendar", Short: i18n.T("Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis)"), Tool: "ptb_get_calendar",
 		Long:    i18n.T("Kalender bursa BEI: hari bursa, libur, jam sesi, settlement (Prime/Lite, gratis). Rentang maks 370 hari."),
 		Example: "  ptb calendar --from 2026-12-01 --to 2026-12-31\n  ptb calendar --days 30",
@@ -249,15 +258,19 @@ var specs = []dataSpec{
 		Path:    func(a []string, q url.Values) string { return "/calendar" }},
 	{Use: "extreme-results", Short: i18n.T("Kalender extreme results (khusus admin)"), Tool: "ptb_get_extreme_results", Hidden: true,
 		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2000, Max: 2100, Usage: i18n.T("tahun kalender")}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: i18n.T("bulan kalender")}},
-		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" }},
+		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" },
+		Dev:   func(a []string, q url.Values) string { return "/reference/extreme-results" }},
 
 	// Broker (free for live Prime members)
 	{Use: "screener", Short: i18n.T("Broker Screener (shark screener)"), Tool: "get_shark_screener",
 		Example: "  ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP",
 		Flags: with(startEndReq,
 			flagSpec{Name: "broker", Query: "brokerCode", Usage: i18n.T("filter kode broker")}, flagSpec{Name: "extreme", Query: "isUsingExtremeList", Bool: true, Usage: i18n.T("hanya saham extreme list")},
-			flagSpec{Name: "page", Type: tInt, Min: 1, Default: "1", Usage: i18n.T("halaman")}, limitF("100", 500)),
-		Path: func(a []string, q url.Values) string { return "/broker-inventory/results" }},
+			flagSpec{Name: "page", Type: tInt, Min: 1, Default: "1", Usage: i18n.T("halaman")}, limitF("100", 500),
+			enumF("sort", i18n.T("urutan"), "", "diffValue", "relativeValue", "symbol"), flagSpec{Name: "order", Query: "dir", Type: tEnum, Enum: []string{"asc", "desc"}, Usage: i18n.T("arah urutan")},
+			flagSpec{Name: "min-avg-value", Query: "minAvgValue", Type: tInt, Min: 0, Usage: i18n.T("nilai beli rata-rata harian minimum broker teratas (Rp; 0 = tanpa batas)")},
+			flagSpec{Name: "all-instruments", Query: "all_instruments", Bool: true, Usage: i18n.T("mode developer: ikut waran dan instrumen lain (default hanya saham biasa)")}),
+		Check: screenerCheck, Path: screenerPath, Dev: screenerDev},
 	{Use: "summary <SYMBOL>", Parent: "broker", Short: i18n.T("Broker summary satu saham"), Tool: "get_broker_summary", NArgs: 1,
 		Flags: fromTo,
 		Path: func(a []string, q url.Values) string {
@@ -316,7 +329,7 @@ var specs = []dataSpec{
 	{Use: "heatmap <SYMBOL>", Short: i18n.T("Heatmap order book per menit"), Tool: "ptb_get_heatmap", NArgs: 1, Paid: "heatmap",
 		Long:  i18n.T("Order book beberapa menit terakhir.\n\nBERBAYAR untuk hari ini: 1 token per menit per saham; menit yang sudah dibayar tidak ditagih lagi.\nHari yang sudah selesai (--date) gratis. Pakai --yes untuk langsung lanjut."),
 		Flags: []flagSpec{dateFlag, {Name: "minutes", Type: tInt, Min: 1, Max: 120, Default: "30", Usage: i18n.T("menit terakhir sebelum sekarang (jendela, bukan rentang tanggal)")}, {Name: "depth", Type: tInt, Min: 1, Max: 10, Default: "5", Usage: i18n.T("level bid/ask")}}, Path: live("heatmap")},
-}
+}, dataToolSpecs...)
 
 func live(kind string) func([]string, url.Values) string {
 	return func(a []string, q url.Values) string { return "/live/" + kind + "/" + url.PathEscape(upper(a[0])) }
@@ -408,6 +421,11 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 			return nil, nil, usageErr(i18n.Errorf("isi --from dan --to (YYYY-MM-DD), atau --days N"))
 		}
 	}
+	if s.Check != nil {
+		if err := s.Check(args, q); err != nil {
+			return nil, nil, usageErr(err)
+		}
+	}
 	if s.Symbols != "" {
 		list := args
 		if old := q.Get(s.Symbols); old != "" {
@@ -456,6 +474,9 @@ func buildDataCmd(s dataSpec) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if mode() == modeDeveloper && s.Dev != nil {
+				return runDev(cmd.Context(), s.Dev(rest, q), q)
+			}
 			path := s.Path(rest, q)
 			return runData(cmd.Context(), s, args, path, q)
 		},
@@ -503,6 +524,9 @@ func runData(ctx context.Context, s dataSpec, args []string, path string, q url.
 	}
 	if s.Paid != "" {
 		reportBilling(res)
+	}
+	if s.Charged {
+		reportCharged(res)
 	}
 	return nil
 }

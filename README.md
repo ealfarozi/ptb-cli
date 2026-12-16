@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # minta konfirmasi, Idempot
 `PTB_API_KEY=ptbk_live_…` juga mengaktifkan mode developer. Login terakhir menjadi mode bawaan;
 `--as member` atau `--as developer` memaksa mode. `ptb whoami` menampilkan mode yang aktif.
 
+Dengan mode developer, perintah data Workspace (bagian Perintah data), `watchlist` (lihat/ubah), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, dan `extreme-results` memanggil PTB API v1 (`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers`, …) dan ditagih Kredit Developers (fitur member 1 Kredit per panggilan, panggilan yang ditolak 0; `guide` gratis). Akses tetap mengikuti membership pemilik key, dan perubahan data tetap minta konfirmasi. `screener` di mode developer: rentang maks 92 hari, plus `--sort`, `--order`, `--min-avg-value`, `--all-instruments`; `--extreme` hanya untuk member.
+
 ## Perintah data
 
 Gratis untuk member Prime aktif:
@@ -121,6 +123,25 @@ Gratis untuk member Prime aktif dan Lite (termasuk sesi hari ini):
 | `ptb tools list` / `ptb tools describe <tool>` | Semua tool dengan akses dan tarifnya |
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | Kalender bursa BEI: hari bursa, libur, jam sesi, settlement T+2 |
 | `ptb index-flow [IHSG] --step 60` | Order Flow IHSG: aliran beli/jual agresif per bucket waktu plus Big Trade (`--step` 1/5/10/30 detik khusus hari ini, atau 60–3600) |
+
+Data Workspace: gratis untuk member Prime aktif dan staf; member lain (Lite) **1 token per panggilan**, hanya bila datanya ada (`orderbook` gratis untuk Prime dan Lite). Tanpa konfirmasi; token yang terpotong tampil di stderr. Histori maks 180 hari.
+
+| Perintah | Isi |
+|---|---|
+| `ptb quote BBCA` | Harga terkini: last, perubahan, OHLC, volume, nilai, batas ARA/ARB |
+| `ptb orderbook BBCA [--date …]` | Order book: bid/offer per harga, antrian lot, imbalance |
+| `ptb technical BBCA` | Bacaan teknikal: tren, RSI, MACD, MA, support/resistance |
+| `ptb performance BBCA --periods 1d,1w,1M` | Return 1d, 1w, 1M, 3M, 6M, YTD |
+| `ptb pressure BBCA` | Tekanan beli vs jual per menit |
+| `ptb compare BBCA BBRI --days 60` | Bandingkan beberapa saham: harga, flow, return, teknikal |
+| `ptb radar market\|anomaly\|technical` | Radar pasar, anomali, dan teknikal |
+| `ptb rankings --by net` | Peringkat Trade Flow: rasio agresi, net, turnover, Big Trade |
+| `ptb movers` | Top gainers dan losers |
+| `ptb eod --date … [--cursor …]` | EOD semua saham satu hari, berhalaman (`meta.next_cursor` → `--cursor`) |
+| `ptb quadrant --symbol BBCA` / `--broker YP` | Peta posisi broker (Stock/Broker Quadrant) |
+| `ptb sectors sectors\|rotation\|contributors\|clusters` | Sektor, rotasi sektor, pendorong/penekan IHSG, mover clusters |
+| `ptb market-action action\|flow` | Market Action (IHSG, breadth, agresi per menit) atau Market Flow |
+| `ptb index-activity IHSG LQ45` | Beberapa indeks sekaligus |
 
 Memotong token untuk **sesi hari ini**. Sesi yang sudah selesai gratis, maksimal 5 hari bursa ke belakang (`--date`); histori umum member 180 hari, riwayat pemakaian token 90 hari:
 

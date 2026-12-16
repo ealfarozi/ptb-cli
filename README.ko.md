@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 `PTB_API_KEY=ptbk_live_…`도 개발자 모드를 켭니다. 마지막 로그인이 기본 모드가 되며,
 `--as member` 또는 `--as developer`로 모드를 강제할 수 있습니다. `ptb whoami`는 활성 모드를 보여 줍니다.
 
+개발자 모드에서는 Workspace 데이터 명령, `watchlist`(조회/변경), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, `extreme-results`가 PTB API v1(`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers` 등)을 호출하며 Developers 크레딧으로 과금됩니다(회원 기능은 호출당 1 크레딧, 거부된 호출 0, `guide`는 무료). 접근 권한은 여전히 key 소유자의 멤버십을 따르며, 데이터 변경은 여전히 확인을 요청합니다. 개발자 모드의 `screener`: 범위 최대 92일, `--sort`, `--order`, `--min-avg-value`, `--all-instruments` 추가; `--extreme`은 회원 전용.
+
 ## 데이터 명령
 
 활성 Prime 멤버 무료:
@@ -121,6 +123,25 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 | `ptb calendar --from 2026-12-01 --to 2026-12-31` | 인도네시아 증권거래소(IDX) 거래 캘린더: 거래일, 휴장일, 세션 시간, T+2 결제 |
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 과거 데이터로 차트 읽기를 연습하는 퀴즈 |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow: 시간 구간별 공격적 매수/매도 흐름과 Big Trade (`--step` 1/5/10/30초는 오늘만, 또는 60–3600) |
+
+Workspace 데이터: 활성 Prime 회원과 스태프는 무료, 다른 회원(Lite)은 **호출당 1 token**이며 데이터가 반환될 때만 차감됩니다(`orderbook`은 Prime과 Lite 무료). 확인 없이 실행되며 차감된 token은 stderr에 표시됩니다. 기록은 최대 180일.
+
+| 명령 | 내용 |
+|---|---|
+| `ptb quote BBCA` | 현재가: last, 변동, OHLC, 거래량, 거래대금, ARA/ARB 한도 |
+| `ptb orderbook BBCA [--date …]` | Order book: 가격별 bid/offer, 대기 lot, imbalance |
+| `ptb technical BBCA` | 기술적 분석: 추세, RSI, MACD, MA, 지지/저항 |
+| `ptb performance BBCA --periods 1d,1w,1M` | 수익률 1d, 1w, 1M, 3M, 6M, YTD |
+| `ptb pressure BBCA` | 분당 매수 대 매도 압력 |
+| `ptb compare BBCA BBRI --days 60` | 여러 종목 비교: 가격, 흐름, 수익률, 기술 지표 |
+| `ptb radar market\|anomaly\|technical` | 시장, 이상 징후, 기술 레이더 |
+| `ptb rankings --by net` | Trade Flow 순위: 공격 비율, 순매수, 거래대금, Big Trade |
+| `ptb movers` | 상승/하락 상위 종목 |
+| `ptb eod --date … [--cursor …]` | 하루 전체 종목 EOD, 페이지 단위 (`meta.next_cursor` → `--cursor`) |
+| `ptb quadrant --symbol BBCA` / `--broker YP` | 브로커 포지션 맵 (Stock/Broker Quadrant) |
+| `ptb sectors sectors\|rotation\|contributors\|clusters` | 섹터, 섹터 로테이션, IHSG 견인/압박 종목, mover clusters |
+| `ptb market-action action\|flow` | Market Action (IHSG, 등락 종목 수, 분당 공격 강도) 또는 Market Flow |
+| `ptb index-activity IHSG LQ45` | 여러 지수를 한 번에 |
 
 **오늘 세션**에는 token이 차감됩니다. 종료된 세션은 무료이며 최대 5거래일 전까지(`--date`); 일반 멤버 히스토리는 180일, token 사용 내역은 90일입니다:
 

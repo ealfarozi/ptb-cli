@@ -62,6 +62,9 @@ analytics, daily, daily-day (--date), notes, playbooks, reviews, reviews-weekly,
 	Example: "  ptb journal read summary --from 2026-11-01 --to 2026-11-30\n  ptb journal read analytics --dim playbook",
 	Args:    cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkJournalIDs(); err != nil {
+			return err
+		}
 		path, err := jPath(args[0])
 		if err != nil {
 			return exitWith(api.ExitUsage, err)
@@ -75,16 +78,27 @@ analytics, daily, daily-day (--date), notes, playbooks, reviews, reviews-weekly,
 		if jVoid {
 			q.Set("void", "true")
 		}
-		c, _, err := client(cmd.Context())
+		data, err := memberCall(cmd.Context(), "GET", path, q, nil)
 		if err != nil {
 			return err
 		}
-		res, err := c.Get(cmd.Context(), path, q, api.Options{})
-		if err != nil {
-			return err
-		}
-		return ui.Render(os.Stdout, res.Data, format())
+		return renderData(data)
 	},
+}
+
+// checkJournalIDs keeps --id and --date plain path segments.
+func checkJournalIDs() error {
+	if jID != "" {
+		if err := validID("--id", jID); err != nil {
+			return exitWith(api.ExitUsage, err)
+		}
+	}
+	if jDate != "" {
+		if err := validID("--date", jDate); err != nil {
+			return exitWith(api.ExitUsage, err)
+		}
+	}
+	return nil
 }
 
 type jWrite struct {
@@ -151,6 +165,9 @@ Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim ord
 		} else if w.method != "DELETE" {
 			body = []byte("{}")
 		}
+		if err := checkJournalIDs(); err != nil {
+			return err
+		}
 		path := w.path(url.PathEscape(jID), url.PathEscape(jDate))
 		ui.Notef("%s %s %s", ui.Bold(w.method), path, ui.Dim(string(body)))
 		if !flagYes {
@@ -163,15 +180,11 @@ Isi perubahan lewat --data '<JSON>' (atau --data @file.json). Tidak mengirim ord
 				return exitWith(api.ExitCancelled, i18n.Errorf("dibatalkan, Jurnal tidak diubah"))
 			}
 		}
-		c, _, err := client(cmd.Context())
+		data, err := memberCall(cmd.Context(), w.method, path, nil, body)
 		if err != nil {
 			return err
 		}
-		res, err := c.Send(cmd.Context(), w.method, path, nil, body)
-		if err != nil {
-			return err
-		}
-		return ui.Render(os.Stdout, res.Data, format())
+		return renderData(data)
 	},
 }
 

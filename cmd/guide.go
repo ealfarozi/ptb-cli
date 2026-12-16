@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -46,6 +47,14 @@ var guideCmd = &cobra.Command{
 	Example: "  ptb guide\n  ptb guide net-flow",
 	Args:    cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if mode() == modeDeveloper {
+			// GET /v1/guide: free, filtered by the key owner's membership.
+			q := url.Values{"locale": {i18n.Lang()}}
+			if len(args) > 0 {
+				q.Set("feature", strings.ToLower(strings.TrimSpace(args[0])))
+			}
+			return runDev(cmd.Context(), "/guide", q)
+		}
 		c, _, err := client(cmd.Context())
 		if err != nil {
 			return err
