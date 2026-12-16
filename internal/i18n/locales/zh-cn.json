@@ -421,7 +421,7 @@
   "sesi tidak bisa diperpanjang (%v): jalankan `ptb login` lagi": "无法续期会话（%v）：请再执行 `ptb login`",
   "sesi tidak valid atau kedaluwarsa: jalankan `ptb login` lagi (%s)": "会话无效或已过期：请再执行 `ptb login`（%s）",
   "setuju biaya 2 token per notifikasi terpicu (wajib saat create/resume)": "同意每条触发的通知收费 2 token（create/resume 时必填）",
-  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)": "范围简写：截至今日（WIB）最近 N 个自然日，会填入 --from/--to（1–370；会员最多回溯 180 天，员工可更长）",
+  "singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)": "范围简写：截至今日（WIB）的最近 N 个自然日，填入 --from/--to（1–370；历史数据无时间限制，但按经纪商/股票的每日数据每次请求最多 180 天）",
   "sisa %s token": "剩余 %s token",
   "sisi agresor": "主动方",
   "slot waktu HH:MM, mis. 08:59": "时段 HH:MM，例如 08:59",

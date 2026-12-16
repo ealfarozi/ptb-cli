@@ -124,7 +124,7 @@ Free for active Prime members and Lite (including today's session):
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | Chart-reading practice quiz from historical data |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow: aggressive buy/sell flow per time bucket plus Big Trade (`--step` 1/5/10/30 seconds for today only, or 60–3600) |
 
-Workspace data: free for active Prime members and staff; other members (Lite) pay **1 token per call**, only when data is returned (`orderbook` is free for Prime and Lite). No confirmation; the tokens charged are shown on stderr. History up to 180 days.
+Workspace data: free for active Prime members and staff; other members (Lite) pay **1 token per call**, only when data is returned (`orderbook` is free for Prime and Lite). No confirmation; the tokens charged are shown on stderr. History has no time limit (every stored day), at most 1,000 rows per call.
 
 | Command | Contents |
 |---|---|
@@ -143,7 +143,7 @@ Workspace data: free for active Prime members and staff; other members (Lite) pa
 | `ptb market-action action\|flow` | Market Action (IHSG, breadth, aggression per minute) or Market Flow |
 | `ptb index-activity IHSG LQ45` | Several indices at once |
 
-Charges tokens for **today's session**. Finished sessions are free, up to 5 trading days back (`--date`); general member history is 180 days, token usage history 90 days:
+Charges tokens for **today's session**. Finished sessions are free, up to 5 trading days back (`--date`); general member history has no time limit (at most 1,000 rows per call), token usage history 90 days:
 
 | Command | Rate |
 |---|---|
@@ -195,7 +195,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` is human text (follows the display language, see [Language](#language)) and may change.
 
 **Dates and ranges:** `--date YYYY-MM-DD` = one session; `--from`/`--to` = a range; `--days N` = shorthand for the range of
-the last N calendar days up to today WIB (1–370; the server limits members to 180 days back, staff more; cannot be combined with `--from/--to`). On the server the range is sent as
+the last N calendar days up to today WIB (1–370; history has no time limit, but daily per-broker/stock data takes at most 180 days per request; cannot be combined with `--from/--to`). On the server the range is sent as
 `from`/`to`, except for `ptb screener` and `ptb broker net-position` (`startDate`/`endDate`). Flags with a different meaning stay as they are:
 `heatmap --minutes` (window of the last minutes), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (trading days).
 

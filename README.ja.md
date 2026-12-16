@@ -124,7 +124,7 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 過去データでチャートの読み方を練習するクイズ |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow：時間区間ごとの積極的買い/売りのフローと Big Trade（`--step` 1/5/10/30 秒は本日のみ、または 60–3600） |
 
-Workspace データ：有効な Prime 会員とスタッフは無料、その他の会員（Lite）は**1 回の呼び出しにつき 1 token**で、データが返されたときのみ差し引かれます（`orderbook` は Prime と Lite は無料）。確認なしで実行され、差し引かれた token は stderr に表示されます。履歴は最大 180 日。
+Workspace データ：有効な Prime 会員とスタッフは無料、その他の会員（Lite）は**1 回の呼び出しにつき 1 token**で、データが返されたときのみ差し引かれます（`orderbook` は Prime と Lite は無料）。確認なしで実行され、差し引かれた token は stderr に表示されます。履歴に期間の上限はなく（保存済みの全日）、1 回最大 1,000 行。
 
 | コマンド | 内容 |
 |---|---|
@@ -143,7 +143,7 @@ Workspace データ：有効な Prime 会員とスタッフは無料、その他
 | `ptb market-action action\|flow` | Market Action（IHSG、騰落数、1 分ごとのアグレッシブ度）または Market Flow |
 | `ptb index-activity IHSG LQ45` | 複数の指数を一度に |
 
-**本日のセッション**では token を消費します。終了したセッションは無料で、最大 5 営業日前まで（`--date`）。一般メンバーの履歴は 180 日、token 利用履歴は 90 日です：
+**本日のセッション**では token を消費します。終了したセッションは無料で、最大 5 営業日前まで（`--date`）。一般メンバーの履歴に期間の上限はなく（1 回最大 1,000 行）、token 利用履歴は 90 日です：
 
 | コマンド | 料金 |
 |---|---|
@@ -195,7 +195,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message` は人間向けのテキスト（表示言語に従う。[言語](#言語)を参照）で、変わることがあります。
 
 **日付と範囲：**`--date YYYY-MM-DD` = 1 セッション、`--from`/`--to` = 範囲、`--days N` = 本日（WIB）までの直近
-N 暦日の範囲の省略形（1–370。サーバーはメンバーを最大 180 日前までに制限し、スタッフはそれ以上。`--from/--to` とは併用不可）。サーバーには範囲が `from`/`to` として送られますが、
+N 暦日の範囲の省略形（1–370。履歴に期間の上限はありませんが、ブローカー/銘柄ごとの日次データは 1 リクエスト最大 180 日。`--from/--to` とは併用不可）。サーバーには範囲が `from`/`to` として送られますが、
 `ptb screener` と `ptb broker net-position` は例外です（`startDate`/`endDate`）。意味の異なる flag はそのままです：
 `heatmap --minutes`（直近数分のウィンドウ）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（営業日）。
 

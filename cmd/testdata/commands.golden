@@ -92,31 +92,31 @@ ptb book-events  # book-events <SYMBOL>
     --percentile enum=""  ukuran wall minimum (80|90|95|99, default 90)
 ptb broker [group]  # broker
 ptb broker activity  # activity <BROKER>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --limit int=""  jumlah baris (1–50, default 10)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker foreign-list  # foreign-list
 ptb broker inventory  # inventory <SYMBOL...>
     --brokers string=""  kode broker dipisah koma
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker net-position  # net-position <SYMBOL>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb broker price  # price <SYMBOL>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker stalker  # stalker <BROKER>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker summary  # summary <SYMBOL>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker top  # top
@@ -124,14 +124,14 @@ ptb broker top  # top
     --limit int=""  jumlah baris (1–20, default 8)
     --type enum=""  jenis broker (all|foreign|domestic, default all)
 ptb broker-stalker [hidden]  # broker-stalker <BROKER>
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb bubbles  # bubbles
     --window string=""  jendela waktu, mis. 1D (bukan rentang tanggal) (default 1D)
 ptb calendar  # calendar
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb compare  # compare <SYMBOL...>
@@ -173,7 +173,7 @@ ptb extreme-results [hidden]  # extreme-results
     --month int=""  bulan kalender (1–12)
     --year int=""  tahun kalender (2000–2100)
 ptb foreign-flow  # foreign-flow
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb guide  # guide [FITUR]
@@ -183,7 +183,7 @@ ptb heatmap  # heatmap <SYMBOL>
     --minutes int=""  menit terakhir sebelum sekarang (jendela, bukan rentang tanggal) (1–120, default 30)
 ptb index  # index [CODE]
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb index-activity  # index-activity [CODE...]
@@ -270,7 +270,7 @@ ptb performance  # performance <SYMBOL>
     --periods string=""  periode dipisah koma, mis. 1d,1w,1M
 ptb picks [group]  # picks
 ptb picks history  # history
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb picks today  # today
@@ -282,7 +282,7 @@ ptb pressure  # pressure <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
 ptb quadrant  # quadrant
     --broker string=""  kode broker
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --symbol string=""  kode saham
     --to date=""  tanggal akhir YYYY-MM-DD
@@ -301,7 +301,7 @@ ptb rt aliases=running-trade  # rt <SYMBOL...>
 ptb screener  # screener
     --all-instruments bool="false"  mode developer: ikut waran dan instrumen lain (default hanya saham biasa)
     --broker string=""  filter kode broker
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --extreme bool="false"  hanya saham extreme list
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --limit int=""  jumlah baris (1–500, default 100)
@@ -311,7 +311,7 @@ ptb screener  # screener
     --sort enum=""  urutan (diffValue|relativeValue|symbol)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb scripless  # scripless [TICKER]
-    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; member maks 180 hari ke belakang, staf lebih)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
     --limit int=""  jumlah baris (1–100)
     --metric enum=""  untuk top (lot|frequency, default lot)

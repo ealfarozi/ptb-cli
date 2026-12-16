@@ -124,7 +124,7 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 | `ptb episode get --mode chart_cut` / `ptb episode reveal <ID> naik` | 과거 데이터로 차트 읽기를 연습하는 퀴즈 |
 | `ptb index-flow [IHSG] --step 60` | IHSG Order Flow: 시간 구간별 공격적 매수/매도 흐름과 Big Trade (`--step` 1/5/10/30초는 오늘만, 또는 60–3600) |
 
-Workspace 데이터: 활성 Prime 회원과 스태프는 무료, 다른 회원(Lite)은 **호출당 1 token**이며 데이터가 반환될 때만 차감됩니다(`orderbook`은 Prime과 Lite 무료). 확인 없이 실행되며 차감된 token은 stderr에 표시됩니다. 기록은 최대 180일.
+Workspace 데이터: 활성 Prime 회원과 스태프는 무료, 다른 회원(Lite)은 **호출당 1 token**이며 데이터가 반환될 때만 차감됩니다(`orderbook`은 Prime과 Lite 무료). 확인 없이 실행되며 차감된 token은 stderr에 표시됩니다. 기록 기간 제한 없음(저장된 모든 날), 호출당 최대 1,000행.
 
 | 명령 | 내용 |
 |---|---|
@@ -143,7 +143,7 @@ Workspace 데이터: 활성 Prime 회원과 스태프는 무료, 다른 회원(L
 | `ptb market-action action\|flow` | Market Action (IHSG, 등락 종목 수, 분당 공격 강도) 또는 Market Flow |
 | `ptb index-activity IHSG LQ45` | 여러 지수를 한 번에 |
 
-**오늘 세션**에는 token이 차감됩니다. 종료된 세션은 무료이며 최대 5거래일 전까지(`--date`); 일반 멤버 히스토리는 180일, token 사용 내역은 90일입니다:
+**오늘 세션**에는 token이 차감됩니다. 종료된 세션은 무료이며 최대 5거래일 전까지(`--date`); 일반 멤버 히스토리는 기간 제한이 없으며(호출당 최대 1,000행), token 사용 내역은 90일입니다:
 
 | 명령 | 요금 |
 |---|---|
@@ -195,7 +195,7 @@ ptb orderflow BBCA --yes --max-tokens 10 --output json > bbca.json
   `message`는 사람용 텍스트(표시 언어를 따름, [언어](#언어) 참고)이며 바뀔 수 있습니다.
 
 **날짜와 범위:** `--date YYYY-MM-DD` = 한 세션; `--from`/`--to` = 범위; `--days N` = 오늘(WIB)까지 최근
-N 역일 범위의 축약형(1–370; 서버는 회원을 최대 180일 전까지로 제한하며 스태프는 더 길게; `--from/--to`와 함께 쓸 수 없음). 서버에는 범위가 `from`/`to`로 전송되며,
+N 역일 범위의 축약형(1–370; 히스토리 기간 제한은 없지만 브로커/종목별 일별 데이터는 요청당 최대 180일; `--from/--to`와 함께 쓸 수 없음). 서버에는 범위가 `from`/`to`로 전송되며,
 `ptb screener`와 `ptb broker net-position`만 예외입니다(`startDate`/`endDate`). 의미가 다른 flag는 그대로입니다:
 `heatmap --minutes`(최근 몇 분의 창), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20`(거래일).
 
