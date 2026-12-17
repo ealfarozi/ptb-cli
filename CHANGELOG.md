@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.6.2 — belum rilis
+## v0.6.2 — 2026-12-17
 
 - Pemberitahuan versi baru otomatis: setelah perintah selesai, bila ada rilis yang lebih baru, ptb menulis satu baris
   ke stderr berisi versi terbaru, versi terpasang, dan perintah pembaruannya (Homebrew, Scoop, WinGet, Docker, atau unduhan).
