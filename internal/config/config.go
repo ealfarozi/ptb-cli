@@ -46,6 +46,8 @@ type File struct {
 	// AccountLocale is the locale saved on the PTB account, remembered from
 	// the last account status; it applies when lang is not set.
 	AccountLocale string `json:"account_locale,omitempty"`
+	// UpdateCheck turns the automatic new-version notice on/off (nil = on).
+	UpdateCheck *bool `json:"update_check,omitempty"`
 }
 
 func Dir() (string, error) {
@@ -151,7 +153,7 @@ func (f *File) SetClientID(profile, id string) {
 }
 
 // Keys lists settable keys for `ptb config`.
-var Keys = []string{"ui.theme", "ui.animations", "ui.banner", "ui.color", "output", "lang", "api", "issuer"}
+var Keys = []string{"ui.theme", "ui.animations", "ui.banner", "ui.color", "output", "lang", "api", "issuer", "update_check"}
 
 func boolp(s string) (*bool, error) {
 	switch s {
@@ -200,6 +202,8 @@ func (f *File) Get(profile, key string) (string, error) {
 		return p.API, nil
 	case "issuer":
 		return p.Issuer, nil
+	case "update_check":
+		return strb(f.UpdateCheck), nil
 	}
 	return "", i18n.Errorf("kunci tidak dikenal: %s", key)
 }
@@ -219,6 +223,8 @@ func (f *File) Set(profile, key, val string) error {
 		f.UI.Banner, err = boolp(val)
 	case "ui.color":
 		f.UI.Color, err = boolp(val)
+	case "update_check":
+		f.UpdateCheck, err = boolp(val)
 	case "output":
 		if val != "" && val != "table" && val != "json" && val != "csv" && val != "ndjson" {
 			return i18n.New("output: table, json, csv, atau ndjson")

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.2 — 2026-12-17
+
+- Pemberitahuan versi baru otomatis: setelah perintah selesai, bila ada rilis yang lebih baru, ptb menulis satu baris
+  ke stderr berisi versi terbaru, versi terpasang, dan perintah pembaruannya (Homebrew, Scoop, WinGet, Docker, atau unduhan).
+  Cek ke GitHub paling sering sekali per 24 jam (hasil disimpan di `update-check.json` di folder config), berjalan di
+  latar belakang tanpa memperlambat perintah, dan tanpa mengirim data akun. Diam saat output `json`/`csv`/`ndjson`,
+  stdout/stderr bukan terminal, `CI` diset, serta untuk `ptb update`, `ptb version`, `completion`, dan `help`.
+- Matikan dengan `ptb config set update_check false` atau env `PTB_NO_UPDATE_NOTIFIER=1`.
+
 ## v0.6.1 — 2026-12-16
 
 - Histori member tanpa batas waktu (semua hari yang tersimpan, maks 1.000 baris per panggilan); teks `--days` dan README 6 bahasa diperbarui. Data harian per broker/saham tetap maks 180 hari per permintaan.

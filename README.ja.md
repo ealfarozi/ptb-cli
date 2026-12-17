@@ -248,6 +248,7 @@ export PTB_LANG=ja                 # すべてのコマンドのデフォルト�
 
 - `ptb doctor` は秘密情報を表示せずに、バージョン、ログイン、接続を確認します。
 - `ptb update` / `ptb update check` は最新バージョンと更新コマンドを表示します。
+- 新バージョンの通知: コマンド終了後、より新しいリリースがあれば ptb が stderr に 1 行表示します（確認は 24 時間に最大 1 回、アカウント情報は送信しません。json/csv/ndjson 出力、端末以外、CI では表示しません）。`ptb config set update_check false` または `PTB_NO_UPDATE_NOTIFIER=1` で無効にできます。
 - 別のプロフィール：`--profile kantor` または `PTB_PROFILE=kantor`。
 
 ## 開発

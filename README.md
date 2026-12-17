@@ -246,6 +246,7 @@ Urutannya: flag global `--lang <id|en|zh-hk|zh-cn|ko|ja>`, lalu env `PTB_LANG`, 
 
 - `ptb doctor` memeriksa versi, login, dan koneksi tanpa menampilkan rahasia.
 - `ptb update` / `ptb update check` menampilkan versi terbaru dan perintah pembaruannya.
+- Pemberitahuan versi baru: setelah perintah selesai, ptb menulis satu baris di stderr bila ada rilis baru (cek maks sekali per 24 jam, tanpa data akun; diam untuk output json/csv/ndjson, non-terminal, dan CI). Matikan dengan `ptb config set update_check false` atau `PTB_NO_UPDATE_NOTIFIER=1`.
 - Profil lain: `--profile kantor` atau `PTB_PROFILE=kantor`.
 
 ## Pengembangan

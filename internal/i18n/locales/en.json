@@ -239,6 +239,7 @@
   "Ubah pengaturan (%s)": "Change a setting (%s)",
   "Ubah profil trading; hanya field yang diisi yang berubah; minta konfirmasi": "Change the trading profile; only the fields you set change; asks for confirmation",
   "Untuk mencabut semua perangkat dan aplikasi, buka %s/ai-mcp?tab=apps": "To revoke all devices and apps, open %s/ai-mcp?tab=apps",
+  "Versi baru %s tersedia (terpasang %s). Perbarui: %s": "New version %s available (installed %s). Update: %s",
   "Versi terpasang %s, terbaru %s\n%s\nPerbarui: %s\n": "Installed version %s, latest %s\n%s\nUpdate: %s\n",
   "Versi, channel, dan commit build ini": "Version, channel and commit of this build",
   "Version": "Version",

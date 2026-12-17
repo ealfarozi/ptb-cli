@@ -239,6 +239,7 @@
   "Ubah pengaturan (%s)": "修改設定（%s）",
   "Ubah profil trading; hanya field yang diisi yang berubah; minta konfirmasi": "修改交易設定檔；只會修改已填寫的欄位；會要求確認",
   "Untuk mencabut semua perangkat dan aplikasi, buka %s/ai-mcp?tab=apps": "如要撤銷所有裝置及應用程式，請開啟 %s/ai-mcp?tab=apps",
+  "Versi baru %s tersedia (terpasang %s). Perbarui: %s": "有新版本 %s（已安裝 %s）。更新：%s",
   "Versi terpasang %s, terbaru %s\n%s\nPerbarui: %s\n": "已安裝版本 %s，最新 %s\n%s\n更新：%s\n",
   "Versi, channel, dan commit build ini": "此版本的版本號、頻道及 commit",
   "Version": "版本",

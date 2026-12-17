@@ -248,6 +248,7 @@ Order of precedence: the global flag `--lang <id|en|zh-hk|zh-cn|ko|ja>`, then th
 
 - `ptb doctor` checks the version, login, and connectivity without showing secrets.
 - `ptb update` / `ptb update check` shows the latest version and the command to update.
+- New-version notice: after a command finishes, ptb prints one line to stderr when a newer release exists (checked at most once per 24 hours, no account data sent; silent for json/csv/ndjson output, non-terminals, and CI). Turn it off with `ptb config set update_check false` or `PTB_NO_UPDATE_NOTIFIER=1`.
 - Other profiles: `--profile kantor` or `PTB_PROFILE=kantor`.
 
 ## Development
