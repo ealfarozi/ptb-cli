@@ -248,6 +248,7 @@ export PTB_LANG=ja                 # 所有指令的預設語言
 
 - `ptb doctor` 檢查版本、登入及連線，不會顯示機密資料。
 - `ptb update` / `ptb update check` 顯示最新版本及更新指令。
+- 新版本提示：指令完成後，如有較新版本，ptb 會在 stderr 顯示一行提示（每 24 小時最多檢查一次，不傳送帳戶資料；json/csv/ndjson 輸出、非終端機及 CI 下不顯示）。可用 `ptb config set update_check false` 或 `PTB_NO_UPDATE_NOTIFIER=1` 關閉。
 - 其他 profile：`--profile kantor` 或 `PTB_PROFILE=kantor`。
 
 ## 開發

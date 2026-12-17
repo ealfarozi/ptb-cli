@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -131,9 +132,16 @@ var updateCmd = &cobra.Command{
 }
 
 func latestRelease() (string, string, error) {
-	req, _ := http.NewRequest(http.MethodGet, "https://api.github.com/repos/"+repoSlug+"/releases/latest", nil)
+	return latestReleaseCtx(context.Background(), 15*time.Second)
+}
+
+// latestReleaseCtx asks GitHub for the latest release tag. Plain GET, no
+// account data.
+func latestReleaseCtx(ctx context.Context, timeout time.Duration) (string, string, error) {
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.github.com/repos/"+repoSlug+"/releases/latest", nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	res, err := (&http.Client{Timeout: 15 * time.Second}).Do(req)
+	req.Header.Set("User-Agent", "ptb-cli/"+version.Version)
+	res, err := (&http.Client{Timeout: timeout}).Do(req)
 	if err != nil {
 		return "", "", err
 	}

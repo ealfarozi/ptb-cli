@@ -104,6 +104,7 @@ func setup(cmd *cobra.Command) error {
 		banner = false
 	}
 	ui.S = ui.Settings{Color: color, Animations: anim, Banner: banner, Plain: flagPlain, Light: cfg.UI.Theme == "light", Quiet: flagQuiet}
+	startUpdateNotice(cmd)
 	return nil
 }
 
@@ -120,8 +121,10 @@ func execute(ctx context.Context, args []string, w io.Writer) int {
 	rootCmd.SetArgs(args)
 	err := rootCmd.ExecuteContext(ctx)
 	if err == nil {
+		printUpdateNotice(w)
 		return 0
 	}
+	pendingNotice = nil
 	if flagOutput == "" {
 		// Parsing stopped before -o was read (unknown command/flag).
 		flagOutput = outputFromArgs(args)

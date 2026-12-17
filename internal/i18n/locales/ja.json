@@ -239,6 +239,7 @@
   "Ubah pengaturan (%s)": "設定を変更（%s）",
   "Ubah profil trading; hanya field yang diisi yang berubah; minta konfirmasi": "トレードプロフィールを変更。指定したフィールドだけ変わります。確認あり",
   "Untuk mencabut semua perangkat dan aplikasi, buka %s/ai-mcp?tab=apps": "すべてのデバイスとアプリを取り消すには %s/ai-mcp?tab=apps を開いてください",
+  "Versi baru %s tersedia (terpasang %s). Perbarui: %s": "新しいバージョン %s があります（インストール済み %s）。更新: %s",
   "Versi terpasang %s, terbaru %s\n%s\nPerbarui: %s\n": "インストール済み %s、最新 %s\n%s\n更新: %s\n",
   "Versi, channel, dan commit build ini": "このビルドのバージョン、チャンネル、commit",
   "Version": "バージョン",
