@@ -115,6 +115,7 @@ func TestUpdateNotifierNotReady(t *testing.T) {
 		t.Fatalf("slow fetch should not print, got %q", msg)
 	}
 	close(block)
+	<-n.result // let the fetch finish writing its cache before TempDir cleanup
 }
 
 func TestNoticeAllowed(t *testing.T) {
