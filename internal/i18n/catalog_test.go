@@ -52,7 +52,7 @@ func sourceKeys(t *testing.T) map[string]string {
 		if err != nil {
 			return err
 		}
-		if info.IsDir() && (info.Name() == ".git" || info.Name() == "testdata" || info.Name() == "dist") {
+		if info.IsDir() && (info.Name() == ".git" || info.Name() == ".claude" || info.Name() == "testdata" || info.Name() == "dist") {
 			return filepath.SkipDir
 		}
 		if info.IsDir() || !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
