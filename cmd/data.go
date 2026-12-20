@@ -200,14 +200,14 @@ var specs = append([]dataSpec{
 	{Use: "premarket", Short: i18n.T("Pre-opening: harga teoritis (IEP) dan auction"), Tool: "ptb_get_premarket_auction",
 		Flags: []flagSpec{dateFlag, {Name: "slot", Type: tTime, Usage: i18n.T("slot waktu HH:MM, mis. 08:59")}, limitF("10", 50)},
 		Path:  func(a []string, q url.Values) string { return "/premarket-auction" }},
-	{Use: "foreign-flow", Short: i18n.T("Foreign flow seluruh pasar"), Tool: "ptb_get_foreign_flow", Flags: fromTo,
+	{Use: "foreign-flow", Short: i18n.T("Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi)"), Tool: "ptb_get_foreign_flow", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/foreign-flow/snapshot" }},
 	{Use: "today", Parent: "picks", Short: i18n.T("Picks hari ini"), Tool: "ptb_get_picks_today",
 		Path: func(a []string, q url.Values) string { return "/picks/today" }},
 	{Use: "history", Parent: "picks", Short: i18n.T("Riwayat picks"), Tool: "ptb_get_picks_history", Flags: fromTo,
 		Path: func(a []string, q url.Values) string { return "/picks/history" }},
 	{Use: "stock <SYMBOL>", Short: i18n.T("Profil saham"), Tool: "ptb_get_stock_profile", NArgs: 1,
-		Flags: []flagSpec{{Name: "full", Bool: true, Usage: i18n.T("data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow)")}},
+		Flags: []flagSpec{{Name: "full", Bool: true, Usage: i18n.T("data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow Foreign Investor)")}},
 		Path: func(a []string, q url.Values) string {
 			full := q.Get("full") == "true"
 			q.Del("full")
@@ -293,11 +293,11 @@ var specs = append([]dataSpec{
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/price-chart"
 		}},
-	{Use: "foreign-list", Parent: "broker", Short: i18n.T("Daftar broker asing"), Tool: "get_foreign_brokers",
+	{Use: "foreign-list", Parent: "broker", Short: i18n.T("Daftar Foreign Broker (sekuritas asing menurut kepemilikan, daftar FOREIGN_BROKER)"), Tool: "get_foreign_brokers",
 		Path: func(a []string, q url.Values) string { return "/config/foreign-brokers" }},
 	{Use: "top", Parent: "broker", Short: i18n.T("Broker teraktif: nilai transaksi (beli + jual) terbesar 1/5/20 hari bursa terakhir"), Tool: "ptb_get_top_brokers",
 		Example: "  ptb broker top\n  ptb broker top --type foreign --days 20 --limit 10",
-		Flags: []flagSpec{enumF("type", i18n.T("jenis broker"), "all", "all", "foreign", "domestic"),
+		Flags: []flagSpec{enumF("type", i18n.T("jenis broker (foreign = Foreign Broker menurut kepemilikan)"), "all", "all", "foreign", "domestic"),
 			enumF("days", i18n.T("hari BURSA terakhir (jendela ranking, bukan rentang --from/--to)"), "5", "1", "5", "20"), limitF("8", 20)},
 		Path: func(a []string, q url.Values) string { return "/broker-stalker/top" }},
 	{Use: "activity <BROKER>", Parent: "broker", Short: i18n.T("Saham yang paling dibeli/dijual satu broker"), Tool: "ptb_get_broker_activity", NArgs: 1,

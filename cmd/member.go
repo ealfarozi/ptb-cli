@@ -146,7 +146,7 @@ func alertBody(cmd *cobra.Command) (map[string]interface{}, error) {
 
 func addAlertFlags(c *cobra.Command) {
 	f := c.Flags()
-	f.StringVar(&alCondition, "condition", "", i18n.T("price: crossing|crossing_up|crossing_down|greater|less; close_bars/delta: greater|less; foreign_net: flip|negative_streak; broker_net: flip_sell|flip_buy"))
+	f.StringVar(&alCondition, "condition", "", i18n.T("price: crossing|crossing_up|crossing_down|greater|less; close_bars/delta: greater|less; foreign_net (Foreign Investor): flip|negative_streak; broker_net: flip_sell|flip_buy"))
 	f.Float64Var(&alPrice, "price", 0, i18n.T("price/close_bars: level harga"))
 	f.StringVar(&alTF, "tf", "", i18n.T("close_bars/delta: timeframe 1m, 5m, 15m, 1H"))
 	f.IntVar(&alBars, "bars", 0, i18n.T("close_bars: N bar berturut (≤20); delta: jendela N bar (≤60)"))
@@ -154,7 +154,7 @@ func addAlertFlags(c *cobra.Command) {
 	f.Float64Var(&alRefPrice, "ref-price", 0, i18n.T("giveback: harga referensi (kosong = puncak sejak dibuat)"))
 	f.Int64Var(&alMinValue, "min-value", 0, i18n.T("big_trade: nilai minimum satu order agresif (Rp, ≥ 1.000.000)"))
 	f.StringVar(&alSide, "side", "", i18n.T("big_trade: BUY atau SELL (kosong = keduanya)"))
-	f.IntVar(&alDays, "days", 0, i18n.T("foreign_net negative_streak: N hari (2–20)"))
+	f.IntVar(&alDays, "days", 0, i18n.T("foreign_net (Foreign Investor) negative_streak: N hari (2–20)"))
 	f.StringVar(&alBroker, "broker", "", i18n.T("broker_net: kode broker"))
 	f.StringVar(&alMode, "mode", "", i18n.T("thesis: any atau all"))
 	f.StringVar(&alConditions, "conditions", "", i18n.T(`thesis: 1–3 kondisi EOD, JSON mis. '[{"kind":"foreign_net","condition":"flip"}]'`))
@@ -184,7 +184,7 @@ var alertKinds = "price, big_trade, close_bars, delta, giveback, foreign_net, br
 var alertCreateCmd = &cobra.Command{
 	Use:   "create <KIND> <SYMBOL>",
 	Short: i18n.T("Buat alert Autopilot (wajib --accept-cost; 2 token per notifikasi)"),
-	Long: "KIND: " + alertKinds + ".\n" + i18n.T("Intraday: price, big_trade, close_bars, delta, giveback. EOD (dicek setelah data akhir hari): foreign_net, broker_net, thesis.") + "\n" +
+	Long: "KIND: " + alertKinds + ".\n" + i18n.T("Intraday: price, big_trade, close_bars, delta, giveback. EOD (dicek setelah data akhir hari): foreign_net (net Foreign Investor), broker_net, thesis.") + "\n" +
 		alertCostNote + " " + i18n.T("Maks 5 alert Autopilot aktif."),
 	Example: "  ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost\n" +
 		"  ptb alert create big_trade TLKM --min-value 5000000000 --side BUY --accept-cost\n" +
@@ -321,7 +321,7 @@ var thesisSaveCmd = &cobra.Command{
 	Short: i18n.T("Simpan tesis baru, atau ubah tesis open (--id + --version); minta konfirmasi"),
 	Long: i18n.T(`Isi lewat flag dan/atau --data '<JSON>' (field: symbol, title, reason, invalidation[], reviewDate,
 eventIds[], episodeId, playbookId). Flag menimpa --data. Tidak mengirim order.`),
-	Example: i18n.T(`  ptb journal thesis save --symbol BBCA --reason "Akumulasi asing 5 hari" --review-date 2026-12-20`) + "\n" +
+	Example: i18n.T(`  ptb journal thesis save --symbol BBCA --reason "Akumulasi Foreign Investor 5 hari" --review-date 2026-12-20`) + "\n" +
 		`  ptb journal thesis save --id 674a… --version 2 --data '{"invalidation":[{"kind":"price_close","op":"below","value":8800}]}'`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -509,7 +509,7 @@ var episodeGetCmd = &cobra.Command{
 var episodeRevealCmd = &cobra.Command{
 	Use:     "reveal <EPISODE_ID> <PILIHAN>",
 	Short:   i18n.T("Buka jawaban episode (sekali per episode) dan nilai prosesnya"),
-	Example: i18n.T(`  ptb episode reveal ep_123 naik --reason "di atas MA20, asing net beli"`),
+	Example: i18n.T(`  ptb episode reveal ep_123 naik --reason "di atas MA20, Foreign Investor net beli"`),
 	Args:    cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		b := map[string]interface{}{"choice": args[1]}

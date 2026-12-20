@@ -11,7 +11,7 @@
 ██           ██      ██████
 ```
 
-`ptb` reads [PaperToBillion](https://papertobillion.com) data from the terminal, scripts, and AI agents: broker summary, Broker Screener, Broker Stalker, foreign flow, picks, Net Flow, indices, stock profiles, corporate actions, all the way to Order Flow and Heatmap.
+`ptb` reads [PaperToBillion](https://papertobillion.com) data from the terminal, scripts, and AI agents: broker summary, Broker Screener, Broker Stalker, foreign flow (Foreign Investor), picks, Net Flow, indices, stock profiles, corporate actions, all the way to Order Flow and Heatmap.
 
 This CLI is a public client of the PTB server. All data and calculations live on the server; membership, token balance, and rates are **the same** as on the web and in the **Integrasi** (Integrations) menu (MCP).
 
@@ -89,10 +89,10 @@ Free for active Prime members:
 | `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory (`BBCA,TLKM` also works) |
 | `ptb broker activity AK --from … --to …` | Stocks most bought/sold by one broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (per-stock detail for one broker, same as the web) |
-| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Most active brokers: largest buy + sell value over the last 1/5/20 trading days |
-| `ptb broker foreign-list` | List of foreign brokers |
+| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Most active brokers: largest buy + sell value over the last 1/5/20 trading days; `--type foreign` = Foreign Broker (by ownership) |
+| `ptb broker foreign-list` | Foreign Broker list (securities firms classed foreign by ownership, FOREIGN_BROKER list) |
 | `ptb broker price BBCA` | Daily, weekly (`--interval 1w`) or monthly (`--interval 1mo`) prices for broker analysis |
-| `ptb foreign-flow --from … --to …` | Market-wide foreign flow |
+| `ptb foreign-flow --from … --to …` | Market-wide foreign flow (Foreign Investor: investor type on each trade) |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes) |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Market data |
@@ -103,7 +103,7 @@ Free for active Prime members:
 | `ptb scripless --mode top` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Edit the Watchlist (same as ★ on the web, max 200 stocks); asks for confirmation |
 | `ptb alert list` | Autopilot alerts, status, and quota (max 5 active) |
-| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Create an Autopilot alert (price, big_trade, close_bars, delta, giveback, foreign_net, broker_net, thesis). Free to create, **2 tokens per triggered notification**; `--accept-cost` is required |
+| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Create an Autopilot alert (price, big_trade, close_bars, delta, giveback, foreign_net = Foreign Investor net, broker_net, thesis). Free to create, **2 tokens per triggered notification**; `--accept-cost` is required |
 | `ptb alert update <ID> --pause` / `--resume --accept-cost` / `--price …` | Pause, reactivate (2 tokens per notification, `--accept-cost` required), or change parameters; asks for confirmation |
 | `ptb alert delete <ID>` | Delete an alert (permanent); asks for confirmation |
 | `ptb notifications list --unread` / `ptb notifications read --all` | Bell notifications and mark as read |

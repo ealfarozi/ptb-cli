@@ -54,7 +54,7 @@ var cfg *config.File
 var rootCmd = &cobra.Command{
 	Use:   "ptb",
 	Short: i18n.T("PaperToBillion CLI — data PTB dari terminal, skrip, dan agen AI"),
-	Long: i18n.T(`PTB CLI membaca data PTB (broker flow, foreign flow, picks, Order Flow, Heatmap, dan lainnya)
+	Long: i18n.T(`PTB CLI membaca data PTB (broker flow, foreign flow Foreign Investor, picks, Order Flow, Heatmap, dan lainnya)
 langsung dari terminal. Membership, saldo token, dan tarifnya sama dengan web dan menu Integrasi.
 
 Mulai:  ptb login   lalu   ptb account status`),
