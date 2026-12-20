@@ -91,7 +91,7 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (한 broker의 종목별 상세, 웹과 동일) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 가장 활발한 broker: 최근 1/5/20 거래일 매수 + 매도 금액 최대 |
 | `ptb broker foreign-list` | 외국인 broker 목록 |
-| `ptb broker price BBCA` | broker 분석용 일별 가격 |
+| `ptb broker price BBCA` | broker 분석용 일간·주간(`--interval 1w`)·월간(`--interval 1mo`) 가격 |
 | `ptb foreign-flow --from … --to …` | 시장 전체 외국인 수급 |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한) |
 | `ptb picks today` / `ptb picks history` | Picks |

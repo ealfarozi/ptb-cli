@@ -91,7 +91,7 @@ Gratis untuk member Prime aktif:
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Broker teraktif: nilai beli + jual terbesar 1/5/20 hari bursa terakhir |
 | `ptb broker foreign-list` | Daftar broker asing |
-| `ptb broker price BBCA` | Harga harian untuk analisa broker |
+| `ptb broker price BBCA` | Harga harian, mingguan (`--interval 1w`) atau bulanan (`--interval 1mo`) untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham) |
 | `ptb picks today` / `ptb picks history` | Picks |

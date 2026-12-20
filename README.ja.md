@@ -91,7 +91,7 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（1 つの broker の銘柄別詳細、Web と同じ） |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最も活発な broker：直近 1/5/20 営業日の買い + 売り金額が最大 |
 | `ptb broker foreign-list` | 外国人投資家系 broker の一覧 |
-| `ptb broker price BBCA` | broker 分析用の日次価格 |
+| `ptb broker price BBCA` | broker 分析用の日次・週次（`--interval 1w`）・月次（`--interval 1mo`）価格 |
 | `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定） |
 | `ptb picks today` / `ptb picks history` | Picks |

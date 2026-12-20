@@ -106,7 +106,6 @@
   "Halaman berikutnya: --cursor %s": "다음 페이지: --cursor %s",
   "Hapus alert (permanen; minta konfirmasi)": "알림 삭제(영구, 확인 요청)",
   "Hapus saham di Watchlist (member Prime aktif; minta konfirmasi)": "Watchlist에서 종목 제거(활성 Prime 회원, 확인 요청)",
-  "Harga harian untuk analisa broker": "증권사 분석용 일별 가격",
   "Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB": "한 종목의 현재가: last, 변동, OHLC, 거래량, 거래대금, ARA/ARB 한도",
   "Heatmap order book per menit": "분당 order book 히트맵",
   "ID akun dipisah koma": "계정 ID(쉼표로 구분)",
@@ -477,5 +476,7 @@
   "urutan, mis. ratio, net, turnover": "정렬, 예: ratio, net, turnover",
   "version terakhir (wajib saat mengubah)": "최신 version(수정 시 필수)",
   "version terakhir (wajib)": "최신 version(필수)",
-  "✓ PTB CLI tersambung": "✓ PTB CLI 연결됨"
+  "✓ PTB CLI tersambung": "✓ PTB CLI 연결됨",
+  "Harga harian, mingguan, atau bulanan untuk analisa broker": "증권사 분석용 일간·주간·월간 가격",
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 일간, 1w 주간, 1mo 월간"
 }
