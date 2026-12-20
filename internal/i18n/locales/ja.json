@@ -106,7 +106,6 @@
   "Halaman berikutnya: --cursor %s": "次のページ：--cursor %s",
   "Hapus alert (permanen; minta konfirmasi)": "アラートを削除（元に戻せません。確認あり）",
   "Hapus saham di Watchlist (member Prime aktif; minta konfirmasi)": "Watchlist から銘柄を削除（有効な Prime 会員。確認あり）",
-  "Harga harian untuk analisa broker": "証券会社分析用の日次価格",
   "Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB": "1 銘柄の現在値：last、変化、OHLC、出来高、売買代金、ARA/ARB 値幅制限",
   "Heatmap order book per menit": "分単位の order book ヒートマップ",
   "ID akun dipisah koma": "アカウント ID（カンマ区切り）",
@@ -477,5 +476,7 @@
   "urutan, mis. ratio, net, turnover": "並び順、例：ratio、net、turnover",
   "version terakhir (wajib saat mengubah)": "最新の version（変更時は必須）",
   "version terakhir (wajib)": "最新の version（必須）",
-  "✓ PTB CLI tersambung": "✓ PTB CLI が接続されました"
+  "✓ PTB CLI tersambung": "✓ PTB CLI が接続されました",
+  "Harga harian, mingguan, atau bulanan untuk analisa broker": "証券会社分析用の日次・週次・月次価格",
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 日次、1w 週次、1mo 月次"
 }

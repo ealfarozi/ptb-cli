@@ -109,6 +109,7 @@ ptb broker net-position  # net-position <SYMBOL>
 ptb broker price  # price <SYMBOL>
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --interval enum=""  1d harian, 1w mingguan, 1mo bulanan (1d|1w|1mo, default 1d)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker stalker  # stalker <BROKER>
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)

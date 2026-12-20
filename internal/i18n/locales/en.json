@@ -106,7 +106,6 @@
   "Halaman berikutnya: --cursor %s": "Next page: --cursor %s",
   "Hapus alert (permanen; minta konfirmasi)": "Delete an alert (permanent; asks for confirmation)",
   "Hapus saham di Watchlist (member Prime aktif; minta konfirmasi)": "Remove stocks from the Watchlist (active Prime members; asks for confirmation)",
-  "Harga harian untuk analisa broker": "Daily prices for broker analysis",
   "Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB": "Latest price of one stock: last, change, OHLC, volume, value, ARA/ARB limits",
   "Heatmap order book per menit": "Order book heatmap per minute",
   "ID akun dipisah koma": "Account IDs, comma-separated",
@@ -477,5 +476,7 @@
   "urutan, mis. ratio, net, turnover": "order, e.g. ratio, net, turnover",
   "version terakhir (wajib saat mengubah)": "latest version (required when changing)",
   "version terakhir (wajib)": "latest version (required)",
-  "✓ PTB CLI tersambung": "✓ PTB CLI connected"
+  "✓ PTB CLI tersambung": "✓ PTB CLI connected",
+  "Harga harian, mingguan, atau bulanan untuk analisa broker": "Daily, weekly or monthly prices for broker analysis",
+  "1d harian, 1w mingguan, 1mo bulanan": "1d daily, 1w weekly, 1mo monthly"
 }

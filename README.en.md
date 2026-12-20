@@ -91,7 +91,7 @@ Free for active Prime members:
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (per-stock detail for one broker, same as the web) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Most active brokers: largest buy + sell value over the last 1/5/20 trading days |
 | `ptb broker foreign-list` | List of foreign brokers |
-| `ptb broker price BBCA` | Daily prices for broker analysis |
+| `ptb broker price BBCA` | Daily, weekly (`--interval 1w`) or monthly (`--interval 1mo`) prices for broker analysis |
 | `ptb foreign-flow --from … --to …` | Market-wide foreign flow |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes) |
 | `ptb picks today` / `ptb picks history` | Picks |

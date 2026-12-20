@@ -91,7 +91,7 @@ ptb api -X POST /batch --data @batch.json            # 會要求確認，自動 
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（單一 broker 的個股明細，與網頁版相同） |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最活躍 broker：最近 1/5/20 個交易日買入 + 賣出金額最大 |
 | `ptb broker foreign-list` | 外資 broker 列表 |
-| `ptb broker price BBCA` | 供 broker 分析用的每日價格 |
+| `ptb broker price BBCA` | 供 broker 分析用的每日、每週（`--interval 1w`）或每月（`--interval 1mo`）價格 |
 | `ptb foreign-flow --from … --to …` | 全市場外資流向 |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主動買入/主動賣出；可選擇只限指定股票代號） |
 | `ptb picks today` / `ptb picks history` | Picks |

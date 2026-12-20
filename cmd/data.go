@@ -286,8 +286,9 @@ var specs = append([]dataSpec{
 	{Use: "inventory <SYMBOL...>", Parent: "broker", Short: i18n.T("Inventory broker (BBCA,TLKM atau BBCA TLKM)"), Tool: "get_inventory_chart", NArgs: 1, Symbols: "symbols",
 		Flags: with(fromTo, flagSpec{Name: "brokers", Usage: i18n.T("kode broker dipisah koma")}),
 		Path:  func(a []string, q url.Values) string { return "/broker-inventory/chart" }},
-	{Use: "price <SYMBOL>", Parent: "broker", Short: i18n.T("Harga harian untuk analisa broker"), Tool: "get_price_chart", NArgs: 1,
-		Flags: fromTo,
+	{Use: "price <SYMBOL>", Parent: "broker", Short: i18n.T("Harga harian, mingguan, atau bulanan untuk analisa broker"), Tool: "get_price_chart", NArgs: 1,
+		Example: "  ptb broker price BBCA\n  ptb broker price BBCA --interval 1w --from 2026-01-01",
+		Flags:   with(fromTo, enumF("interval", i18n.T("1d harian, 1w mingguan, 1mo bulanan"), "1d", "1d", "1w", "1mo")),
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/price-chart"

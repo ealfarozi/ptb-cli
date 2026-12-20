@@ -106,7 +106,6 @@
   "Halaman berikutnya: --cursor %s": "下一頁：--cursor %s",
   "Hapus alert (permanen; minta konfirmasi)": "刪除提示（永久；會要求確認）",
   "Hapus saham di Watchlist (member Prime aktif; minta konfirmasi)": "從 Watchlist 移除股票（有效 Prime 會員；會要求確認）",
-  "Harga harian untuk analisa broker": "供券商分析的每日價格",
   "Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB": "單一股票最新價格：last、變動、OHLC、成交量、成交額、ARA/ARB 上下限",
   "Heatmap order book per menit": "每分鐘的 order book 熱圖",
   "ID akun dipisah koma": "帳戶 ID，以逗號分隔",
@@ -477,5 +476,7 @@
   "urutan, mis. ratio, net, turnover": "排序，例如 ratio、net、turnover",
   "version terakhir (wajib saat mengubah)": "最新 version（修改時必填）",
   "version terakhir (wajib)": "最新 version（必填）",
-  "✓ PTB CLI tersambung": "✓ PTB CLI 已連接"
+  "✓ PTB CLI tersambung": "✓ PTB CLI 已連接",
+  "Harga harian, mingguan, atau bulanan untuk analisa broker": "供券商分析的每日、每週或每月價格",
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 每日、1w 每週、1mo 每月"
 }
