@@ -11,7 +11,7 @@
 ██           ██      ██████
 ```
 
-`ptb` は、ターミナル、スクリプト、AI agent から [PaperToBillion](https://papertobillion.com) のデータを読み取ります：broker summary、Broker Screener、Broker Stalker、foreign flow（外国人投資家の資金フロー）、picks、Net Flow、指数、銘柄プロフィール、コーポレートアクション、さらに Order Flow と Heatmap まで。
+`ptb` は、ターミナル、スクリプト、AI agent から [PaperToBillion](https://papertobillion.com) のデータを読み取ります：broker summary、Broker Screener、Broker Stalker、foreign flow（Foreign Investor の資金フロー）、picks、Net Flow、指数、銘柄プロフィール、コーポレートアクション、さらに Order Flow と Heatmap まで。
 
 この CLI は PTB サーバーの公開クライアントです。すべてのデータと計算はサーバー側にあり、メンバーシップ、token 残高、料金は Web 版および **Integrasi**（連携）メニュー（MCP）と**同じ**です。
 
@@ -89,10 +89,10 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory（`BBCA,TLKM` も可） |
 | `ptb broker activity AK --from … --to …` | 1 つの broker が最も多く買った/売った銘柄 |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（1 つの broker の銘柄別詳細、Web と同じ） |
-| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最も活発な broker：直近 1/5/20 営業日の買い + 売り金額が最大 |
-| `ptb broker foreign-list` | 外国人投資家系 broker の一覧 |
+| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最も活発な broker：直近 1/5/20 営業日の買い + 売り金額が最大。`--type foreign` = Foreign Broker（所有者基準） |
+| `ptb broker foreign-list` | Foreign Broker の一覧（所有者基準で外資系とされる証券会社、FOREIGN_BROKER リスト） |
 | `ptb broker price BBCA` | broker 分析用の日次・週次（`--interval 1w`）・月次（`--interval 1mo`）価格 |
-| `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー |
+| `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー（Foreign Investor：各約定の投資家区分） |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定） |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市場データ |
@@ -103,7 +103,7 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb scripless --mode top` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Watchlist の変更（Web の ★ と同じ、最大 200 銘柄）。確認を求める |
 | `ptb alert list` | Autopilot alert の一覧、状態、枠（有効は最大 5 件） |
-| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Autopilot alert を作成（price、big_trade、close_bars、delta、giveback、foreign_net、broker_net、thesis）。作成は無料、**通知が発生するたびに 2 token**。`--accept-cost` が必須 |
+| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Autopilot alert を作成（price、big_trade、close_bars、delta、giveback、foreign_net = Foreign Investor ネット、broker_net、thesis）。作成は無料、**通知が発生するたびに 2 token**。`--accept-cost` が必須 |
 | `ptb alert update <ID> --pause` / `--resume --accept-cost` / `--price …` | 一時停止、再有効化（通知ごとに 2 token、`--accept-cost` 必須）、またはパラメータ変更。確認を求める |
 | `ptb alert delete <ID>` | alert を削除（完全削除）。確認を求める |
 | `ptb notifications list --unread` / `ptb notifications read --all` | ベル通知と既読化 |

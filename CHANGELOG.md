@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Label asing di help, contoh, dan README 6 bahasa kini menyebut dasar datanya: **Foreign Investor** (tipe investor di
+  tiap transaksi: `ptb foreign-flow`, kolom asing `ptb eod`, alert/thesis `foreign_net`, contoh jurnal/episode) dan
+  **Foreign Broker** (daftar FOREIGN_BROKER, sekuritas asing menurut kepemilikan: `ptb broker foreign-list`,
+  `ptb broker top --type foreign`). README ja tidak lagi menyebut daftar broker sebagai "外国人投資家系". Nama flag dan
+  nilainya tidak berubah.
+
 ## v0.6.2 — 2026-12-17
 
 - Pemberitahuan versi baru otomatis: setelah perintah selesai, bila ada rilis yang lebih baru, ptb menulis satu baris

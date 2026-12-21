@@ -11,7 +11,7 @@
 ██           ██      ██████
 ```
 
-`ptb` 让你在终端、脚本和 AI agent 中读取 [PaperToBillion](https://papertobillion.com) 的数据：broker summary、Broker Screener、Broker Stalker、foreign flow（外资流向）、picks、Net Flow、指数、股票资料、公司行动，直到 Order Flow 和 Heatmap。
+`ptb` 让你在终端、脚本和 AI agent 中读取 [PaperToBillion](https://papertobillion.com) 的数据：broker summary、Broker Screener、Broker Stalker、foreign flow（Foreign Investor 流向）、picks、Net Flow、指数、股票资料、公司行动，直到 Order Flow 和 Heatmap。
 
 此 CLI 是 PTB 服务器的公开客户端。所有数据和计算都在服务器上；会员资格、token 余额和收费与网页版及 **Integrasi**（集成）菜单（MCP）**完全相同**。
 
@@ -89,10 +89,10 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 | `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory（也可用 `BBCA,TLKM`） |
 | `ptb broker activity AK --from … --to …` | 单个 broker 买入/卖出最多的股票 |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（单个 broker 的个股明细，与网页版相同） |
-| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最活跃 broker：最近 1/5/20 个交易日买入 + 卖出金额最大 |
-| `ptb broker foreign-list` | 外资 broker 列表 |
+| `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最活跃 broker：最近 1/5/20 个交易日买入 + 卖出金额最大；`--type foreign` = Foreign Broker（按股权归属） |
+| `ptb broker foreign-list` | Foreign Broker 列表（按股权归属认定的外资券商，FOREIGN_BROKER 名单） |
 | `ptb broker price BBCA` | 用于 broker 分析的日线、周线（`--interval 1w`）或月线（`--interval 1mo`）价格 |
-| `ptb foreign-flow --from … --to …` | 全市场外资流向 |
+| `ptb foreign-flow --from … --to …` | 全市场外资流向（Foreign Investor：每笔成交的投资者类型） |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主动买入/主动卖出；可选只限指定股票代码） |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市场数据 |
@@ -103,7 +103,7 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 | `ptb scripless --mode top` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | 修改 Watchlist（等同网页上的 ★，最多 200 只股票）；会要求确认 |
 | `ptb alert list` | Autopilot alert 列表、状态和配额（最多 5 个启用中） |
-| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | 创建 Autopilot alert（price、big_trade、close_bars、delta、giveback、foreign_net、broker_net、thesis）。创建免费，**每次触发通知收取 2 token**；必须加 `--accept-cost` |
+| `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | 创建 Autopilot alert（price、big_trade、close_bars、delta、giveback、foreign_net = Foreign Investor 净额、broker_net、thesis）。创建免费，**每次触发通知收取 2 token**；必须加 `--accept-cost` |
 | `ptb alert update <ID> --pause` / `--resume --accept-cost` / `--price …` | 暂停、重新启用（每次通知 2 token，必须加 `--accept-cost`）或修改参数；会要求确认 |
 | `ptb alert delete <ID>` | 删除 alert（永久）；会要求确认 |
 | `ptb notifications list --unread` / `ptb notifications read --all` | 铃铛通知和标记为已读 |
