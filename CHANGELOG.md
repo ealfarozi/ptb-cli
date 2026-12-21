@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 — 2026-12-21
 
 - Label asing di help, contoh, dan README 6 bahasa kini menyebut dasar datanya: **Foreign Investor** (tipe investor di
   tiap transaksi: `ptb foreign-flow`, kolom asing `ptb eod`, alert/thesis `foreign_net`, contoh jurnal/episode) dan
