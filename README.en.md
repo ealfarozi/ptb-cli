@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # asks for confirmation, au
 `PTB_API_KEY=ptbk_live_…` also enables developer mode. The most recent login becomes the default mode;
 `--as member` or `--as developer` forces a mode. `ptb whoami` shows the active mode.
 
+Credit rates follow the API catalog: generally 1 credit per hit/page (up to 1,000 rows); today's session trade data (trades, Order Flow, Big Trade, volume profile, auction, flow summary, pressure) 5 credits per hit; finished-session trades 4 credits per page; `/market/eod` 10 credits per page; broker summary 3 credits per hit; 304 responses are billed like full responses. Streams (`--follow`, `ptb rt`): `trades`/`orderflow`/`bigtrades`/`bookevents` 5 credits per second, `orderbook` 1 credit per second, `quote`/`index`/`picks` 1 credit per minute, `heatmap`/`market` 5 credits per minute, plus at least 1 credit per minute per channel per symbol for minutes without data while subscribed; a connection with no subscriptions closes after 15 minutes. Credit plans (Starter, Builder, Scale, Business, Enterprise) and full rates: https://developers.papertobillion.com/docs/pricing
+
 In developer mode the Workspace data commands (see Data commands), `watchlist` (view/change), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, and `extreme-results` call PTB API v1 (`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers`, …) and are billed in Developers credits (member features 1 credit per call, refused calls 0; `guide` is free). Access still follows the key owner's membership, and data changes still ask for confirmation. `screener` in developer mode: range up to 92 days, plus `--sort`, `--order`, `--min-avg-value`, `--all-instruments`; `--extreme` is member-only.
 
 ## Data commands

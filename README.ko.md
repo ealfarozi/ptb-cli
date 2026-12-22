@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 `PTB_API_KEY=ptbk_live_…`도 개발자 모드를 켭니다. 마지막 로그인이 기본 모드가 되며,
 `--as member` 또는 `--as developer`로 모드를 강제할 수 있습니다. `ptb whoami`는 활성 모드를 보여 줍니다.
 
+크레딧 요금은 API 카탈로그를 따릅니다: 보통 호출/페이지당 1 크레딧(최대 1,000행), 오늘 세션의 체결 데이터(trades, Order Flow, Big Trade, volume profile, auction, flow summary, pressure)는 호출당 5 크레딧, 종료된 세션의 체결은 페이지당 4 크레딧, `/market/eod`는 페이지당 10 크레딧, broker summary는 호출당 3 크레딧이며 304 응답도 일반 응답과 동일하게 과금됩니다. 스트림(`--follow`, `ptb rt`): `trades`/`orderflow`/`bigtrades`/`bookevents` 초당 5 크레딧, `orderbook` 초당 1 크레딧, `quote`/`index`/`picks` 분당 1 크레딧, `heatmap`/`market` 분당 5 크레딧, 구독 중 데이터가 없는 분에도 채널·종목별 분당 최소 1 크레딧. 구독이 없는 연결은 15분 후 종료됩니다. 크레딧 플랜(Starter, Builder, Scale, Business, Enterprise)과 전체 요금: https://developers.papertobillion.com/docs/pricing
+
 개발자 모드에서는 Workspace 데이터 명령, `watchlist`(조회/변경), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, `extreme-results`가 PTB API v1(`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers` 등)을 호출하며 Developers 크레딧으로 과금됩니다(회원 기능은 호출당 1 크레딧, 거부된 호출 0, `guide`는 무료). 접근 권한은 여전히 key 소유자의 멤버십을 따르며, 데이터 변경은 여전히 확인을 요청합니다. 개발자 모드의 `screener`: 범위 최대 92일, `--sort`, `--order`, `--min-avg-value`, `--all-instruments` 추가; `--extreme`은 회원 전용.
 
 ## 데이터 명령

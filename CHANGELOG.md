@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.1 — 2026-12-22
+
+- Hanya dokumentasi. README 6 bahasa (bagian Mode developer) kini memuat tarif Kredit yang berlaku: umumnya 1 Kredit
+  per hit/halaman, data trade sesi hari ini 5 Kredit per hit, trade sesi selesai 4 Kredit per halaman, `/market/eod` 10,
+  broker summary 3, respons 304 ditagih seperti respons penuh, tarif stream per detik/menit, minimal 1 Kredit per menit
+  per channel per saham saat tanpa data, koneksi tanpa langganan ditutup setelah 15 menit, nama paket Starter/Builder/
+  Scale/Business/Enterprise, dan tautan https://developers.papertobillion.com/docs/pricing.
+
 ## v0.7.0 — 2026-12-21
 
 - Label asing di help, contoh, dan README 6 bahasa kini menyebut dasar datanya: **Foreign Investor** (tipe investor di

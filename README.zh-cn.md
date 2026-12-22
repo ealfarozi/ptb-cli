@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 `PTB_API_KEY=ptbk_live_…` 也会启用开发者模式。最近一次登录会成为默认模式；
 `--as member` 或 `--as developer` 可强制指定模式。`ptb whoami` 会显示当前模式。
 
+积分费率以 API 目录为准：一般每次/每页 1 积分（最多 1,000 行）；今日交易时段的成交数据（trades、Order Flow、Big Trade、volume profile、auction、flow summary、pressure）每次 5 积分；已结束交易时段的成交每页 4 积分；`/market/eod` 每页 10 积分；broker summary 每次 3 积分；304 响应与完整响应同样计费。数据流（`--follow`、`ptb rt`）：`trades`/`orderflow`/`bigtrades`/`bookevents` 每秒 5 积分，`orderbook` 每秒 1 积分，`quote`/`index`/`picks` 每分钟 1 积分，`heatmap`/`market` 每分钟 5 积分；订阅期间没有数据的分钟也按每个频道每只股票每分钟至少 1 积分计费；没有订阅的连接 15 分钟后关闭。积分套餐（Starter、Builder、Scale、Business、Enterprise）与完整费率：https://developers.papertobillion.com/docs/pricing
+
 开发者模式下，Workspace 数据命令、`watchlist`（查看/修改）、`alert`、`notifications`、`journal`、`episode`、`guide`、`screener` 和 `extreme-results` 会调用 PTB API v1（`/v1/me/*`、`/v1/guide`、`/v1/screener/brokers` 等），按 Developers 点数计费（会员功能每次 1 点，被拒调用 0；`guide` 免费）。访问权限仍按 key 所有者的会员资格，修改数据仍需确认。开发者模式的 `screener`：范围最多 92 天，另有 `--sort`、`--order`、`--min-avg-value`、`--all-instruments`；`--extreme` 仅限会员。
 
 ## 数据命令
