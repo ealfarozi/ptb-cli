@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 會要求確認，自動 
 `PTB_API_KEY=ptbk_live_…` 亦會啟用開發者模式。最近一次登入會成為預設模式；
 `--as member` 或 `--as developer` 可強制指定模式。`ptb whoami` 會顯示目前的模式。
 
+積分收費以 API 目錄為準：一般每次/每頁 1 積分（最多 1,000 行）；今日交易時段的成交數據（trades、Order Flow、Big Trade、volume profile、auction、flow summary、pressure）每次 5 積分；已結束交易時段的成交每頁 4 積分；`/market/eod` 每頁 10 積分；broker summary 每次 3 積分；304 回應與完整回應同樣收費。數據流（`--follow`、`ptb rt`）：`trades`/`orderflow`/`bigtrades`/`bookevents` 每秒 5 積分，`orderbook` 每秒 1 積分，`quote`/`index`/`picks` 每分鐘 1 積分，`heatmap`/`market` 每分鐘 5 積分；訂閱期間沒有數據的分鐘亦按每個頻道每隻股票每分鐘最少 1 積分收費；沒有訂閱的連線 15 分鐘後關閉。積分套餐（Starter、Builder、Scale、Business、Enterprise）及完整收費：https://developers.papertobillion.com/docs/pricing
+
 開發者模式下，Workspace 數據指令、`watchlist`（查看/修改）、`alert`、`notifications`、`journal`、`episode`、`guide`、`screener` 及 `extreme-results` 會呼叫 PTB API v1（`/v1/me/*`、`/v1/guide`、`/v1/screener/brokers` 等），以 Developers 點數計費（會員功能每次 1 點，被拒呼叫 0；`guide` 免費）。存取權仍按 key 擁有人的會籍，修改數據仍需確認。開發者模式的 `screener`：範圍最多 92 日，另有 `--sort`、`--order`、`--min-avg-value`、`--all-instruments`；`--extreme` 只限會員。
 
 ## 數據指令

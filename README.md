@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # minta konfirmasi, Idempot
 `PTB_API_KEY=ptbk_live_…` juga mengaktifkan mode developer. Login terakhir menjadi mode bawaan;
 `--as member` atau `--as developer` memaksa mode. `ptb whoami` menampilkan mode yang aktif.
 
+Tarif Kredit mengikuti katalog API: umumnya 1 Kredit per hit/halaman (maks 1.000 baris); data trade sesi hari ini (trades, Order Flow, Big Trade, volume profile, auction, flow summary, pressure) 5 Kredit per hit; trade sesi selesai 4 Kredit per halaman; `/market/eod` 10 Kredit per halaman; broker summary 3 Kredit per hit; respons 304 ditagih seperti respons penuh. Stream (`--follow`, `ptb rt`): `trades`/`orderflow`/`bigtrades`/`bookevents` 5 Kredit per detik, `orderbook` 1 Kredit per detik, `quote`/`index`/`picks` 1 Kredit per menit, `heatmap`/`market` 5 Kredit per menit, plus minimal 1 Kredit per menit per channel per saham untuk menit tanpa data selama berlangganan; koneksi tanpa langganan ditutup setelah 15 menit. Paket Kredit (Starter, Builder, Scale, Business, Enterprise) dan tarif lengkap: https://developers.papertobillion.com/docs/pricing
+
 Dengan mode developer, perintah data Workspace (bagian Perintah data), `watchlist` (lihat/ubah), `alert`, `notifications`, `journal`, `episode`, `guide`, `screener`, dan `extreme-results` memanggil PTB API v1 (`/v1/me/*`, `/v1/guide`, `/v1/screener/brokers`, …) dan ditagih Kredit Developers (fitur member 1 Kredit per panggilan, panggilan yang ditolak 0; `guide` gratis). Akses tetap mengikuti membership pemilik key, dan perubahan data tetap minta konfirmasi. `screener` di mode developer: rentang maks 92 hari, plus `--sort`, `--order`, `--min-avg-value`, `--all-instruments`; `--extreme` hanya untuk member.
 
 ## Perintah data

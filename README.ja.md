@@ -75,6 +75,8 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 `PTB_API_KEY=ptbk_live_…` でもデベロッパーモードが有効になります。最後のログインがデフォルトのモードになり、
 `--as member` または `--as developer` でモードを強制できます。`ptb whoami` は有効なモードを表示します。
 
+クレジット料金は API カタログに従います：通常は 1 回/1 ページ 1 クレジット（最大 1,000 行）、本日のセッションの約定データ（trades、Order Flow、Big Trade、volume profile、auction、flow summary、pressure）は 1 回 5 クレジット、終了したセッションの約定は 1 ページ 4 クレジット、`/market/eod` は 1 ページ 10 クレジット、broker summary は 1 回 3 クレジット、304 レスポンスも通常どおり課金されます。ストリーム（`--follow`、`ptb rt`）：`trades`/`orderflow`/`bigtrades`/`bookevents` は毎秒 5 クレジット、`orderbook` は毎秒 1 クレジット、`quote`/`index`/`picks` は毎分 1 クレジット、`heatmap`/`market` は毎分 5 クレジット。購読中はデータのない分もチャネル・銘柄ごとに毎分最低 1 クレジット。購読のない接続は 15 分後に切断されます。クレジットプラン（Starter、Builder、Scale、Business、Enterprise）と料金一覧：https://developers.papertobillion.com/docs/pricing
+
 デベロッパーモードでは、Workspace データコマンド、`watchlist`（表示/変更）、`alert`、`notifications`、`journal`、`episode`、`guide`、`screener`、`extreme-results` が PTB API v1（`/v1/me/*`、`/v1/guide`、`/v1/screener/brokers` など）を呼び出し、Developers クレジットで課金されます（会員機能は 1 回 1 クレジット、拒否された呼び出しは 0、`guide` は無料）。アクセスは引き続き key 所有者のメンバーシップに従い、データの変更は引き続き確認を求めます。デベロッパーモードの `screener`：範囲は最大 92 日、`--sort`、`--order`、`--min-avg-value`、`--all-instruments` を追加；`--extreme` は会員のみ。
 
 ## データコマンド
