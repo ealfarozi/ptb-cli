@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 | `ptb broker foreign-list` | Foreign Broker 列表（按股权归属认定的外资券商，FOREIGN_BROKER 名单） |
 | `ptb broker price BBCA` | 用于 broker 分析的日线、周线（`--interval 1w`）或月线（`--interval 1mo`）价格 |
 | `ptb foreign-flow --from … --to …` | 全市场外资流向（Foreign Investor：每笔成交的投资者类型） |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主动买入/主动卖出；可选只限指定股票代码） |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主动买入/主动卖出；可选只限指定股票代码）；`--date` 查看已结束的交易日 |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市场数据 |
 | `ptb index IHSG` | 指数 |
@@ -201,12 +201,14 @@ N 个自然日范围的简写（1–370；历史数据无时间限制，但按�
 但 `ptb screener` 和 `ptb broker net-position` 除外（`startDate`/`endDate`）。含义不同的 flag 保持不变：
 `heatmap --minutes`（最近几分钟的窗口）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（交易日）。
 
+命令名称、选项及其固定取值不区分大小写（`--TF 1h`、`--order DESC`）。
+
 **股票列表：**`ptb book BBCA,TLKM` 等同 `ptb book BBCA TLKM`；也适用于 `rt`、`net-flow`、
 `broker inventory`、`watchlist add|remove`。`net-flow --symbols` 仍可作为已弃用的别名使用（stderr 会显示警告）。
 
 **校验：**flag 的值会在发送请求前检查：数字（`--limit`、`--bars`、…）及其范围、
 日期 `YYYY-MM-DD`、时间 `HH:MM`，以及固定选项（`--tf`、`--sort`、…）。错误 = exit 2。各命令 `--limit` 的
-默认值和上限见 `ptb <命令> --help`，例如 `most-active` 50（最多 200）、`net-flow` 20（最多 100）、
+默认值和上限见 `ptb <命令> --help`，例如 `most-active` 50（最多 200）、`net-flow` 20（最多 1,000）、
 `screener` 100（最多 500）、`done-trades` 50（最多 200）、`broker top` 8（最多 20）。
 
 | 退出码 | 含义 |

@@ -46,10 +46,9 @@ func checkSymbol(a []string, q url.Values) error {
 func checkEnumArg(vals ...string) func([]string, url.Values) error {
 	return func(a []string, q url.Values) error {
 		if len(a) > 0 {
-			for _, v := range vals {
-				if a[0] == v {
-					return nil
-				}
+			if v, ok := foldChoice(a[0], vals); ok {
+				a[0] = v // Technical → technical, for the path built from it
+				return nil
 			}
 			return i18n.Errorf("pilihan tidak dikenal %q; pilih: %s", a[0], strings.Join(vals, ", "))
 		}
@@ -202,7 +201,7 @@ var dataToolSpecs = func() []dataSpec {
 		Short:   i18n.T("Peta posisi broker: --symbol = tiap broker di satu saham, --broker = satu broker di semua saham"),
 		Example: "  ptb quadrant --symbol BBCA --days 30\n  ptb quadrant --broker YP --from 2026-11-01 --to 2026-12-12",
 		Flags: with([]flagSpec{{Name: "symbol", Usage: i18n.T("kode saham")}, {Name: "broker", Usage: i18n.T("kode broker")},
-			enumF("period", i18n.T("periode relatif; --from/--to menggantikannya"), "1m", "1d", "5d", "1m", "3m", "6m", "ytd", "1y"), enumF("who", i18n.T("kelompok broker (dengan --symbol)"), "", "all", "shark", "retail"), {Name: "top", Type: tInt, Min: 1, Max: 200, Default: "50", Usage: i18n.T("jumlah baris, urut net terbesar")}}, fromTo...),
+			enumF("period", i18n.T("periode relatif; --from/--to menggantikannya"), "1m", "1d", "5d", "1m", "3m", "6m", "ytd", "1y"), enumF("who", i18n.T("kelompok broker (dengan --symbol)"), "", "all", "shark", "retail"), {Name: "top", Type: tInt, Min: 1, Max: 200, Default: "50", Usage: i18n.T("jumlah baris, urut net terbesar")}, enumF("board", i18n.T("papan perdagangan"), "RG", "RG")}, fromTo...),
 		Path: quadrantPath("/data"), Dev: quadrantPath(""), Charged: true, Check: checkQuadrant}
 	q.Long = q.Short + "." + dataCost
 	return append(out, q)

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
 	"github.com/ealfarozi/ptb-cli/internal/auth"
@@ -86,6 +87,7 @@ func setup(cmd *cobra.Command) error {
 	if flagLang != "" && i18n.Normalize(flagLang) == "" {
 		return exitWith(api.ExitUsage, i18n.Errorf("--lang tidak dikenal %q: pilih %s", flagLang, strings.Join(i18n.Supported, ", ")))
 	}
+	flagOutput = strings.ToLower(strings.TrimSpace(flagOutput))
 	if _, err := ui.ParseFormat(flagOutput); err != nil {
 		return exitWith(api.ExitUsage, err)
 	}
@@ -218,6 +220,11 @@ func reportError(w io.Writer, err error, exit int) {
 }
 
 func init() {
+	// command and flag names in any case: ptb Broker Summary BBCA --FROM ...
+	cobra.EnableCaseInsensitive = true
+	rootCmd.SetGlobalNormalizationFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
+		return pflag.NormalizedName(strings.ToLower(name))
+	})
 	pf := rootCmd.PersistentFlags()
 	pf.StringVar(&flagProfile, "profile", envOr("PTB_PROFILE", "default"), i18n.T("profil akun"))
 	pf.StringVarP(&flagOutput, "output", "o", "", i18n.T("format output: table, json, csv, ndjson"))

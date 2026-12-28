@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 | `ptb broker foreign-list` | Foreign Broker 목록(소유 기준 외국계 증권사, FOREIGN_BROKER 목록) |
 | `ptb broker price BBCA` | broker 분석용 일간·주간(`--interval 1w`)·월간(`--interval 1mo`) 가격 |
 | `ptb foreign-flow --from … --to …` | 시장 전체 외국인 수급(Foreign Investor: 각 체결의 투자자 유형) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한); `--date`로 종료된 세션 조회 |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 시장 데이터 |
 | `ptb index IHSG` | 지수 |
@@ -201,12 +201,14 @@ N 역일 범위의 축약형(1–370; 히스토리 기간 제한은 없지만 �
 `ptb screener`와 `ptb broker net-position`만 예외입니다(`startDate`/`endDate`). 의미가 다른 flag는 그대로입니다:
 `heatmap --minutes`(최근 몇 분의 창), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20`(거래일).
 
+명령 이름, 플래그, 고정 선택값은 대소문자를 구분하지 않습니다(`--TF 1h`, `--order DESC`).
+
 **종목 목록:** `ptb book BBCA,TLKM`은 `ptb book BBCA TLKM`과 같습니다. `rt`, `net-flow`,
 `broker inventory`, `watchlist add|remove`에도 적용됩니다. `net-flow --symbols`는 폐기 예정 별칭으로 계속 동작합니다(stderr에 경고).
 
 **검증:** flag 값은 요청을 보내기 전에 검사됩니다: 숫자(`--limit`, `--bars`, …)와 그 범위,
 날짜 `YYYY-MM-DD`, 시간 `HH:MM`, 고정 선택지(`--tf`, `--sort`, …). 잘못되면 exit 2. 명령별 `--limit`의 기본값과
-상한은 `ptb <명령> --help`에 있습니다. 예: `most-active` 50(최대 200), `net-flow` 20(최대 100),
+상한은 `ptb <명령> --help`에 있습니다. 예: `most-active` 50(최대 200), `net-flow` 20(최대 1,000),
 `screener` 100(최대 500), `done-trades` 50(최대 200), `broker top` 8(최대 20).
 
 | 종료 코드 | 의미 |

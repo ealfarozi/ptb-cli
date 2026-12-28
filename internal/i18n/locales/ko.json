@@ -499,5 +499,8 @@
   "periode relatif; --from/--to menggantikannya": "상대 기간, --from/--to가 우선",
   "kelompok broker (dengan --symbol)": "증권사 그룹(--symbol과 함께)",
   "jumlah baris, urut net terbesar": "행 수, 순매수 규모 큰 순",
-  "jendela data dalam hari bursa": "데이터 구간(거래일)"
+  "jendela data dalam hari bursa": "데이터 구간(거래일)",
+  "tipe investor (bukan Foreign Broker)": "투자자 유형 (Foreign Broker 아님)",
+  "hanya net buyer (buy) atau net seller (sell)": "순매수(buy) 또는 순매도(sell)만",
+  "jumlah broker per sisi (0 = semua)": "한쪽당 증권사 수 (0 = 전체)"
 }

@@ -95,7 +95,7 @@ Gratis untuk member Prime aktif:
 | `ptb broker foreign-list` | Daftar Foreign Broker (sekuritas asing menurut kepemilikan, daftar FOREIGN_BROKER) |
 | `ptb broker price BBCA` | Harga harian, mingguan (`--interval 1w`) atau bulanan (`--interval 1mo`) untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham); `--date` untuk sesi yang sudah selesai |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
 | `ptb index IHSG` | Indeks |
@@ -199,12 +199,14 @@ N hari kalender terakhir s.d. hari ini WIB (1–370; histori tanpa batas waktu, 
 `from`/`to`, kecuali `ptb screener` dan `ptb broker net-position` (`startDate`/`endDate`). Flag yang artinya lain tetap:
 `heatmap --minutes` (jendela menit terakhir), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (hari bursa).
 
+Nama perintah, flag, dan nilai pilihannya tidak peka huruf besar/kecil (`--TF 1h`, `--order DESC`).
+
 **Daftar saham:** `ptb book BBCA,TLKM` sama dengan `ptb book BBCA TLKM`; berlaku juga untuk `rt`, `net-flow`,
 `broker inventory`, `watchlist add|remove`. `net-flow --symbols` masih jalan sebagai alias usang (ada peringatan di stderr).
 
 **Validasi:** nilai flag diperiksa sebelum permintaan dikirim: angka (`--limit`, `--bars`, …) dengan rentangnya,
 tanggal `YYYY-MM-DD`, jam `HH:MM`, dan pilihan tetap (`--tf`, `--sort`, …). Salah = exit 2. Default dan batas
-`--limit` tiap perintah ada di `ptb <perintah> --help`, mis. `most-active` 50 (maks 200), `net-flow` 20 (maks 100),
+`--limit` tiap perintah ada di `ptb <perintah> --help`, mis. `most-active` 50 (maks 200), `net-flow` 20 (maks 1.000),
 `screener` 100 (maks 500), `done-trades` 50 (maks 200), `broker top` 8 (maks 20).
 
 | Kode keluar | Arti |

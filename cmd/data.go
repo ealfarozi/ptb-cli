@@ -128,6 +128,34 @@ func (f flagSpec) help() string {
 	return u
 }
 
+// fold returns the accepted spelling of a fixed choice (1h → 1H, DESC → desc);
+// anything else is returned as typed.
+func (f flagSpec) fold(v string) string {
+	if f.Type != tEnum {
+		return v
+	}
+	if e, ok := foldChoice(v, f.Enum); ok {
+		return e
+	}
+	return v
+}
+
+// foldChoice finds v in vals: exact first, then ignoring case.
+func foldChoice(v string, vals []string) (string, bool) {
+	v = strings.TrimSpace(v)
+	for _, e := range vals {
+		if v == e {
+			return e, true
+		}
+	}
+	for _, e := range vals {
+		if strings.EqualFold(v, e) {
+			return e, true
+		}
+	}
+	return "", false
+}
+
 // validate checks one flag value; errors are usage errors (exit 2).
 func (f flagSpec) validate(v string) error {
 	switch f.Type {
@@ -169,11 +197,14 @@ var specs = append([]dataSpec{
 		Flags: []flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
 		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
 	{Use: "bubbles", Short: i18n.T("Market Bubbles: seluruh saham dalam satu peta"), Tool: "ptb_get_bubbles",
-		Flags: []flagSpec{{Name: "window", Default: "1D", Usage: i18n.T("jendela waktu, mis. 1D (bukan rentang tanggal)")}},
-		Path:  func(a []string, q url.Values) string { return "/market/bubbles" }},
+		Example: "  ptb bubbles --window 5m\n  ptb bubbles --date 2026-12-12 --sort change_pct --limit 20",
+		Flags: []flagSpec{enumF("window", i18n.T("jendela waktu, mis. 1D (bukan rentang tanggal)"), "1D", "1D", "1s", "5s", "10s", "30s", "1m", "3m", "5m", "15m", "30m", "1H", "5D", "20D"), dateFlag,
+			enumF("sort", i18n.T("urutan"), "", "value", "change_pct", "delta_value", "delta_pct", "rvol", "symbol"), enumF("order", i18n.T("arah urutan"), "", "asc", "desc"),
+			{Name: "symbols", Usage: i18n.T("kode saham dipisah koma")}, limitF("", 1000)},
+		Path: func(a []string, q url.Values) string { return "/market/bubbles" }},
 	{Use: "net-flow [SYMBOL...]", Short: i18n.T("Net Flow: HAKA/HAKI dan Big Trade per saham (opsional batasi ke kode saham)"), Tool: "ptb_get_net_flow", Symbols: "symbols",
-		Example: "  ptb net-flow --sort haka --limit 10\n  ptb net-flow BBCA TLKM",
-		Flags: []flagSpec{enumF("sort", i18n.T("urutan"), "net", "net", "net_sell", "haka", "haki", "big_buy", "big_sell", "value"), limitF("20", 100),
+		Example: "  ptb net-flow --sort haka --limit 10\n  ptb net-flow BBCA TLKM\n  ptb net-flow --date 2026-12-12",
+		Flags: []flagSpec{enumF("sort", i18n.T("urutan"), "net", "net", "net_sell", "haka", "haki", "big_buy", "big_sell", "value", "change_pct", "symbol"), enumF("order", i18n.T("arah urutan"), "", "asc", "desc"), dateFlag, limitF("20", 1000),
 			{Name: "symbols", Usage: i18n.T("kode saham dipisah koma"), Deprecated: "pakai argumen: ptb net-flow BBCA TLKM"}},
 		Path: func(a []string, q url.Values) string { return "/market/net-flow" }},
 	{Use: "index-ptb", Short: i18n.T("Index PTB aktif"), Tool: "ptb_get_index_ptb",
@@ -272,7 +303,9 @@ var specs = append([]dataSpec{
 			flagSpec{Name: "all-instruments", Query: "all_instruments", Bool: true, Usage: i18n.T("mode developer: ikut waran dan instrumen lain (default hanya saham biasa)")}),
 		Check: screenerCheck, Path: screenerPath, Dev: screenerDev},
 	{Use: "summary <SYMBOL>", Parent: "broker", Short: i18n.T("Broker summary satu saham"), Tool: "get_broker_summary", NArgs: 1,
-		Flags: fromTo,
+		Example: "  ptb broker summary BBCA --days 30\n  ptb broker summary BBCA --days 30 --investor foreign --top 10",
+		Flags: with(fromTo, enumF("investor", i18n.T("tipe investor (bukan Foreign Broker)"), "", "all", "foreign", "domestic"), flagSpec{Name: "brokers", Usage: i18n.T("kode broker dipisah koma")},
+			enumF("side", i18n.T("hanya net buyer (buy) atau net seller (sell)"), "", "both", "buy", "sell"), flagSpec{Name: "top", Type: tInt, Min: 0, Max: 200, Usage: i18n.T("jumlah broker per sisi (0 = semua)")}),
 		Path: func(a []string, q url.Values) string {
 			q.Set("symbol", upper(a[0]))
 			return "/broker-inventory/summary"
@@ -395,6 +428,7 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 		if f.Deprecated != "" {
 			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), i18n.Tf("peringatan: --%s usang dan akan dihapus; %s", f.Name, f.Deprecated))
 		}
+		v = f.fold(v)
 		if err := f.validate(v); err != nil {
 			return nil, nil, usageErr(err)
 		}

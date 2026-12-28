@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb broker foreign-list` | Foreign Broker の一覧（所有者基準で外資系とされる証券会社、FOREIGN_BROKER リスト） |
 | `ptb broker price BBCA` | broker 分析用の日次・週次（`--interval 1w`）・月次（`--interval 1mo`）価格 |
 | `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー（Foreign Investor：各約定の投資家区分） |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定） |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定）。`--date` で終了済みセッションを表示 |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市場データ |
 | `ptb index IHSG` | 指数 |
@@ -201,12 +201,14 @@ N 暦日の範囲の省略形（1–370。履歴に期間の上限はありま�
 `ptb screener` と `ptb broker net-position` は例外です（`startDate`/`endDate`）。意味の異なる flag はそのままです：
 `heatmap --minutes`（直近数分のウィンドウ）、`bubbles --window`、`scripless --period`、`broker top --days 1|5|20`（営業日）。
 
+コマンド名、フラグ、固定の選択値は大文字と小文字を区別しません（`--TF 1h`、`--order DESC`）。
+
 **銘柄リスト：**`ptb book BBCA,TLKM` は `ptb book BBCA TLKM` と同じです。`rt`、`net-flow`、
 `broker inventory`、`watchlist add|remove` にも当てはまります。`net-flow --symbols` は非推奨のエイリアスとして引き続き動作します（stderr に警告）。
 
 **検証：**flag の値はリクエスト送信前にチェックされます：数値（`--limit`、`--bars`、…）とその範囲、
 日付 `YYYY-MM-DD`、時刻 `HH:MM`、固定の選択肢（`--tf`、`--sort`、…）。不正なら exit 2。各コマンドの `--limit` の
-デフォルトと上限は `ptb <コマンド> --help` にあります。例：`most-active` 50（最大 200）、`net-flow` 20（最大 100）、
+デフォルトと上限は `ptb <コマンド> --help` にあります。例：`most-active` 50（最大 200）、`net-flow` 20（最大 1,000）、
 `screener` 100（最大 500）、`done-trades` 50（最大 200）、`broker top` 8（最大 20）。
 
 | 終了コード | 意味 |

@@ -499,5 +499,8 @@
   "periode relatif; --from/--to menggantikannya": "相對期間；--from/--to 會取代它",
   "kelompok broker (dengan --symbol)": "券商類別（配合 --symbol）",
   "jumlah baris, urut net terbesar": "行數，按淨額由大至小",
-  "jendela data dalam hari bursa": "數據範圍（交易日）"
+  "jendela data dalam hari bursa": "數據範圍（交易日）",
+  "tipe investor (bukan Foreign Broker)": "投資者類型（非 Foreign Broker）",
+  "hanya net buyer (buy) atau net seller (sell)": "僅淨買方（buy）或淨賣方（sell）",
+  "jumlah broker per sisi (0 = semua)": "每側券商數（0 = 全部）"
 }

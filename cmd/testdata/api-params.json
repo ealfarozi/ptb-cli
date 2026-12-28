@@ -1,0 +1,1134 @@
+{
+ "/account": {},
+ "/account/balance": {},
+ "/account/usage": {
+  "channel": {
+   "enum": [
+    "rest",
+    "ws",
+    "all"
+   ]
+  },
+  "cursor": {},
+  "from": {},
+  "key_id": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "path": {},
+  "to": {}
+ },
+ "/brokers/foreign": {},
+ "/brokers/top": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "days": {
+   "enum": [
+    1,
+    5,
+    20
+   ]
+  },
+  "limit": {
+   "maximum": 20,
+   "minimum": 1
+  },
+  "type": {
+   "enum": [
+    "all",
+    "foreign",
+    "domestic"
+   ]
+  }
+ },
+ "/brokers/{code}/activity": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "side": {
+   "enum": [
+    "both",
+    "buy",
+    "sell"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "net",
+    "buy",
+    "sell",
+    "value"
+   ]
+  },
+  "to": {}
+ },
+ "/brokers/{code}/quadrant": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "from": {},
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "to": {},
+  "top": {
+   "maximum": 200,
+   "minimum": 1
+  }
+ },
+ "/brokers/{code}/stalker": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "symbol": {},
+  "to": {}
+ },
+ "/compare": {
+  "days": {
+   "enum": [
+    22,
+    66,
+    132
+   ]
+  },
+  "symbols": {}
+ },
+ "/guide": {
+  "feature": {},
+  "locale": {
+   "enum": [
+    "id",
+    "en",
+    "zh-hk",
+    "zh-cn",
+    "ko",
+    "ja"
+   ]
+  }
+ },
+ "/indices": {
+  "date": {}
+ },
+ "/indices/activity": {
+  "codes": {},
+  "cursor": {},
+  "date": {}
+ },
+ "/indices/ihsg/clusters": {
+  "date": {},
+  "per_sector": {
+   "maximum": 50,
+   "minimum": 1
+  }
+ },
+ "/indices/ihsg/contributors": {
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sector": {},
+  "sort": {
+   "enum": [
+    "points",
+    "weight",
+    "change_pct",
+    "turnover"
+   ]
+  }
+ },
+ "/indices/ihsg/flow": {
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "step": {
+   "enum": [
+    60,
+    180,
+    300,
+    900,
+    1800,
+    3600
+   ]
+  }
+ },
+ "/indices/ihsg/sectors": {
+  "date": {},
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "points",
+    "change_pct",
+    "weight",
+    "turnover",
+    "pressure"
+   ]
+  }
+ },
+ "/indices/ihsg/sectors/rotation": {
+  "date": {},
+  "min_turnover": {}
+ },
+ "/indices/ptb": {},
+ "/indices/ptb/history": {
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "period": {},
+  "to": {}
+ },
+ "/indices/{code}": {
+  "cursor": {},
+  "date": {},
+  "from": {},
+  "interval": {
+   "enum": [
+    "1d",
+    "1m"
+   ]
+  },
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "to": {}
+ },
+ "/market/action": {
+  "date": {},
+  "interval": {
+   "enum": [
+    "1m",
+    "5m",
+    "15m"
+   ]
+  }
+ },
+ "/market/bubbles": {
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "value",
+    "change_pct",
+    "delta_value",
+    "delta_pct",
+    "rvol",
+    "symbol"
+   ]
+  },
+  "symbols": {},
+  "window": {
+   "enum": [
+    "1s",
+    "5s",
+    "10s",
+    "30s",
+    "1m",
+    "3m",
+    "5m",
+    "15m",
+    "30m",
+    "1H",
+    "1D",
+    "5D",
+    "20D"
+   ]
+  }
+ },
+ "/market/eod": {
+  "board": {
+   "enum": [
+    "RG",
+    "NG",
+    "TN"
+   ]
+  },
+  "cursor": {},
+  "date": {},
+  "fields": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "code",
+    "value",
+    "volume",
+    "freq",
+    "change_pct"
+   ]
+  },
+  "symbols": {}
+ },
+ "/market/flow": {
+  "date": {}
+ },
+ "/market/foreign-flow": {
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "to": {}
+ },
+ "/market/foreign-flow/stocks": {
+  "board": {
+   "enum": [
+    "RG",
+    "NG",
+    "ALL"
+   ]
+  },
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "side": {
+   "enum": [
+    "all",
+    "accumulation",
+    "distribution"
+   ]
+  }
+ },
+ "/market/most-active": {
+  "by": {
+   "enum": [
+    "value",
+    "volume",
+    "freq",
+    "gainer",
+    "loser"
+   ]
+  },
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  }
+ },
+ "/market/movers": {
+  "date": {},
+  "limit": {
+   "maximum": 200,
+   "minimum": 1
+  },
+  "min_value": {},
+  "type": {
+   "enum": [
+    "gainer",
+    "loser",
+    "both"
+   ]
+  }
+ },
+ "/market/net-flow": {
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "net_value",
+    "buy_value",
+    "sell_value",
+    "big_buy",
+    "big_sell",
+    "change_pct",
+    "symbol"
+   ]
+  },
+  "symbols": {}
+ },
+ "/market/premarket-auction": {
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "slot": {}
+ },
+ "/market/scripless": {
+  "cursor": {},
+  "event_type": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_lots": {},
+  "min_pct_outstanding": {},
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "date",
+    "lot",
+    "pct_outstanding",
+    "value"
+   ]
+  },
+  "symbol": {},
+  "to": {}
+ },
+ "/market/scripless/top": {
+  "limit": {
+   "maximum": 100,
+   "minimum": 1
+  },
+  "metric": {
+   "enum": [
+    "lot",
+    "frequency",
+    "pct_outstanding",
+    "value"
+   ]
+  },
+  "period": {
+   "enum": [
+    "1D",
+    "7D",
+    "30D",
+    "3M",
+    "6M",
+    "YTD"
+   ]
+  }
+ },
+ "/me/alerts": {
+  "scope": {
+   "enum": [
+    "autopilot",
+    "all"
+   ]
+  },
+  "symbol": {}
+ },
+ "/me/journal/{path}": {},
+ "/me/notifications": {
+  "limit": {
+   "maximum": 100,
+   "minimum": 1
+  },
+  "unreadOnly": {}
+ },
+ "/me/watchlist": {},
+ "/picks/history": {
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "result": {
+   "enum": [
+    "all",
+    "win",
+    "loss",
+    "draw",
+    "open"
+   ]
+  },
+  "to": {}
+ },
+ "/picks/stats": {
+  "from": {},
+  "to": {}
+ },
+ "/picks/today": {},
+ "/radar/anomaly": {
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_change_pct": {},
+  "min_ratio": {},
+  "min_turnover": {},
+  "tab": {
+   "enum": [
+    "updist",
+    "downacc",
+    "flat"
+   ]
+  }
+ },
+ "/radar/market": {
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_change_pct": {},
+  "min_ratio": {},
+  "min_turnover": {},
+  "tab": {
+   "enum": [
+    "acc",
+    "dist",
+    "mom"
+   ]
+  }
+ },
+ "/radar/technical": {
+  "date": {},
+  "rsi_period": {},
+  "symbols": {}
+ },
+ "/rankings/trade-flow": {
+  "by": {
+   "enum": [
+    "ratio",
+    "net",
+    "turnover"
+   ]
+  },
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_turnover": {},
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  }
+ },
+ "/reference/brokers": {
+  "type": {
+   "enum": [
+    "all",
+    "foreign",
+    "local"
+   ]
+  }
+ },
+ "/reference/calendar": {
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "to": {}
+ },
+ "/reference/extreme-results": {
+  "month": {
+   "maximum": 12,
+   "minimum": 1
+  },
+  "year": {
+   "maximum": 2100,
+   "minimum": 2020
+  }
+ },
+ "/reference/indices": {},
+ "/reference/sectors": {},
+ "/reference/stocks": {
+  "cursor": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "search": {},
+  "sector": {},
+  "sort": {
+   "enum": [
+    "code_asc",
+    "change_pct_desc",
+    "change_pct_asc",
+    "value_desc",
+    "volume_desc"
+   ]
+  },
+  "sub_sector": {}
+ },
+ "/screener/brokers": {
+  "all_instruments": {},
+  "broker": {},
+  "from": {},
+  "limit": {
+   "maximum": 500,
+   "minimum": 1
+  },
+  "min_avg_value": {
+   "minimum": 0
+  },
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "page": {
+   "minimum": 1
+  },
+  "sort": {},
+  "to": {}
+ },
+ "/stocks/{symbol}/auction": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "date": {}
+ },
+ "/stocks/{symbol}/big-trades": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "cursor": {},
+  "date": {},
+  "from_time": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_value": {},
+  "percentile": {
+   "enum": [
+    "p80",
+    "p90",
+    "p95",
+    "p99"
+   ]
+  },
+  "side": {
+   "enum": [
+    "all",
+    "buy",
+    "sell"
+   ]
+  },
+  "to_time": {}
+ },
+ "/stocks/{symbol}/book-events": {
+  "cursor": {},
+  "date": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_drop": {
+   "enum": [
+    30,
+    50,
+    70
+   ]
+  },
+  "percentile": {
+   "enum": [
+    80,
+    90,
+    95,
+    99
+   ]
+  }
+ },
+ "/stocks/{symbol}/brokers/flow": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "from": {},
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "to": {},
+  "top": {
+   "maximum": 200,
+   "minimum": 1
+  }
+ },
+ "/stocks/{symbol}/brokers/inventory": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "brokers": {},
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "mode": {
+   "enum": [
+    "broker",
+    "group"
+   ]
+  },
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "to": {},
+  "top": {
+   "maximum": 50,
+   "minimum": 1
+  }
+ },
+ "/stocks/{symbol}/brokers/net-position": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "brokers": {},
+  "cursor": {},
+  "from": {},
+  "group": {
+   "enum": [
+    "all",
+    "shark",
+    "retail"
+   ]
+  },
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "to": {}
+ },
+ "/stocks/{symbol}/brokers/quadrant": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "from": {},
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "to": {},
+  "top": {
+   "maximum": 200,
+   "minimum": 1
+  },
+  "who": {
+   "enum": [
+    "all",
+    "shark",
+    "retail"
+   ]
+  }
+ },
+ "/stocks/{symbol}/brokers/summary": {
+  "board": {
+   "enum": [
+    "RG"
+   ]
+  },
+  "brokers": {},
+  "from": {},
+  "investor": {
+   "enum": [
+    "all",
+    "foreign",
+    "domestic"
+   ]
+  },
+  "period": {
+   "enum": [
+    "1d",
+    "5d",
+    "1m",
+    "3m",
+    "6m",
+    "ytd",
+    "1y"
+   ]
+  },
+  "side": {
+   "enum": [
+    "both",
+    "buy",
+    "sell"
+   ]
+  },
+  "to": {},
+  "top": {
+   "maximum": 200,
+   "minimum": 0
+  }
+ },
+ "/stocks/{symbol}/corporate-actions": {
+  "cursor": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "stage": {},
+  "type": {}
+ },
+ "/stocks/{symbol}/flow-summary": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "date": {}
+ },
+ "/stocks/{symbol}/foreign-flow": {
+  "board": {
+   "enum": [
+    "RG",
+    "NG",
+    "ALL"
+   ]
+  },
+  "cursor": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "to": {}
+ },
+ "/stocks/{symbol}/heatmap": {
+  "cursor": {},
+  "date": {},
+  "depth": {
+   "maximum": 10,
+   "minimum": 1
+  },
+  "from_time": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "step": {
+   "maximum": 3600,
+   "minimum": 1
+  },
+  "to_time": {}
+ },
+ "/stocks/{symbol}/ohlcv": {
+  "board": {
+   "enum": [
+    "RG",
+    "NG",
+    "TN"
+   ]
+  },
+  "cursor": {},
+  "from": {},
+  "interval": {
+   "enum": [
+    "1d",
+    "1w",
+    "1mo"
+   ]
+  },
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "to": {}
+ },
+ "/stocks/{symbol}/orderbook": {
+  "date": {},
+  "depth": {
+   "maximum": 10,
+   "minimum": 1
+  }
+ },
+ "/stocks/{symbol}/orderflow": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "cursor": {},
+  "date": {},
+  "from_time": {},
+  "include": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "tf": {
+   "enum": [
+    "1s",
+    "5s",
+    "10s",
+    "30s",
+    "1m",
+    "3m",
+    "5m",
+    "15m",
+    "30m",
+    "1H",
+    "1D"
+   ]
+  },
+  "to_time": {}
+ },
+ "/stocks/{symbol}/performance": {
+  "date": {},
+  "periods": {}
+ },
+ "/stocks/{symbol}/pressure": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "cursor": {},
+  "date": {},
+  "interval": {
+   "enum": [
+    "1m",
+    "5m",
+    "15m"
+   ]
+  },
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  }
+ },
+ "/stocks/{symbol}/profile": {},
+ "/stocks/{symbol}/quote": {},
+ "/stocks/{symbol}/scripless": {
+  "cursor": {},
+  "event_type": {},
+  "from": {},
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_lots": {},
+  "min_pct_outstanding": {},
+  "order": {
+   "enum": [
+    "asc",
+    "desc"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "date",
+    "lot",
+    "pct_outstanding",
+    "value"
+   ]
+  },
+  "to": {}
+ },
+ "/stocks/{symbol}/technical": {
+  "date": {},
+  "ema": {},
+  "lookback": {
+   "maximum": 250,
+   "minimum": 10
+  },
+  "macd": {},
+  "rsi_period": {
+   "maximum": 100,
+   "minimum": 2
+  },
+  "series": {},
+  "sma": {}
+ },
+ "/stocks/{symbol}/trades": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "broker": {},
+  "cursor": {},
+  "date": {},
+  "fields": {},
+  "from_time": {},
+  "investor": {
+   "enum": [
+    "all",
+    "foreign",
+    "domestic"
+   ]
+  },
+  "limit": {
+   "maximum": 1000,
+   "minimum": 1
+  },
+  "min_lots": {},
+  "min_value": {},
+  "price_from": {},
+  "price_to": {},
+  "side": {
+   "enum": [
+    "all",
+    "buy",
+    "sell",
+    "auction"
+   ]
+  },
+  "sort": {
+   "enum": [
+    "time_asc",
+    "time_desc"
+   ]
+  },
+  "to_time": {}
+ },
+ "/stocks/{symbol}/trades/summary": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "date": {},
+  "from_time": {},
+  "to_time": {}
+ },
+ "/stocks/{symbol}/volume-profile": {
+  "before_seq": {
+   "minimum": 1
+  },
+  "date": {},
+  "from_time": {},
+  "to_time": {},
+  "value_area": {
+   "maximum": 1,
+   "minimum": 0.5
+  }
+ }
+}

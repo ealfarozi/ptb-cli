@@ -499,5 +499,8 @@
   "periode relatif; --from/--to menggantikannya": "relative period; --from/--to override it",
   "kelompok broker (dengan --symbol)": "broker group (with --symbol)",
   "jumlah baris, urut net terbesar": "number of rows, largest net first",
-  "jendela data dalam hari bursa": "data window in trading days"
+  "jendela data dalam hari bursa": "data window in trading days",
+  "tipe investor (bukan Foreign Broker)": "investor type (not Foreign Broker)",
+  "hanya net buyer (buy) atau net seller (sell)": "net buyers (buy) or net sellers (sell) only",
+  "jumlah broker per sisi (0 = semua)": "brokers per side (0 = all)"
 }

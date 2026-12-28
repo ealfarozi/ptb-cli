@@ -8,8 +8,12 @@
   `--lookback`), `performance --date`, `pressure` (`--interval`, `--limit`, `--cursor`), `orderbook --depth`, `radar`
   (`--rsi-period`, `--min-ratio`, `--min-change-pct`, `--min-turnover`), `rankings` (`--order`, `--min-turnover`), `movers`
   (`--type`, `--min-value`), `eod` (`--board`, `--symbols`), `sectors` (`--sort`, `--order`, `--sector`, `--per-sector`,
-  `--min-turnover`, `--limit`), `quadrant` (`--period`, `--who`, `--top`), dan `index-activity --cursor`.
+  `--min-turnover`, `--limit`), `quadrant` (`--period`, `--who`, `--top`, `--board`), dan `index-activity --cursor`.
 - `ptb compare --days` menerima 22, 66, atau 132 hari bursa (default 66), dan `ptb movers --limit` maksimal 200, sesuai API.
+- `ptb net-flow --date` dan `ptb bubbles --date` membaca sesi yang sudah selesai; keduanya juga menerima `--order` dan
+  `--limit` sampai 1.000, dan `bubbles` menerima `--sort` dan `--symbols`.
+- `ptb broker summary` menerima `--investor`, `--brokers`, `--side`, dan `--top`.
+- Nama perintah, nama flag, dan nilai pilihannya tidak peka huruf besar/kecil: `--TF 1h`, `--order DESC`, `-o JSON`.
 
 ## v0.7.1 — 2026-12-22
 

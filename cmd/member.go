@@ -119,8 +119,11 @@ func alertBody(cmd *cobra.Command) (map[string]interface{}, error) {
 			b[key] = v
 		}
 	}
-	set("condition", "condition", alCondition)
+	set("condition", "condition", strings.ToLower(alCondition))
 	set("price", "price", alPrice)
+	if tf, ok := foldChoice(alTF, []string{"1m", "5m", "15m", "1H"}); ok {
+		alTF = tf
+	}
 	set("tf", "tf", alTF)
 	set("bars", "bars", alBars)
 	set("threshold", "threshold", alThreshold)
@@ -129,9 +132,9 @@ func alertBody(cmd *cobra.Command) (map[string]interface{}, error) {
 	set("side", "side", strings.ToUpper(alSide))
 	set("days", "days", alDays)
 	set("broker", "broker", upper(alBroker))
-	set("mode", "mode", alMode)
+	set("mode", "mode", strings.ToLower(alMode))
 	set("thesis-id", "thesisId", alThesisID)
-	set("trigger", "trigger", alTrigger)
+	set("trigger", "trigger", strings.ToLower(alTrigger))
 	set("note", "message", alNote)
 	set("expires-days", "expiresDays", alExpires)
 	if f.Changed("conditions") {

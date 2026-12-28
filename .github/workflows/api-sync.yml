@@ -1,0 +1,16 @@
+# Fails when the published API spec has moved on and this repo has not.
+name: api-sync
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -fsS --retry 3 -o /tmp/openapi.json https://developers.papertobillion.com/openapi.json
+      - run: python3 scripts/api-params.py /tmp/openapi.json
+      - run: git diff --exit-code cmd/testdata/api-params.json

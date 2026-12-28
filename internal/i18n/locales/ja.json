@@ -499,5 +499,8 @@
   "periode relatif; --from/--to menggantikannya": "相対期間。--from/--to が優先",
   "kelompok broker (dengan --symbol)": "証券会社グループ（--symbol と併用）",
   "jumlah baris, urut net terbesar": "行数（ネットの大きい順）",
-  "jendela data dalam hari bursa": "データ期間（営業日）"
+  "jendela data dalam hari bursa": "データ期間（営業日）",
+  "tipe investor (bukan Foreign Broker)": "投資家の種別（Foreign Broker ではない）",
+  "hanya net buyer (buy) atau net seller (sell)": "ネット買い手（buy）またはネット売り手（sell）のみ",
+  "jumlah broker per sisi (0 = semua)": "片側あたりの証券会社数（0 = すべて）"
 }

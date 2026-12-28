@@ -95,7 +95,7 @@ Free for active Prime members:
 | `ptb broker foreign-list` | Foreign Broker list (securities firms classed foreign by ownership, FOREIGN_BROKER list) |
 | `ptb broker price BBCA` | Daily, weekly (`--interval 1w`) or monthly (`--interval 1mo`) prices for broker analysis |
 | `ptb foreign-flow --from … --to …` | Market-wide foreign flow (Foreign Investor: investor type on each trade) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes); `--date` for a finished session |
 | `ptb picks today` / `ptb picks history` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Market data |
 | `ptb index IHSG` | Indices |
@@ -201,12 +201,14 @@ the last N calendar days up to today WIB (1–370; history has no time limit, bu
 `from`/`to`, except for `ptb screener` and `ptb broker net-position` (`startDate`/`endDate`). Flags with a different meaning stay as they are:
 `heatmap --minutes` (window of the last minutes), `bubbles --window`, `scripless --period`, `broker top --days 1|5|20` (trading days).
 
+Command names, flags and their fixed values are case-insensitive (`--TF 1h`, `--order DESC`).
+
 **Stock lists:** `ptb book BBCA,TLKM` is the same as `ptb book BBCA TLKM`; this also applies to `rt`, `net-flow`,
 `broker inventory`, `watchlist add|remove`. `net-flow --symbols` still works as a deprecated alias (with a warning on stderr).
 
 **Validation:** flag values are checked before the request is sent: numbers (`--limit`, `--bars`, …) and their ranges,
 dates `YYYY-MM-DD`, times `HH:MM`, and fixed choices (`--tf`, `--sort`, …). Invalid = exit 2. The default and maximum
-`--limit` of each command are in `ptb <command> --help`, e.g. `most-active` 50 (max 200), `net-flow` 20 (max 100),
+`--limit` of each command are in `ptb <command> --help`, e.g. `most-active` 50 (max 200), `net-flow` 20 (max 1,000),
 `screener` 100 (max 500), `done-trades` 50 (max 200), `broker top` 8 (max 20).
 
 | Exit code | Meaning |
