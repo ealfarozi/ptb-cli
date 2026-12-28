@@ -502,5 +502,10 @@
   "jendela data dalam hari bursa": "データ期間（営業日）",
   "tipe investor (bukan Foreign Broker)": "投資家の種別（Foreign Broker ではない）",
   "hanya net buyer (buy) atau net seller (sell)": "ネット買い手（buy）またはネット売り手（sell）のみ",
-  "jumlah broker per sisi (0 = semua)": "片側あたりの証券会社数（0 = すべて）"
+  "jumlah broker per sisi (0 = semua)": "片側あたりの証券会社数（0 = すべて）",
+  "ambang Big Trade (persentil sesi)": "Big Trade の閾値（セッションのパーセンタイル）",
+  "porsi value area, 0.5 sampai 1 (default 0.7)": "value area の割合、0.5〜1（デフォルト 0.7）",
+  "lot minimum per transaksi": "1約定あたりの最小ロット",
+  "harga terendah (Rp)": "最低価格（Rp）",
+  "harga tertinggi (Rp)": "最高価格（Rp）"
 }

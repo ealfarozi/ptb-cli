@@ -502,5 +502,10 @@
   "jendela data dalam hari bursa": "data window in trading days",
   "tipe investor (bukan Foreign Broker)": "investor type (not Foreign Broker)",
   "hanya net buyer (buy) atau net seller (sell)": "net buyers (buy) or net sellers (sell) only",
-  "jumlah broker per sisi (0 = semua)": "brokers per side (0 = all)"
+  "jumlah broker per sisi (0 = semua)": "brokers per side (0 = all)",
+  "ambang Big Trade (persentil sesi)": "Big Trade threshold (session percentile)",
+  "porsi value area, 0.5 sampai 1 (default 0.7)": "value area share, 0.5 to 1 (default 0.7)",
+  "lot minimum per transaksi": "minimum lots per trade",
+  "harga terendah (Rp)": "lowest price (Rp)",
+  "harga tertinggi (Rp)": "highest price (Rp)"
 }

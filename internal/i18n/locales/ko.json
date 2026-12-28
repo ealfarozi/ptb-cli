@@ -502,5 +502,10 @@
   "jendela data dalam hari bursa": "데이터 구간(거래일)",
   "tipe investor (bukan Foreign Broker)": "투자자 유형 (Foreign Broker 아님)",
   "hanya net buyer (buy) atau net seller (sell)": "순매수(buy) 또는 순매도(sell)만",
-  "jumlah broker per sisi (0 = semua)": "한쪽당 증권사 수 (0 = 전체)"
+  "jumlah broker per sisi (0 = semua)": "한쪽당 증권사 수 (0 = 전체)",
+  "ambang Big Trade (persentil sesi)": "Big Trade 기준(세션 백분위)",
+  "porsi value area, 0.5 sampai 1 (default 0.7)": "value area 비율, 0.5~1 (기본 0.7)",
+  "lot minimum per transaksi": "체결당 최소 lot",
+  "harga terendah (Rp)": "최저 가격(Rp)",
+  "harga tertinggi (Rp)": "최고 가격(Rp)"
 }

@@ -13,7 +13,7 @@ exit=8 {"error":{"code":"INTERNAL","message":"down"}}
 most-active --limit abc
 exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"--limit harus bilangan bulat, bukan \"abc\""}}
 most-active --limit 999
-exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"--limit harus 1–200, bukan 999"}}
+exit=4 {"error":{"code":"NO_ACCESS","message":"butuh Prime"}}
 broker summary
 exit=2 {"error":{"code":"INVALID_ARGUMENT","message":"accepts between 1 and 1 arg(s), received 0"}}
 most-active --bogus

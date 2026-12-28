@@ -502,5 +502,10 @@
   "jendela data dalam hari bursa": "数据范围（交易日）",
   "tipe investor (bukan Foreign Broker)": "投资者类型（非 Foreign Broker）",
   "hanya net buyer (buy) atau net seller (sell)": "仅净买方（buy）或净卖方（sell）",
-  "jumlah broker per sisi (0 = semua)": "每侧券商数（0 = 全部）"
+  "jumlah broker per sisi (0 = semua)": "每侧券商数（0 = 全部）",
+  "ambang Big Trade (persentil sesi)": "Big Trade 门槛（当日百分位）",
+  "porsi value area, 0.5 sampai 1 (default 0.7)": "value area 比例，0.5 到 1（默认 0.7）",
+  "lot minimum per transaksi": "每笔成交最少手数",
+  "harga terendah (Rp)": "最低价格（Rp）",
+  "harga tertinggi (Rp)": "最高价格（Rp）"
 }

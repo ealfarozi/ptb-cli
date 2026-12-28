@@ -175,7 +175,13 @@ func (f flagSpec) validate(v string) error {
 			return i18n.Errorf("--%s harus tanggal YYYY-MM-DD, bukan %q", f.Name, v)
 		}
 	case tTime:
-		if _, err := time.Parse("15:04", v); err != nil || len(v) != 5 {
+		_, err := time.Parse("15:04", v)
+		ok := err == nil && len(v) == 5
+		if !ok && f.Name != "slot" { // clock windows take seconds too, like the API
+			_, err = time.Parse("15:04:05", v)
+			ok = err == nil && len(v) == 8
+		}
+		if !ok {
 			return i18n.Errorf("--%s harus jam HH:MM, bukan %q", f.Name, v)
 		}
 	case tEnum:
@@ -194,7 +200,7 @@ var paidNote = i18n.T("\n\nBERBAYAR untuk sesi hari ini: 1 token per 1.000 trans
 var specs = append([]dataSpec{
 	// Market (free for live Prime members)
 	{Use: "most-active", Short: i18n.T("Saham teraktif (default sesi terbaru, --date untuk hari lampau)"), Tool: "ptb_get_most_active",
-		Flags: []flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 200)},
+		Flags: []flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "value", "value", "volume", "freq", "gainer", "loser"), limitF("50", 1000)},
 		Path:  func(a []string, q url.Values) string { return "/market/most-active" }},
 	{Use: "bubbles", Short: i18n.T("Market Bubbles: seluruh saham dalam satu peta"), Tool: "ptb_get_bubbles",
 		Example: "  ptb bubbles --window 5m\n  ptb bubbles --date 2026-12-12 --sort change_pct --limit 20",
@@ -344,20 +350,25 @@ var specs = append([]dataSpec{
 	// Paid live tools
 	{Use: "orderflow <SYMBOL>", Short: i18n.T("Order Flow: delta, CVD, dan bar terakhir"), Tool: "ptb_get_orderflow", NArgs: 1, Paid: "orderflow",
 		Long: i18n.T("Ringkasan Order Flow satu sesi: delta, CVD, VWAP, POC per bar.") + paidNote, Example: "  ptb orderflow BBCA --tf 5m\n  ptb orderflow BBCA --date 2026-11-24   # sesi selesai, gratis",
-		Flags: []flagSpec{dateFlag, enumF("tf", i18n.T("timeframe"), "5m", "1m", "3m", "5m", "15m", "30m", "1H"), {Name: "bars", Type: tInt, Min: 1, Max: 120, Default: "48", Usage: i18n.T("jumlah bar terakhir")}},
-		Path:  live("orderflow")},
+		Flags: []flagSpec{dateFlag, enumF("tf", i18n.T("timeframe"), "5m", "1s", "5s", "10s", "30s", "1m", "3m", "5m", "15m", "30m", "1H", "1D"), {Name: "bars", Type: tInt, Min: 1, Max: 1000, Default: "48", Usage: i18n.T("jumlah bar terakhir")},
+			{Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}},
+		Path: live("orderflow")},
 	{Use: "big-trades <SYMBOL>", Short: i18n.T("Big Trade: order terbesar"), Tool: "ptb_get_big_trades", NArgs: 1, Paid: "big-trades", Long: i18n.T("Order terbesar satu sesi.") + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")}, limitF("30", 100)}, Path: live("big-trades")},
+		Flags: []flagSpec{dateFlag, enumF("percentile", i18n.T("ambang Big Trade (persentil sesi)"), "99", "80", "90", "95", "99"), {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")},
+			enumF("side", i18n.T("sisi agresor"), "", "all", "buy", "sell"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}, limitF("30", 1000)}, Path: live("big-trades")},
 	{Use: "book-events <SYMBOL>", Short: i18n.T("Wall yang dicabut/diserap di order book"), Tool: "ptb_get_book_events", NArgs: 1, Paid: "book-events", Long: i18n.T("Wall di order book yang dicabut atau diserap: harga, sisi, lot, waktu.") + paidNote,
 		Example: i18n.T("  ptb book-events BBCA\n  ptb book-events BBCA --date 2026-12-02   # sesi selesai, gratis"),
 		Flags:   []flagSpec{dateFlag, enumF("percentile", i18n.T("ukuran wall minimum"), "90", "80", "90", "95", "99"), {Name: "min-drop", Query: "minDrop", Type: tEnum, Enum: []string{"30", "50", "70"}, Default: "50", Usage: i18n.T("penurunan wall minimum %")}}, Path: live("book-events")},
 	{Use: "auction-hub <SYMBOL>", Short: i18n.T("Auction Hub: pre-opening dan pre-closing"), Tool: "ptb_get_auction_hub", NArgs: 1, Paid: "auction-hub", Long: i18n.T("Lelang pembukaan dan penutupan.") + paidNote,
 		Flags: []flagSpec{dateFlag}, Path: live("auction-hub")},
 	{Use: "volume-profile <SYMBOL>", Short: i18n.T("Volume Profile: POC, value area, HVN/LVN"), Tool: "ptb_get_volume_profile", NArgs: 1, Paid: "volume-profile", Long: i18n.T("Volume pada tiap harga.") + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}}, Path: live("volume-profile")},
+		Flags: []flagSpec{dateFlag, {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")}, {Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")},
+			{Name: "value-area", Query: "valueArea", Usage: i18n.T("porsi value area, 0.5 sampai 1 (default 0.7)")}}, Path: live("volume-profile")},
 	{Use: "done-trades <SYMBOL>", Short: i18n.T("Done trade (running trade) dengan broker"), Tool: "ptb_get_done_trades", NArgs: 1, Paid: "done-trades", Long: i18n.T("Transaksi terbaru beserta broker.") + paidNote,
-		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: i18n.T("kode broker")}, enumF("side", i18n.T("sisi agresor"), "", "buy", "sell"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")},
-			{Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}, {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")}, limitF("50", 200),
+		Flags: []flagSpec{dateFlag, {Name: "broker", Usage: i18n.T("kode broker")}, enumF("side", i18n.T("sisi agresor"), "", "all", "buy", "sell", "auction"), {Name: "from-time", Query: "fromTime", Type: tTime, Usage: i18n.T("jam mulai HH:MM WIB")},
+			{Name: "to-time", Query: "toTime", Type: tTime, Usage: i18n.T("jam akhir HH:MM WIB")}, {Name: "min-value", Query: "minValue", Type: tInt, Usage: i18n.T("nilai minimum (Rp)")}, {Name: "min-lots", Query: "minLots", Type: tInt, Usage: i18n.T("lot minimum per transaksi")},
+			{Name: "price-from", Query: "priceFrom", Type: tInt, Usage: i18n.T("harga terendah (Rp)")}, {Name: "price-to", Query: "priceTo", Type: tInt, Usage: i18n.T("harga tertinggi (Rp)")},
+			enumF("investor", i18n.T("tipe investor (bukan Foreign Broker)"), "", "all", "foreign", "domestic"), enumF("sort", i18n.T("urutan"), "time_desc", "time_desc", "time_asc"), limitF("50", 1000),
 			{Name: "offset", Type: tInt, Usage: i18n.T("lewati sekian transaksi (isi nextOffset untuk halaman berikutnya)")}},
 		Path: live("done-trades")},
 	{Use: "heatmap <SYMBOL>", Short: i18n.T("Heatmap order book per menit"), Tool: "ptb_get_heatmap", NArgs: 1, Paid: "heatmap",
