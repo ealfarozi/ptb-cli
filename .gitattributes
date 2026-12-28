@@ -1,1 +1,2 @@
 *.golden text eol=lf
+cmd/testdata/*.json text eol=lf

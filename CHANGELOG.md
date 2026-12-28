@@ -1,6 +1,17 @@
 # Changelog
 
-## Belum dirilis
+## v0.9.0 — 2026-12-30
+
+- Filter perintah Live kini sama dengan API dan MCP: `ptb big-trades` menerima `--percentile`, `--side`, `--from-time`, dan
+  `--to-time`; `ptb done-trades` menerima `--min-lots`, `--price-from`, `--price-to`, `--investor`, `--sort`, dan
+  `--side auction`; `ptb orderflow` menerima timeframe 1s–1D dan jam mulai/akhir; `ptb volume-profile` menerima
+  `--value-area`. `--limit` dan `--bars` sampai 1.000.
+- `--from-time`/`--to-time` memakai arti yang sama dengan API: inklusif, dan `10:15` berarti 10:15:00. Untuk satu menit
+  penuh pakai `--to-time 10:15:59`.
+- `ptb net-flow --date` dan `ptb bubbles --date` membaca sesi yang sudah selesai; keduanya juga menerima `--order` dan
+  `--limit` sampai 1.000, dan `bubbles` menerima `--sort` dan `--symbols`.
+- `ptb broker summary` menerima `--investor`, `--brokers`, `--side`, dan `--top`.
+- Nama perintah, nama flag, dan nilai pilihannya tidak peka huruf besar/kecil: `--TF 1h`, `--order DESC`, `-o JSON`.
 
 Perbaikan di server, berlaku juga untuk versi CLI lama:
 

@@ -75,8 +75,12 @@ ptb auth logout  # logout
 ptb auth status  # status
 ptb big-trades  # big-trades <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–100, default 30)
+    --from-time time=""  jam mulai HH:MM WIB
+    --limit int=""  jumlah baris (1–1000, default 30)
     --min-value int=""  nilai minimum (Rp) (≥ 0)
+    --percentile enum=""  ambang Big Trade (persentil sesi) (80|90|95|99, default 99)
+    --side enum=""  sisi agresor (all|buy|sell)
+    --to-time time=""  jam akhir HH:MM WIB
 ptb billing [group]  # billing
 ptb billing estimate  # estimate <TOOL> <SYMBOL>
     --date string=""  tanggal YYYY-MM-DD (kosong = hari ini)
@@ -117,9 +121,13 @@ ptb broker stalker  # stalker <BROKER>
     --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker summary  # summary <SYMBOL>
+    --brokers string=""  kode broker dipisah koma
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic)
+    --side enum=""  hanya net buyer (buy) atau net seller (sell) (both|buy|sell)
     --to date=""  tanggal akhir YYYY-MM-DD
+    --top int=""  jumlah broker per sisi (0 = semua) (0–200)
 ptb broker top  # top
     --days enum=""  hari BURSA terakhir (jendela ranking, bukan rentang --from/--to) (1|5|20, default 5)
     --limit int=""  jumlah baris (1–20, default 8)
@@ -130,7 +138,12 @@ ptb broker-stalker [hidden]  # broker-stalker <BROKER>
     --limit int=""  jumlah baris saham pada detail broker (web memakai 300) (≥ 1, default 20)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb bubbles  # bubbles
-    --window string=""  jendela waktu, mis. 1D (bukan rentang tanggal) (default 1D)
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–1000)
+    --order enum=""  arah urutan (asc|desc)
+    --sort enum=""  urutan (value|change_pct|delta_value|delta_pct|rvol|symbol)
+    --symbols string=""  kode saham dipisah koma
+    --window enum=""  jendela waktu, mis. 1D (bukan rentang tanggal) (1D|1s|5s|10s|30s|1m|3m|5m|15m|30m|1H|5D|20D, default 1D)
 ptb calendar  # calendar
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
@@ -150,10 +163,15 @@ ptb done-trades  # done-trades <SYMBOL>
     --broker string=""  kode broker
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --from-time time=""  jam mulai HH:MM WIB
-    --limit int=""  jumlah baris (1–200, default 50)
+    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic)
+    --limit int=""  jumlah baris (1–1000, default 50)
+    --min-lots int=""  lot minimum per transaksi (≥ 0)
     --min-value int=""  nilai minimum (Rp) (≥ 0)
     --offset int=""  lewati sekian transaksi (isi nextOffset untuk halaman berikutnya) (≥ 0)
-    --side enum=""  sisi agresor (buy|sell)
+    --price-from int=""  harga terendah (Rp) (≥ 0)
+    --price-to int=""  harga tertinggi (Rp) (≥ 0)
+    --side enum=""  sisi agresor (all|buy|sell|auction)
+    --sort enum=""  urutan (time_desc|time_asc, default time_desc)
     --to-time time=""  jam akhir HH:MM WIB
 ptb eod  # eod
     --board enum=""  papan perdagangan (RG|NG|TN)
@@ -249,15 +267,17 @@ ptb market-action  # market-action <action|flow>
 ptb most-active  # most-active
     --by enum=""  urutan (value|volume|freq|gainer|loser, default value)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–200, default 50)
+    --limit int=""  jumlah baris (1–1000, default 50)
 ptb movers  # movers
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–200, default 15)
     --min-value number=""  nilai transaksi minimal (Rp)
     --type enum=""  daftar yang ditampilkan (gainer|loser|both, default both)
 ptb net-flow  # net-flow [SYMBOL...]
-    --limit int=""  jumlah baris (1–100, default 20)
-    --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value, default net)
+    --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --limit int=""  jumlah baris (1–1000, default 20)
+    --order enum=""  arah urutan (asc|desc)
+    --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value|change_pct|symbol, default net)
     --symbols string="" [hidden]  kode saham dipisah koma
 ptb notifications aliases=notif [group]  # notifications
 ptb notifications list  # list
@@ -269,9 +289,11 @@ ptb orderbook  # orderbook <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --depth int=""  level bid/ask (1–10)
 ptb orderflow  # orderflow <SYMBOL>
-    --bars int=""  jumlah bar terakhir (1–120, default 48)
+    --bars int=""  jumlah bar terakhir (1–1000, default 48)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --tf enum=""  timeframe (1m|3m|5m|15m|30m|1H, default 5m)
+    --from-time time=""  jam mulai HH:MM WIB
+    --tf enum=""  timeframe (1s|5s|10s|30s|1m|3m|5m|15m|30m|1H|1D, default 5m)
+    --to-time time=""  jam akhir HH:MM WIB
 ptb output [group]  # output
 ptb performance  # performance <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
@@ -370,6 +392,7 @@ ptb volume-profile  # volume-profile <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --from-time time=""  jam mulai HH:MM WIB
     --to-time time=""  jam akhir HH:MM WIB
+    --value-area number=""  porsi value area, 0.5 sampai 1 (default 0.7)
 ptb watchlist  # watchlist
 ptb watchlist add  # add <SYMBOL...>
 ptb watchlist remove  # remove <SYMBOL...>

@@ -171,9 +171,9 @@ const (
 )
 
 func ParseFormat(s string) (Format, error) {
-	switch Format(s) {
+	switch f := Format(strings.ToLower(strings.TrimSpace(s))); f {
 	case Table, JSON, CSV, NDJSON:
-		return Format(s), nil
+		return f, nil
 	}
 	return "", i18n.Errorf("format output tidak dikenal %q: pilih table, json, csv, atau ndjson", s)
 }

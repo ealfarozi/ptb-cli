@@ -206,8 +206,8 @@ the last N calendar days up to today WIB (1–370; history has no time limit, bu
 
 **Validation:** flag values are checked before the request is sent: numbers (`--limit`, `--bars`, …) and their ranges,
 dates `YYYY-MM-DD`, times `HH:MM`, and fixed choices (`--tf`, `--sort`, …). Invalid = exit 2. The default and maximum
-`--limit` of each command are in `ptb <command> --help`, e.g. `most-active` 50 (max 200), `net-flow` 20 (max 100),
-`screener` 100 (max 500), `done-trades` 50 (max 200), `broker top` 8 (max 20).
+`--limit` of each command are in `ptb <command> --help`, e.g. `most-active` 50 (max 1,000), `net-flow` 20 (max 1,000),
+`screener` 100 (max 500), `done-trades` 50 (max 1,000), `broker top` 8 (max 20).
 
 | Exit code | Meaning |
 |---|---|

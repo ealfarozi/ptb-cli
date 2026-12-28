@@ -206,8 +206,8 @@ N 역일 범위의 축약형(1–370; 히스토리 기간 제한은 없지만 �
 
 **검증:** flag 값은 요청을 보내기 전에 검사됩니다: 숫자(`--limit`, `--bars`, …)와 그 범위,
 날짜 `YYYY-MM-DD`, 시간 `HH:MM`, 고정 선택지(`--tf`, `--sort`, …). 잘못되면 exit 2. 명령별 `--limit`의 기본값과
-상한은 `ptb <명령> --help`에 있습니다. 예: `most-active` 50(최대 200), `net-flow` 20(최대 100),
-`screener` 100(최대 500), `done-trades` 50(최대 200), `broker top` 8(최대 20).
+상한은 `ptb <명령> --help`에 있습니다. 예: `most-active` 50(최대 1,000), `net-flow` 20(최대 1,000),
+`screener` 100(최대 500), `done-trades` 50(최대 1,000), `broker top` 8(최대 20).
 
 | 종료 코드 | 의미 |
 |---|---|
