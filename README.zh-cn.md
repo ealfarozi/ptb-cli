@@ -133,9 +133,9 @@ Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**
 | `ptb quote BBCA` | 最新价格：last、涨跌、OHLC、成交量、成交额、ARA/ARB 涨跌停 |
 | `ptb orderbook BBCA [--date …]` | Order book：各价位 bid/offer、排队手数、imbalance |
 | `ptb technical BBCA` | 技术解读：趋势、RSI、MACD、MA、支撑/阻力 |
-| `ptb performance BBCA --periods 1d,1w,1M` | 收益 1d、1w、1M、3M、6M、YTD |
+| `ptb performance BBCA --periods 1d,1w,1m` | 收益 1d、1w、1M、3M、6M、YTD |
 | `ptb pressure BBCA` | 每分钟买卖压力 |
-| `ptb compare BBCA BBRI --days 60` | 比较多只股票：价格、资金流、收益、技术 |
+| `ptb compare BBCA BBRI --days 66` | 比较多只股票：价格、资金流、收益、技术 |
 | `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | 市场、异常和技术雷达 |
 | `ptb rankings --by net` | Trade Flow 排名：主动比率、净额、成交额、Big Trade |
 | `ptb movers` | 涨幅榜和跌幅榜 |

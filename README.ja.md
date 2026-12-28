@@ -133,9 +133,9 @@ Workspace データ：有効な Prime 会員とスタッフは無料、その他
 | `ptb quote BBCA` | 現在値：last、変化、OHLC、出来高、売買代金、ARA/ARB 値幅制限 |
 | `ptb orderbook BBCA [--date …]` | Order book：価格ごとの bid/offer、待機ロット、imbalance |
 | `ptb technical BBCA` | テクニカル分析：トレンド、RSI、MACD、MA、サポート/レジスタンス |
-| `ptb performance BBCA --periods 1d,1w,1M` | リターン 1d、1w、1M、3M、6M、YTD |
+| `ptb performance BBCA --periods 1d,1w,1m` | リターン 1d、1w、1M、3M、6M、YTD |
 | `ptb pressure BBCA` | 1 分ごとの買い対売りの圧力 |
-| `ptb compare BBCA BBRI --days 60` | 複数銘柄を比較：価格、フロー、リターン、テクニカル |
+| `ptb compare BBCA BBRI --days 66` | 複数銘柄を比較：価格、フロー、リターン、テクニカル |
 | `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | マーケット、アノマリー、テクニカルのレーダー |
 | `ptb rankings --by net` | Trade Flow ランキング：アグレッシブ比率、ネット、売買代金、Big Trade |
 | `ptb movers` | 値上がり・値下がり上位 |

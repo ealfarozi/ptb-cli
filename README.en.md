@@ -133,9 +133,9 @@ Workspace data: free for active Prime members and staff; other members (Lite) pa
 | `ptb quote BBCA` | Latest price: last, change, OHLC, volume, value, ARA/ARB limits |
 | `ptb orderbook BBCA [--date …]` | Order book: bid/offer per price, lot queue, imbalance |
 | `ptb technical BBCA` | Technical reading: trend, RSI, MACD, MA, support/resistance |
-| `ptb performance BBCA --periods 1d,1w,1M` | Returns 1d, 1w, 1M, 3M, 6M, YTD |
+| `ptb performance BBCA --periods 1d,1w,1m` | Returns 1d, 1w, 1M, 3M, 6M, YTD |
 | `ptb pressure BBCA` | Buy vs sell pressure per minute |
-| `ptb compare BBCA BBRI --days 60` | Compare several stocks: price, flow, returns, technicals |
+| `ptb compare BBCA BBRI --days 66` | Compare several stocks: price, flow, returns, technicals |
 | `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | Market, anomaly, and technical radar |
 | `ptb rankings --by net` | Trade Flow rankings: aggression ratio, net, turnover, Big Trade |
 | `ptb movers` | Top gainers and losers |

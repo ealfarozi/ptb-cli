@@ -4,6 +4,12 @@
 
 - `ptb radar technical` menerima `--symbols` (wajib, maks 50 kode) dan `--date`, sehingga tren, RSI, dan sinyal teknikal
   bisa dibaca untuk sesi lampau. Contoh: `ptb radar technical --symbols BBCA,BBRI --date 2026-12-12`.
+- Flag data Workspace kini sama dengan parameter API: `technical` (`--rsi-period`, `--macd`, `--sma`, `--ema`, `--series`,
+  `--lookback`), `performance --date`, `pressure` (`--interval`, `--limit`, `--cursor`), `orderbook --depth`, `radar`
+  (`--rsi-period`, `--min-ratio`, `--min-change-pct`, `--min-turnover`), `rankings` (`--order`, `--min-turnover`), `movers`
+  (`--type`, `--min-value`), `eod` (`--board`, `--symbols`), `sectors` (`--sort`, `--order`, `--sector`, `--per-sector`,
+  `--min-turnover`, `--limit`), `quadrant` (`--period`, `--who`, `--top`), dan `index-activity --cursor`.
+- `ptb compare --days` menerima 22, 66, atau 132 hari bursa (default 66), dan `ptb movers --limit` maksimal 200, sesuai API.
 
 ## v0.7.1 — 2026-12-22
 
