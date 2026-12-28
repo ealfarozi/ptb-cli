@@ -291,6 +291,7 @@ ptb quote  # quote <SYMBOL>
 ptb radar  # radar <market|anomaly|technical>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–1000)
+    --symbols string=""  khusus technical (wajib): kode saham dipisah koma, maks 50
     --tab string=""  tab radar, mis. acc (market) atau updist (anomaly)
 ptb rankings  # rankings
     --by string=""  urutan, mis. ratio, net, turnover

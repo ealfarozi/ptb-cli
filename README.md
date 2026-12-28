@@ -136,7 +136,7 @@ Data Workspace: gratis untuk member Prime aktif dan staf; member lain (Lite) **1
 | `ptb performance BBCA --periods 1d,1w,1M` | Return 1d, 1w, 1M, 3M, 6M, YTD |
 | `ptb pressure BBCA` | Tekanan beli vs jual per menit |
 | `ptb compare BBCA BBRI --days 60` | Bandingkan beberapa saham: harga, flow, return, teknikal |
-| `ptb radar market\|anomaly\|technical` | Radar pasar, anomali, dan teknikal |
+| `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | Radar pasar, anomali, dan teknikal |
 | `ptb rankings --by net` | Peringkat Trade Flow: rasio agresi, net, turnover, Big Trade |
 | `ptb movers` | Top gainers dan losers |
 | `ptb eod --date … [--cursor …]` | EOD semua saham satu hari, berhalaman (`meta.next_cursor` → `--cursor`) |

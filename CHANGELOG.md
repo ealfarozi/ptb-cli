@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.2 — 2026-12-28
+
+- `ptb radar technical` menerima `--symbols` (wajib, maks 50 kode) dan `--date`, sehingga tren, RSI, dan sinyal teknikal
+  bisa dibaca untuk sesi lampau. Contoh: `ptb radar technical --symbols BBCA,BBRI --date 2026-12-12`.
+
 ## v0.7.1 — 2026-12-22
 
 - Hanya dokumentasi. README 6 bahasa (bagian Mode developer) kini memuat tarif Kredit yang berlaku: umumnya 1 Kredit

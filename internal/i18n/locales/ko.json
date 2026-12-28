@@ -478,5 +478,7 @@
   "version terakhir (wajib)": "최신 version(필수)",
   "✓ PTB CLI tersambung": "✓ PTB CLI 연결됨",
   "Harga harian, mingguan, atau bulanan untuk analisa broker": "증권사 분석용 일간·주간·월간 가격",
-  "1d harian, 1w mingguan, 1mo bulanan": "1d 일간, 1w 주간, 1mo 월간"
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 일간, 1w 주간, 1mo 월간",
+  "khusus technical (wajib): kode saham dipisah koma, maks 50": "technical 전용(필수): 쉼표로 구분한 종목 코드, 최대 50개",
+  "radar technical butuh --symbols, mis. --symbols BBCA,BBRI": "radar technical에는 --symbols가 필요합니다. 예: --symbols BBCA,BBRI"
 }

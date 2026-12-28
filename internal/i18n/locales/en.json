@@ -478,5 +478,7 @@
   "version terakhir (wajib)": "latest version (required)",
   "✓ PTB CLI tersambung": "✓ PTB CLI connected",
   "Harga harian, mingguan, atau bulanan untuk analisa broker": "Daily, weekly or monthly prices for broker analysis",
-  "1d harian, 1w mingguan, 1mo bulanan": "1d daily, 1w weekly, 1mo monthly"
+  "1d harian, 1w mingguan, 1mo bulanan": "1d daily, 1w weekly, 1mo monthly",
+  "khusus technical (wajib): kode saham dipisah koma, maks 50": "technical only (required): stock codes separated by commas, max 50",
+  "radar technical butuh --symbols, mis. --symbols BBCA,BBRI": "radar technical needs --symbols, e.g. --symbols BBCA,BBRI"
 }

@@ -478,5 +478,7 @@
   "version terakhir (wajib)": "最新の version（必須）",
   "✓ PTB CLI tersambung": "✓ PTB CLI が接続されました",
   "Harga harian, mingguan, atau bulanan untuk analisa broker": "証券会社分析用の日次・週次・月次価格",
-  "1d harian, 1w mingguan, 1mo bulanan": "1d 日次、1w 週次、1mo 月次"
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 日次、1w 週次、1mo 月次",
+  "khusus technical (wajib): kode saham dipisah koma, maks 50": "technical 専用（必須）：カンマ区切りの銘柄コード、最大 50",
+  "radar technical butuh --symbols, mis. --symbols BBCA,BBRI": "radar technical には --symbols が必要です。例：--symbols BBCA,BBRI"
 }

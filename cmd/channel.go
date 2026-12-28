@@ -57,6 +57,18 @@ func checkEnumArg(vals ...string) func([]string, url.Values) error {
 	}
 }
 
+// checkRadar: the technical radar reads a list of stocks, so an empty list is
+// refused here instead of after a request.
+func checkRadar(a []string, q url.Values) error {
+	if err := checkEnumArg("market", "anomaly", "technical")(a, q); err != nil {
+		return err
+	}
+	if len(a) > 0 && a[0] == "technical" && q.Get("symbols") == "" {
+		return i18n.New("radar technical butuh --symbols, mis. --symbols BBCA,BBRI")
+	}
+	return nil
+}
+
 // dataRoute builds the member path (/data + p) and the v1 path (p) from one
 // template; {symbol} is the first positional arg, {arg} the raw first arg.
 func dataRoute(tpl string) (func([]string, url.Values) string, func([]string, url.Values) string) {
@@ -135,9 +147,9 @@ var dataToolSpecs = func() []dataSpec {
 			[]flagSpec{{Name: "days", Type: tInt, Min: 1, Max: 180, Default: "22", Usage: i18n.T("jumlah hari bursa")}}, nil),
 		dataSpecFor("radar <market|anomaly|technical>", "ptb_get_radar", "/radar/{view}",
 			i18n.T("Radar pasar: market (akumulasi/distribusi agresif, momentum, Big Trade), anomaly, technical"),
-			"  ptb radar market --tab acc\n  ptb radar anomaly --date 2026-12-12", 1,
-			[]flagSpec{dateFlag, {Name: "tab", Usage: i18n.T("tab radar, mis. acc (market) atau updist (anomaly)")}, lim},
-			checkEnumArg("market", "anomaly", "technical")),
+			"  ptb radar market --tab acc\n  ptb radar anomaly --date 2026-12-12\n  ptb radar technical --symbols BBCA,BBRI --date 2026-12-12", 1,
+			[]flagSpec{dateFlag, {Name: "symbols", Usage: i18n.T("khusus technical (wajib): kode saham dipisah koma, maks 50")}, {Name: "tab", Usage: i18n.T("tab radar, mis. acc (market) atau updist (anomaly)")}, lim},
+			checkRadar),
 		dataSpecFor("rankings", "ptb_get_trade_flow_rankings", "/rankings/trade-flow",
 			i18n.T("Peringkat saham menurut rasio agresi, net, turnover, Big Trade"),
 			"  ptb rankings --by net --limit 20", 0,

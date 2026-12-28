@@ -136,7 +136,7 @@ Workspace 数据：有效 Prime 会员及员工免费；其他会员（Lite）**
 | `ptb performance BBCA --periods 1d,1w,1M` | 收益 1d、1w、1M、3M、6M、YTD |
 | `ptb pressure BBCA` | 每分钟买卖压力 |
 | `ptb compare BBCA BBRI --days 60` | 比较多只股票：价格、资金流、收益、技术 |
-| `ptb radar market\|anomaly\|technical` | 市场、异常和技术雷达 |
+| `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | 市场、异常和技术雷达 |
 | `ptb rankings --by net` | Trade Flow 排名：主动比率、净额、成交额、Big Trade |
 | `ptb movers` | 涨幅榜和跌幅榜 |
 | `ptb eod --date … [--cursor …]` | 单日全部股票 EOD，分页（`meta.next_cursor` → `--cursor`） |

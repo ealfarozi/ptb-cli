@@ -478,5 +478,7 @@
   "version terakhir (wajib)": "最新 version（必填）",
   "✓ PTB CLI tersambung": "✓ PTB CLI 已连接",
   "Harga harian, mingguan, atau bulanan untuk analisa broker": "供券商分析的日线、周线或月线价格",
-  "1d harian, 1w mingguan, 1mo bulanan": "1d 日线、1w 周线、1mo 月线"
+  "1d harian, 1w mingguan, 1mo bulanan": "1d 日线、1w 周线、1mo 月线",
+  "khusus technical (wajib): kode saham dipisah koma, maks 50": "仅 technical（必填）：以逗号分隔的股票代码，最多 50 个",
+  "radar technical butuh --symbols, mis. --symbols BBCA,BBRI": "radar technical 需要 --symbols，例如 --symbols BBCA,BBRI"
 }

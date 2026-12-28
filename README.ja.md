@@ -136,7 +136,7 @@ Workspace データ：有効な Prime 会員とスタッフは無料、その他
 | `ptb performance BBCA --periods 1d,1w,1M` | リターン 1d、1w、1M、3M、6M、YTD |
 | `ptb pressure BBCA` | 1 分ごとの買い対売りの圧力 |
 | `ptb compare BBCA BBRI --days 60` | 複数銘柄を比較：価格、フロー、リターン、テクニカル |
-| `ptb radar market\|anomaly\|technical` | マーケット、アノマリー、テクニカルのレーダー |
+| `ptb radar market\|anomaly\|technical` (`technical --symbols BBCA,BBRI --date …`) | マーケット、アノマリー、テクニカルのレーダー |
 | `ptb rankings --by net` | Trade Flow ランキング：アグレッシブ比率、ネット、売買代金、Big Trade |
 | `ptb movers` | 値上がり・値下がり上位 |
 | `ptb eod --date … [--cursor …]` | 1 日分の全銘柄 EOD、ページ単位（`meta.next_cursor` → `--cursor`） |
