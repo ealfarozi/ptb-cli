@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.0 — 2026-12-29
+
+- `ptb radar technical` kini bisa dipakai: isi `--symbols BBCA,BBRI` (maks 50). Sebelumnya selalu ditolak server.
+- `ptb compare --days` hanya menerima 22, 66, atau 132, sama dengan API; contoh lama `--days 60` diperbaiki.
+- `ptb quote` dan `ptb market-action` untuk login member sudah kembali menampilkan data (perbaikan di server, berlaku
+  juga untuk versi CLI lama).
+- Opsi perintah data disamakan dengan API: `technical` (`--rsi-period`, `--macd`, `--sma`, `--ema`, `--series`,
+  `--lookback`), `orderbook --depth`, `pressure` (`--interval`, `--limit`, `--cursor`), `performance --date`, `movers`
+  (`--type`, `--min-value`), `eod` (`--board`, `--symbols`), `radar` (`--min-ratio`, `--min-turnover`,
+  `--min-change-pct`), `rankings` (`--order`, `--min-turnover`), `sectors` (`--sort`, `--order`, `--sector`, `--limit`,
+  `--per-sector`, `--min-turnover`), `quadrant` (`--period`, `--who`, `--top`), `index-activity --cursor`.
+- Pilihan tidak lagi peka huruf besar/kecil (mis. `--by NET`, `ptb radar MARKET`). Opsi yang tidak berlaku untuk
+  tampilan yang dipilih ditolak dengan pesan jelas, tidak diabaikan.
+
 ## v0.7.1 — 2026-12-22
 
 - Hanya dokumentasi. README 6 bahasa (bagian Mode developer) kini memuat tarif Kredit yang berlaku: umumnya 1 Kredit

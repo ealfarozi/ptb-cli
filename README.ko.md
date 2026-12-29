@@ -135,8 +135,8 @@ Workspace 데이터: 활성 Prime 회원과 스태프는 무료, 다른 회원(L
 | `ptb technical BBCA` | 기술적 분석: 추세, RSI, MACD, MA, 지지/저항 |
 | `ptb performance BBCA --periods 1d,1w,1M` | 수익률 1d, 1w, 1M, 3M, 6M, YTD |
 | `ptb pressure BBCA` | 분당 매수 대 매도 압력 |
-| `ptb compare BBCA BBRI --days 60` | 여러 종목 비교: 가격, 흐름, 수익률, 기술 지표 |
-| `ptb radar market\|anomaly\|technical` | 시장, 이상 징후, 기술 레이더 |
+| `ptb compare BBCA BBRI --days 66` | 여러 종목 비교: 가격, 흐름, 수익률, 기술 지표 |
+| `ptb radar market\|anomaly`, `ptb radar technical --symbols BBCA,BBRI` | 시장, 이상 징후, 기술 레이더 |
 | `ptb rankings --by net` | Trade Flow 순위: 공격 비율, 순매수, 거래대금, Big Trade |
 | `ptb movers` | 상승/하락 상위 종목 |
 | `ptb eod --date … [--cursor …]` | 하루 전체 종목 EOD, 페이지 단위 (`meta.next_cursor` → `--cursor`) |

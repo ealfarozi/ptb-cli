@@ -135,8 +135,8 @@ Workspace data: free for active Prime members and staff; other members (Lite) pa
 | `ptb technical BBCA` | Technical reading: trend, RSI, MACD, MA, support/resistance |
 | `ptb performance BBCA --periods 1d,1w,1M` | Returns 1d, 1w, 1M, 3M, 6M, YTD |
 | `ptb pressure BBCA` | Buy vs sell pressure per minute |
-| `ptb compare BBCA BBRI --days 60` | Compare several stocks: price, flow, returns, technicals |
-| `ptb radar market\|anomaly\|technical` | Market, anomaly, and technical radar |
+| `ptb compare BBCA BBRI --days 66` | Compare several stocks: price, flow, returns, technicals |
+| `ptb radar market\|anomaly`, `ptb radar technical --symbols BBCA,BBRI` | Market, anomaly, and technical radar |
 | `ptb rankings --by net` | Trade Flow rankings: aggression ratio, net, turnover, Big Trade |
 | `ptb movers` | Top gainers and losers |
 | `ptb eod --date … [--cursor …]` | EOD of all stocks for one day, paged (`meta.next_cursor` → `--cursor`) |

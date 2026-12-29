@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/ealfarozi/ptb-cli/internal/api"
@@ -47,7 +48,8 @@ func checkEnumArg(vals ...string) func([]string, url.Values) error {
 	return func(a []string, q url.Values) error {
 		if len(a) > 0 {
 			for _, v := range vals {
-				if a[0] == v {
+				if strings.EqualFold(a[0], v) {
+					a[0] = v // the path is built from the canonical spelling
 					return nil
 				}
 			}
@@ -56,6 +58,55 @@ func checkEnumArg(vals ...string) func([]string, url.Values) error {
 		return nil
 	}
 }
+
+// viewParams lists the query names one view reads (same as the API); a flag of
+// another view is refused instead of silently ignored.
+func viewParams(views map[string]string) func([]string, url.Values) error {
+	names := make([]string, 0, len(views))
+	for v := range views {
+		names = append(names, v)
+	}
+	sort.Strings(names)
+	enum := checkEnumArg(names...)
+	return func(a []string, q url.Values) error {
+		if err := enum(a, q); err != nil || len(a) == 0 {
+			return err
+		}
+		return onlyParams(a[0], views[a[0]], q)
+	}
+}
+
+func onlyParams(view, allowed string, q url.Values) error {
+	for k := range q {
+		if !strings.Contains(","+allowed+",", ","+k+",") {
+			return i18n.Errorf("--%s tidak berlaku untuk %s", strings.ReplaceAll(k, "_", "-"), view)
+		}
+	}
+	return nil
+}
+
+func checkRadar(a []string, q url.Values) error {
+	if err := radarViews(a, q); err != nil {
+		return err
+	}
+	if len(a) > 0 && a[0] == "technical" {
+		if q.Get("symbols") == "" {
+			return i18n.New("isi --symbols, mis. --symbols BBCA,BBRI")
+		}
+		syms, err := parseSymbolList([]string{q.Get("symbols")}, 50)
+		if err != nil {
+			return err
+		}
+		q.Set("symbols", strings.Join(syms, ","))
+	}
+	return nil
+}
+
+var radarViews = viewParams(map[string]string{
+	"market":    "date,tab,min_ratio,min_turnover,min_change_pct,limit",
+	"anomaly":   "date,tab,min_ratio,min_turnover,min_change_pct,limit",
+	"technical": "symbols,date,rsi_period",
+})
 
 // dataRoute builds the member path (/data + p) and the v1 path (p) from one
 // template; {symbol} is the first positional arg, {arg} the raw first arg.
@@ -93,6 +144,9 @@ func checkQuadrant(a []string, q url.Values) error {
 	if (s == "") == (b == "") {
 		return i18n.New("isi salah satu: --symbol ATAU --broker")
 	}
+	if b != "" && q.Get("who") != "" {
+		return i18n.Errorf("--%s tidak berlaku untuk %s", "who", "--broker")
+	}
 	if s != "" && !reSymbol.MatchString(s) {
 		return i18n.Errorf("kode saham tidak valid: %s", s)
 	}
@@ -112,55 +166,75 @@ func dataSpecFor(use, tool, tpl, short, example string, nargs int, flags []flagS
 
 var dataToolSpecs = func() []dataSpec {
 	lim := limitF("", 1000)
+	cursor := flagSpec{Name: "cursor", Usage: i18n.T("lanjutan halaman (meta.next_cursor)")}
+	rsi := flagSpec{Name: "rsi-period", Query: "rsi_period", Type: tInt, Min: 2, Max: 100, Default: "14", Usage: i18n.T("periode RSI (hari)")}
+	minTurnover := flagSpec{Name: "min-turnover", Query: "min_turnover", Type: tNumber, Usage: i18n.T("turnover minimal (Rp)")}
+	asc := enumF("order", i18n.T("arah urutan"), "", "asc", "desc")
 	out := []dataSpec{
 		dataSpecFor("orderbook <SYMBOL>", "ptb_get_orderbook", "/stocks/{symbol}/orderbook",
 			i18n.T("Order book satu saham: bid/offer per harga, antrian lot, OHLC, imbalance (gratis untuk Prime dan Lite)"),
-			"  ptb orderbook BBCA\n  ptb orderbook BBCA --date 2026-12-12", 1, []flagSpec{dateFlag}, checkSymbol),
+			"  ptb orderbook BBCA\n  ptb orderbook BBCA --date 2026-12-12", 1, []flagSpec{dateFlag, {Name: "depth", Type: tInt, Min: 1, Max: 10, Usage: i18n.T("level bid/ask")}}, checkSymbol),
 		dataSpecFor("quote <SYMBOL>", "ptb_get_quote", "/stocks/{symbol}/quote",
 			i18n.T("Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB"),
 			"  ptb quote BBCA", 1, nil, checkSymbol),
 		dataSpecFor("technical <SYMBOL>", "ptb_get_technical", "/stocks/{symbol}/technical",
 			i18n.T("Bacaan teknikal satu saham: tren, RSI, MACD, MA, support/resistance"),
-			"  ptb technical BBCA", 1, []flagSpec{dateFlag}, checkSymbol),
+			"  ptb technical BBCA\n  ptb technical BBCA --rsi-period 9 --series --lookback 30", 1, []flagSpec{dateFlag, rsi,
+				{Name: "macd", Default: "12,26,9", Usage: i18n.T("MACD fast,slow,signal")},
+				{Name: "sma", Default: "20,50", Usage: i18n.T("periode SMA dipisah koma")},
+				{Name: "ema", Default: "20", Usage: i18n.T("periode EMA dipisah koma")},
+				{Name: "series", Bool: true, Usage: i18n.T("sertakan deret harian")},
+				{Name: "lookback", Type: tInt, Min: 10, Max: 250, Default: "120", Usage: i18n.T("jumlah sesi terakhir di deret")}}, checkSymbol),
 		dataSpecFor("performance <SYMBOL>", "ptb_get_performance", "/stocks/{symbol}/performance",
 			i18n.T("Return harga satu saham: 1d, 1w, 1M, 3M, 6M, YTD"),
 			"  ptb performance BBCA --periods 1d,1w,1M", 1,
-			[]flagSpec{{Name: "periods", Usage: i18n.T("periode dipisah koma, mis. 1d,1w,1M")}}, checkSymbol),
+			[]flagSpec{dateFlag, {Name: "periods", Usage: i18n.T("periode dipisah koma, mis. 1d,1w,1M")}}, checkSymbol),
 		dataSpecFor("pressure <SYMBOL>", "ptb_get_pressure", "/stocks/{symbol}/pressure",
 			i18n.T("Tekanan beli vs jual satu saham hari itu dan per menit"),
-			"  ptb pressure BBCA", 1, []flagSpec{dateFlag}, checkSymbol),
+			"  ptb pressure BBCA\n  ptb pressure BBCA --interval 15m", 1,
+			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "1m", "1m", "5m", "15m"), lim, cursor}, checkSymbol),
 		dataSpecFor("compare <SYMBOL...>", "ptb_compare", "/compare",
 			i18n.T("Bandingkan beberapa saham: harga, flow, return, teknikal, fase"),
-			"  ptb compare BBCA BBRI BMRI --days 60", 1,
-			[]flagSpec{{Name: "days", Type: tInt, Min: 1, Max: 180, Default: "22", Usage: i18n.T("jumlah hari bursa")}}, nil),
+			"  ptb compare BBCA BBRI BMRI --days 66", 1,
+			[]flagSpec{enumF("days", i18n.T("jumlah hari bursa"), "66", "22", "66", "132")}, nil),
 		dataSpecFor("radar <market|anomaly|technical>", "ptb_get_radar", "/radar/{view}",
 			i18n.T("Radar pasar: market (akumulasi/distribusi agresif, momentum, Big Trade), anomaly, technical"),
-			"  ptb radar market --tab acc\n  ptb radar anomaly --date 2026-12-12", 1,
-			[]flagSpec{dateFlag, {Name: "tab", Usage: i18n.T("tab radar, mis. acc (market) atau updist (anomaly)")}, lim},
-			checkEnumArg("market", "anomaly", "technical")),
+			"  ptb radar market --tab acc\n  ptb radar anomaly --date 2026-12-11\n  ptb radar technical --symbols BBCA,BBRI", 1,
+			[]flagSpec{dateFlag, enumF("tab", i18n.T("tab radar, mis. acc (market) atau updist (anomaly)"), "", "acc", "dist", "mom", "updist", "downacc", "flat"),
+				{Name: "min-ratio", Query: "min_ratio", Type: tNumber, Usage: i18n.T("rasio agresi minimal")}, minTurnover,
+				{Name: "min-change-pct", Query: "min_change_pct", Type: tNumber, Usage: i18n.T("perubahan harga minimal (%)")}, lim,
+				{Name: "symbols", Usage: i18n.T("khusus technical (wajib): kode saham dipisah koma, maks 50")}, rsi},
+			checkRadar),
 		dataSpecFor("rankings", "ptb_get_trade_flow_rankings", "/rankings/trade-flow",
 			i18n.T("Peringkat saham menurut rasio agresi, net, turnover, Big Trade"),
 			"  ptb rankings --by net --limit 20", 0,
-			[]flagSpec{dateFlag, {Name: "by", Usage: i18n.T("urutan, mis. ratio, net, turnover")}, lim}, nil),
+			[]flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "", "ratio", "net", "turnover"), asc, minTurnover, lim}, nil),
 		dataSpecFor("movers", "ptb_get_movers", "/market/movers",
 			i18n.T("Top gainers dan losers berdampingan"),
-			"  ptb movers --limit 10", 0, []flagSpec{dateFlag, lim}, nil),
+			"  ptb movers --limit 10\n  ptb movers --type gainer --min-value 1000000000", 0,
+			[]flagSpec{dateFlag, enumF("type", i18n.T("daftar yang ditampilkan"), "both", "gainer", "loser", "both"),
+				{Name: "min-value", Query: "min_value", Type: tNumber, Usage: i18n.T("nilai transaksi minimal (Rp)")}, limitF("15", 200)}, nil),
 		dataSpecFor("eod", "ptb_get_eod", "/market/eod",
 			i18n.T("Data penutupan (EOD) semua saham satu hari: OHLC, volume, nilai, frekuensi, beli/jual Foreign Investor; berhalaman"),
 			"  ptb eod --date 2026-12-12 --sort value --order desc --limit 100\n  ptb eod --cursor <meta.next_cursor>", 0,
-			[]flagSpec{dateFlag, {Name: "sort", Usage: i18n.T("urut menurut kolom, mis. value atau code")}, enumF("order", i18n.T("arah urutan"), "", "asc", "desc"), lim,
-				{Name: "cursor", Usage: i18n.T("lanjutan halaman (meta.next_cursor)")}, {Name: "fields", Usage: i18n.T("kolom dipisah koma, mis. code,close")}}, nil),
+			[]flagSpec{dateFlag, enumF("board", i18n.T("papan perdagangan"), "", "RG", "NG", "TN"), {Name: "symbols", Usage: i18n.T("kode saham dipisah koma")},
+				enumF("sort", i18n.T("urutan"), "", "code", "value", "volume", "freq", "change_pct"), asc, lim, cursor, {Name: "fields", Usage: i18n.T("kolom dipisah koma, mis. code,close")}}, nil),
 		dataSpecFor("sectors <sectors|rotation|contributors|clusters>", "ptb_get_sectors", "/indices/ihsg/{view}",
 			i18n.T("Sektor dan IHSG: sectors, rotation, contributors (pendorong/penekan IHSG), clusters"),
-			"  ptb sectors sectors\n  ptb sectors contributors --date 2026-12-12", 1, []flagSpec{dateFlag},
-			checkEnumArg("sectors", "rotation", "contributors", "clusters")),
+			"  ptb sectors sectors\n  ptb sectors contributors --date 2026-12-11\n  ptb sectors clusters --per-sector 5", 1,
+			[]flagSpec{dateFlag, enumF("sort", i18n.T("urutan"), "", "points", "change_pct", "weight", "turnover", "pressure"), asc, lim, minTurnover,
+				{Name: "sector", Usage: i18n.T("nama sektor")},
+				{Name: "per-sector", Query: "per_sector", Type: tInt, Min: 1, Max: 50, Default: "12", Usage: i18n.T("jumlah saham per sektor")}},
+			viewParams(map[string]string{"sectors": "date,sort,order", "rotation": "date,min_turnover",
+				"contributors": "date,sector,sort,order,limit", "clusters": "date,per_sector"})),
 		dataSpecFor("market-action <action|flow>", "ptb_get_market_action", "/market/{view}",
 			i18n.T("Gambaran pasar: action (IHSG, breadth, tekanan agresi per menit) atau flow (net agresi, net Foreign Investor)"),
 			"  ptb market-action action --interval 5m\n  ptb market-action flow", 1,
-			[]flagSpec{dateFlag, {Name: "interval", Usage: i18n.T("interval untuk action, mis. 5m")}}, checkEnumArg("action", "flow")),
+			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "", "1m", "5m", "15m")},
+			viewParams(map[string]string{"action": "date,interval", "flow": "date"})),
 		dataSpecFor("index-activity [CODE...]", "ptb_get_index_activity", "/indices/activity",
 			i18n.T("Beberapa indeks sekaligus: level, %, nilai, naik/turun"),
-			"  ptb index-activity IHSG LQ45", 0, []flagSpec{dateFlag}, nil),
+			"  ptb index-activity IHSG LQ45", 0, []flagSpec{dateFlag, cursor}, nil),
 	}
 	for i := range out {
 		switch out[i].Tool {
@@ -172,9 +246,12 @@ var dataToolSpecs = func() []dataSpec {
 	}
 	q := dataSpec{Use: "quadrant", Tool: "ptb_get_quadrant",
 		Short:   i18n.T("Peta posisi broker: --symbol = tiap broker di satu saham, --broker = satu broker di semua saham"),
-		Example: "  ptb quadrant --symbol BBCA --days 30\n  ptb quadrant --broker YP --from 2026-11-01 --to 2026-12-12",
-		Flags:   with([]flagSpec{{Name: "symbol", Usage: i18n.T("kode saham")}, {Name: "broker", Usage: i18n.T("kode broker")}}, fromTo...),
-		Path:    quadrantPath("/data"), Dev: quadrantPath(""), Charged: true, Check: checkQuadrant}
+		Example: "  ptb quadrant --symbol BBCA --days 30\n  ptb quadrant --broker YP --from 2026-11-02 --to 2026-12-11",
+		Flags: with([]flagSpec{{Name: "symbol", Usage: i18n.T("kode saham")}, {Name: "broker", Usage: i18n.T("kode broker")},
+			enumF("period", i18n.T("periode relatif (diganti --from/--to bila diisi)"), "1m", "1d", "5d", "1m", "3m", "6m", "ytd", "1y"),
+			enumF("who", i18n.T("kelompok broker, khusus --symbol"), "all", "all", "shark", "retail"),
+			{Name: "top", Type: tInt, Min: 1, Max: 200, Default: "50", Usage: i18n.T("jumlah baris")}, enumF("board", i18n.T("papan perdagangan"), "RG", "RG")}, fromTo...),
+		Path: quadrantPath("/data"), Dev: quadrantPath(""), Charged: true, Check: checkQuadrant}
 	q.Long = q.Short + "." + dataCost
 	return append(out, q)
 }()
