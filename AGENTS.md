@@ -13,3 +13,7 @@
   `Idempotency-Key` → report `billing` on stderr. Keep stdout clean for `--output json|csv|ndjson`.
 - Never print or log tokens or API keys. Secrets live in the OS keychain (`internal/auth`).
 - `go test ./...` must pass on Linux, macOS and Windows (see `.github/workflows/ci.yml`).
+- `cmd/testdata/api_params.json` lists what each API endpoint reads (from the published OpenAPI). When the API changes,
+  update it in the same work: `cmd/api_params_test.go` then checks every flag, choice, bound, help and README example.
+- Every member route the CLI calls is also listed in the backend repo (`cmd/api/testdata/cli_routes.txt`), whose CI
+  fails when the server stops serving one. Add new routes there too.

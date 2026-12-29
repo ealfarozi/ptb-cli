@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 	"strconv"
@@ -23,7 +24,8 @@ const (
 	tInt    = "int"  // integer within [Min, Max] (Max 0 = no upper bound)
 	tDate   = "date" // YYYY-MM-DD
 	tTime   = "time" // HH:MM (WIB)
-	tEnum   = "enum" // one of Enum
+	tEnum   = "enum" // one of Enum (ignores case)
+	tNumber = "number"
 )
 
 // flagSpec maps a CLI flag to a query parameter.
@@ -33,7 +35,7 @@ type flagSpec struct {
 	Usage      string
 	Bool       bool
 	Fixed      string // always sent with this value
-	Type       string // tString, tInt, tDate, tTime, tEnum
+	Type       string // tString, tInt, tDate, tTime, tEnum, tNumber
 	Enum       []string
 	Min, Max   int
 	Default    string // server default, shown in help
@@ -128,6 +130,18 @@ func (f flagSpec) help() string {
 	return u
 }
 
+// canonical spells a choice the way the server does (choices ignore case).
+func (f flagSpec) canonical(v string) string {
+	if f.Type == tEnum {
+		for _, e := range f.Enum {
+			if strings.EqualFold(v, e) {
+				return e
+			}
+		}
+	}
+	return v
+}
+
 // validate checks one flag value; errors are usage errors (exit 2).
 func (f flagSpec) validate(v string) error {
 	switch f.Type {
@@ -142,6 +156,10 @@ func (f flagSpec) validate(v string) error {
 			}
 			return i18n.Errorf("--%s minimal %d, bukan %d", f.Name, f.Min, n)
 		}
+	case tNumber:
+		if n, err := strconv.ParseFloat(v, 64); err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+			return i18n.Errorf("--%s harus angka, bukan %q", f.Name, v)
+		}
 	case tDate:
 		if _, err := time.Parse("2006-01-02", v); err != nil {
 			return i18n.Errorf("--%s harus tanggal YYYY-MM-DD, bukan %q", f.Name, v)
@@ -152,7 +170,7 @@ func (f flagSpec) validate(v string) error {
 		}
 	case tEnum:
 		for _, e := range f.Enum {
-			if v == e {
+			if strings.EqualFold(v, e) {
 				return nil
 			}
 		}
@@ -257,7 +275,7 @@ var specs = append([]dataSpec{
 		Flags:   fromToReq,
 		Path:    func(a []string, q url.Values) string { return "/calendar" }},
 	{Use: "extreme-results", Short: i18n.T("Kalender extreme results (khusus admin)"), Tool: "ptb_get_extreme_results", Hidden: true,
-		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2000, Max: 2100, Usage: i18n.T("tahun kalender")}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: i18n.T("bulan kalender")}},
+		Flags: []flagSpec{{Name: "year", Type: tInt, Min: 2020, Max: 2100, Usage: i18n.T("tahun kalender")}, {Name: "month", Type: tInt, Min: 1, Max: 12, Usage: i18n.T("bulan kalender")}},
 		Path:  func(a []string, q url.Values) string { return "/extreme-results/calendar" },
 		Dev:   func(a []string, q url.Values) string { return "/reference/extreme-results" }},
 
@@ -398,7 +416,7 @@ func buildQuery(cmd *cobra.Command, s dataSpec, args []string) ([]string, url.Va
 		if err := f.validate(v); err != nil {
 			return nil, nil, usageErr(err)
 		}
-		q.Set(name, v)
+		q.Set(name, f.canonical(v))
 	}
 	if s.hasRange() {
 		fromQ, toQ := s.flag("from").Query, s.flag("to").Query

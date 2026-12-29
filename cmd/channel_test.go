@@ -74,7 +74,7 @@ func TestDataToolRoutes(t *testing.T) {
 		{[]string{"technical", "BBCA", "--date", "2026-12-12"}, "/data/stocks/BBCA/technical", "/v1/stocks/BBCA/technical", "date=2026-12-12"},
 		{[]string{"performance", "BBCA", "--periods", "1d,1w"}, "/data/stocks/BBCA/performance", "/v1/stocks/BBCA/performance", "periods=1d%2C1w"},
 		{[]string{"pressure", "BBCA"}, "/data/stocks/BBCA/pressure", "/v1/stocks/BBCA/pressure", ""},
-		{[]string{"compare", "bbca", "bbri,bmri", "--days", "60"}, "/data/compare", "/v1/compare", "days=60&symbols=BBCA%2CBBRI%2CBMRI"},
+		{[]string{"compare", "bbca", "bbri,bmri", "--days", "66"}, "/data/compare", "/v1/compare", "days=66&symbols=BBCA%2CBBRI%2CBMRI"},
 		{[]string{"radar", "market", "--tab", "acc", "--limit", "5"}, "/data/radar/market", "/v1/radar/market", "limit=5&tab=acc"},
 		{[]string{"rankings", "--by", "net"}, "/data/rankings/trade-flow", "/v1/rankings/trade-flow", "by=net"},
 		{[]string{"movers", "--limit", "10"}, "/data/market/movers", "/v1/market/movers", "limit=10"},
