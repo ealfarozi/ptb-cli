@@ -1,5 +1,14 @@
 # Changelog
 
+## Belum dirilis
+
+Perbaikan di server, berlaku juga untuk versi CLI lama:
+
+- `ptb journal write` dan `ptb journal thesis save --id` kini boleh mengirim sebagian field; field lain tetap seperti
+  semula. Harga, fee, dan jumlah uang di `--data` boleh angka atau teks.
+- Transaksi `DIVIDEND` menyimpan kode sahamnya.
+- `delete-note` untuk catatan yang belum di Sampah kini menjelaskan caranya (`update-note` dengan `"trashed": true`).
+
 ## v0.8.0 — 2026-12-29
 
 - `ptb radar technical` kini bisa dipakai: isi `--symbols BBCA,BBRI` (maks 50). Sebelumnya selalu ditolak server.
