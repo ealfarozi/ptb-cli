@@ -1,0 +1,21 @@
+# Compares the options this CLI offers with the published PTB API, so a change
+# in the API that the CLI does not follow turns red within a day. Not on pull
+# requests: they must not depend on what another site publishes.
+name: api-sync
+on:
+  schedule:
+    - cron: "0 1 * * *" # 08:00 WIB
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./cmd -run 'API' -count=1
+        env:
+          PTB_SPEC_URL: https://developers.papertobillion.com/openapi.json
