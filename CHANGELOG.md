@@ -13,6 +13,8 @@
   `--per-sector`, `--min-turnover`), `quadrant` (`--period`, `--who`, `--top`), `index-activity --cursor`.
 - Pilihan tidak lagi peka huruf besar/kecil (mis. `--by NET`, `ptb radar MARKET`). Opsi yang tidak berlaku untuk
   tampilan yang dipilih ditolak dengan pesan jelas, tidak diabaikan.
+- `ptb journal read reviews-weekly --week 2026-W48` kini diterima server (sebelumnya selalu ditolak), dan bantuan
+  `--dim` mencantumkan semua dimensi: symbol, account, playbook, weekday, hour, holding, month, tag, mistake.
 
 ## v0.7.1 — 2026-12-22
 

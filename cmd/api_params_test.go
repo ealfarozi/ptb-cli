@@ -2,11 +2,15 @@ package cmd
 
 import (
 	"encoding/json"
+	"flag"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -18,9 +22,10 @@ import (
 // published OpenAPI with its query names, choices and bounds. The member
 // routes (/data/*) read the same parameters.
 type apiParam struct {
-	Required bool     `json:"required"`
-	Enum     []string `json:"enum"`
-	Min, Max *int
+	Required bool     `json:"required,omitempty"`
+	Enum     []string `json:"enum,omitempty"`
+	Min      *int     `json:"min,omitempty"`
+	Max      *int     `json:"max,omitempty"`
 }
 
 func apiParams(t *testing.T) map[string]map[string]apiParam {
@@ -39,15 +44,121 @@ func apiParams(t *testing.T) map[string]map[string]apiParam {
 	return m
 }
 
+var updateParams = flag.Bool("update-params", false, "rewrite testdata/api_params.json from PTB_SPEC_URL")
+
+// testdata/api_params.json is the published API today. It reads the network,
+// so it only runs with PTB_SPEC_URL (.github/workflows/api-sync.yml, daily): PTB_SPEC_URL=https://developers.papertobillion.com/openapi.json
+func TestAPIParamsAreCurrent(t *testing.T) {
+	src := os.Getenv("PTB_SPEC_URL")
+	if src == "" {
+		t.Skip("PTB_SPEC_URL is not set")
+	}
+	res, err := http.Get(src) //nolint:gosec // address set by the workflow
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = res.Body.Close() }()
+	type schema struct {
+		Ref     string   `json:"$ref"`
+		Type    any      `json:"type"`
+		Enum    []any    `json:"enum"`
+		Minimum *float64 `json:"minimum"`
+		Maximum *float64 `json:"maximum"`
+	}
+	type param struct {
+		Ref      string `json:"$ref"`
+		Name, In string
+		Required bool
+		Schema   schema
+	}
+	var spec struct {
+		Paths      map[string]map[string]json.RawMessage
+		Components struct {
+			Parameters map[string]param
+			Schemas    map[string]schema
+		}
+	}
+	if err := json.NewDecoder(res.Body).Decode(&spec); err != nil || res.StatusCode != http.StatusOK {
+		t.Fatalf("%s: %d %v", src, res.StatusCode, err)
+	}
+	now := map[string]map[string]apiParam{}
+	for p, ops := range spec.Paths {
+		raw, ok := ops["get"]
+		if !ok {
+			continue
+		}
+		var op struct{ Parameters []param }
+		if err := json.Unmarshal(raw, &op); err != nil {
+			t.Fatal(p, err)
+		}
+		now[p] = map[string]apiParam{}
+		for _, q := range op.Parameters {
+			if q.Ref != "" {
+				q = spec.Components.Parameters[path.Base(q.Ref)]
+			}
+			if q.In != "query" {
+				continue
+			}
+			s := q.Schema
+			if s.Ref != "" {
+				s = spec.Components.Schemas[path.Base(s.Ref)]
+			}
+			a := apiParam{Required: q.Required}
+			for _, e := range s.Enum {
+				a.Enum = append(a.Enum, fmt.Sprint(e))
+			}
+			if s.Type == "integer" {
+				a.Min, a.Max = whole(s.Minimum), whole(s.Maximum)
+			}
+			now[p][q.Name] = a
+		}
+	}
+	if *updateParams {
+		b, _ := json.MarshalIndent(now, "", " ")
+		if err := os.WriteFile("testdata/api_params.json", append(b, '\n'), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	old := apiParams(t)
+	for p := range now {
+		if !reflect.DeepEqual(now[p], old[p]) {
+			t.Errorf("%s changed in the API: %s", p, diffParams(old[p], now[p]))
+		}
+	}
+	for p := range old {
+		if _, ok := now[p]; !ok {
+			t.Errorf("%s is gone from the API", p)
+		}
+	}
+	if t.Failed() {
+		t.Log("update with: PTB_SPEC_URL=" + src + " go test ./cmd -run TestAPIParamsAreCurrent -update-params, then follow the other failing tests")
+	}
+}
+
+func whole(f *float64) *int {
+	if f == nil {
+		return nil
+	}
+	n := int(*f)
+	return &n
+}
+
+func diffParams(old, now map[string]apiParam) string {
+	a, _ := json.Marshal(old)
+	b, _ := json.Marshal(now)
+	return string(a) + " -> " + string(b)
+}
+
 var braces = regexp.MustCompile(`\{\w+\}`)
 
 // endpoint finds the API endpoint of a request path (fixed paths first).
-func endpoint(api map[string]map[string]apiParam, path string) (string, bool) {
-	if _, ok := api[path]; ok {
-		return path, true
+func endpoint(api map[string]map[string]apiParam, target string) (string, bool) {
+	if _, ok := api[target]; ok {
+		return target, true
 	}
 	for p := range api {
-		if regexp.MustCompile("^" + braces.ReplaceAllString(p, "[^/]+") + "$").MatchString(path) {
+		if regexp.MustCompile("^" + braces.ReplaceAllString(p, "[^/]+") + "$").MatchString(target) {
 			return p, true
 		}
 	}
@@ -62,9 +173,8 @@ func strictServer(t *testing.T, bad *[]string) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		say := func(s string) { *bad = append(*bad, r.URL.String()+": "+s) }
 		_, _ = w.Write([]byte(`{"data":{}}`))
-		path := strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, "/v1"), "/api/v2/mcp")
-		path = strings.TrimPrefix(path, "/data")
-		p, ok := endpoint(api, path)
+		target := strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, "/v1"), "/api/v2/mcp")
+		p, ok := endpoint(api, strings.TrimPrefix(target, "/data"))
 		if !ok {
 			say("no such endpoint")
 			return

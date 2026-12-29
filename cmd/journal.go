@@ -194,7 +194,7 @@ func init() {
 	f.StringVar(&jTo, "to", "", i18n.T("akhir rentang YYYY-MM-DD"))
 	f.StringVar(&jAccounts, "accounts", "", i18n.T("ID akun dipisah koma"))
 	f.StringVar(&jStatus, "status", "", i18n.T("episodes: open / closed"))
-	f.StringVar(&jDim, "dim", "", i18n.T("analytics: symbol, playbook, tag, month"))
+	f.StringVar(&jDim, "dim", "", i18n.T("analytics: symbol, account, playbook, weekday, hour, holding, month, tag, mistake"))
 	f.StringVar(&jType, "type", "", i18n.T("reviews: jenis review"))
 	f.StringVar(&jWeek, "week", "", i18n.T("reviews-weekly: mis. 2026-W48"))
 	f.StringVar(&jID, "id", "", i18n.T("ID event/episode"))

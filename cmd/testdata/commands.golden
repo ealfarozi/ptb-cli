@@ -211,7 +211,7 @@ ptb journal profile save  # save
 ptb journal read  # read <RESOURCE>
     --accounts string=""  ID akun dipisah koma
     --date string=""  YYYY-MM-DD untuk daily-day
-    --dim string=""  analytics: symbol, playbook, tag, month
+    --dim string=""  analytics: symbol, account, playbook, weekday, hour, holding, month, tag, mistake
     --from string=""  awal rentang YYYY-MM-DD
     --id string=""  ID event/episode
     --status string=""  episodes: open / closed

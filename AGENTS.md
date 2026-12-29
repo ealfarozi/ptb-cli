@@ -13,7 +13,8 @@
   `Idempotency-Key` → report `billing` on stderr. Keep stdout clean for `--output json|csv|ndjson`.
 - Never print or log tokens or API keys. Secrets live in the OS keychain (`internal/auth`).
 - `go test ./...` must pass on Linux, macOS and Windows (see `.github/workflows/ci.yml`).
-- `cmd/testdata/api_params.json` lists what each API endpoint reads (from the published OpenAPI). When the API changes,
-  update it in the same work: `cmd/api_params_test.go` then checks every flag, choice, bound, help and README example.
-- Every member route the CLI calls is also listed in the backend repo (`cmd/api/testdata/cli_routes.txt`), whose CI
-  fails when the server stops serving one. Add new routes there too.
+- `cmd/testdata/api_params.json` lists what each API endpoint reads. `api-sync.yml` compares it with the published API
+  daily; `cmd/api_params_test.go` then checks every flag, choice, bound, help and README example.
+  Update: `PTB_SPEC_URL=https://developers.papertobillion.com/openapi.json go test ./cmd -run TestAPIParamsAreCurrent -update-params`.
+- `cmd/testdata/routes.txt` is recorded from the commands (`go test ./cmd -run TestRoutesFile -update-routes`), never
+  edited by hand. The backend's CI reads it from `main` and fails when the server does not serve a route.
