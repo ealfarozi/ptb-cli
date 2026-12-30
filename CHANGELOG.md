@@ -1,6 +1,6 @@
 # Changelog
 
-## Berikutnya (belum dirilis)
+## v0.10.0 — 2026-12-30
 
 - Filter API yang belum ada di CLI kini tersedia, dengan arti dan nilai default yang sama:
   - `ptb broker activity`: `--side`, `--sort`, `--order`, dan `--limit` sampai 1.000.
