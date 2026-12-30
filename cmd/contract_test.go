@@ -266,7 +266,7 @@ func TestFlagValidation(t *testing.T) {
 	bad := [][]string{
 		{"ptb_get_most_active", "--limit", "x"},
 		{"ptb_get_most_active", "--limit", "0"},
-		{"ptb_get_most_active", "--limit", "201"},
+		{"ptb_get_most_active", "--limit", "1001"},
 		{"ptb_get_most_active", "--by", "price"},
 		{"ptb_get_most_active", "--date", "2026/12/01"},
 		{"ptb_get_volume_profile", "--from-time", "9"},

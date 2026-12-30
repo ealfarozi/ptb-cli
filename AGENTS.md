@@ -18,3 +18,5 @@
   Update: `PTB_SPEC_URL=https://developers.papertobillion.com/openapi.json go test ./cmd -run TestAPIParamsAreCurrent -update-params`.
 - `cmd/testdata/routes.txt` is recorded from the commands (`go test ./cmd -run TestRoutesFile -update-routes`), never
   edited by hand. The backend's CI reads it from `main` and fails when the server does not serve a route.
+- `cmd/testdata/tools.json` lists every data command's parameters, recorded from `specs`
+  (`go test ./cmd -run TestToolsFile -update-tools`). The backend's CI compares it with the MCP tools.

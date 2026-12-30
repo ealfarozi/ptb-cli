@@ -1,0 +1,1275 @@
+[
+ {
+  "use": "most-active",
+  "tool": "ptb_get_most_active",
+  "params": {
+   "by": {
+    "flag": "by",
+    "type": "enum",
+    "enum": [
+     "value",
+     "volume",
+     "freq",
+     "gainer",
+     "loser"
+    ],
+    "default": "value"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000,
+    "default": "50"
+   }
+  }
+ },
+ {
+  "use": "bubbles",
+  "tool": "ptb_get_bubbles",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "value",
+     "change_pct",
+     "delta_value",
+     "delta_pct",
+     "rvol",
+     "symbol"
+    ]
+   },
+   "symbols": {
+    "flag": "symbols"
+   },
+   "window": {
+    "flag": "window",
+    "type": "enum",
+    "enum": [
+     "1D",
+     "1s",
+     "5s",
+     "10s",
+     "30s",
+     "1m",
+     "3m",
+     "5m",
+     "15m",
+     "30m",
+     "1H",
+     "5D",
+     "20D"
+    ],
+    "default": "1D"
+   }
+  }
+ },
+ {
+  "use": "net-flow [SYMBOL...]",
+  "tool": "ptb_get_net_flow",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000,
+    "default": "20"
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "net",
+     "net_sell",
+     "haka",
+     "haki",
+     "big_buy",
+     "big_sell",
+     "value",
+     "change_pct",
+     "symbol"
+    ],
+    "default": "net"
+   },
+   "symbols": {}
+  }
+ },
+ {
+  "use": "index-ptb",
+  "tool": "ptb_get_index_ptb",
+  "params": {}
+ },
+ {
+  "use": "index [CODE]",
+  "tool": "ptb_get_index",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "index-flow [CODE]",
+  "tool": "ptb_get_index_flow",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "step": {
+    "flag": "step",
+    "type": "enum",
+    "enum": [
+     "1",
+     "5",
+     "10",
+     "30",
+     "60",
+     "180",
+     "300",
+     "900",
+     "1800",
+     "3600"
+    ],
+    "default": "60"
+   }
+  }
+ },
+ {
+  "use": "premarket",
+  "tool": "ptb_get_premarket_auction",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 50,
+    "default": "10"
+   },
+   "slot": {
+    "flag": "slot",
+    "type": "time"
+   }
+  }
+ },
+ {
+  "use": "foreign-flow",
+  "tool": "ptb_get_foreign_flow",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "symbols": {
+    "flag": "symbols"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "picks today",
+  "tool": "ptb_get_picks_today",
+  "params": {}
+ },
+ {
+  "use": "picks history",
+  "tool": "ptb_get_picks_history",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "stock <SYMBOL>",
+  "tool": "ptb_get_stock_profile",
+  "params": {
+   "full": {
+    "flag": "full",
+    "type": "bool"
+   }
+  }
+ },
+ {
+  "use": "corporate-action [SYMBOL]",
+  "tool": "ptb_get_corporate_actions",
+  "params": {
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 100,
+    "default": "30"
+   },
+   "offset": {
+    "flag": "offset",
+    "type": "int"
+   }
+  }
+ },
+ {
+  "use": "scripless [TICKER]",
+  "tool": "ptb_get_scripless",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 100
+   },
+   "metric": {
+    "flag": "metric",
+    "type": "enum",
+    "enum": [
+     "lot",
+     "frequency"
+    ],
+    "default": "lot"
+   },
+   "mode": {
+    "flag": "mode",
+    "type": "enum",
+    "enum": [
+     "summary",
+     "top",
+     "ticker",
+     "history"
+    ],
+    "default": "summary"
+   },
+   "period": {
+    "flag": "period",
+    "type": "enum",
+    "enum": [
+     "1D",
+     "30D",
+     "3M",
+     "6M",
+     "YTD"
+    ]
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "watchlist",
+  "tool": "ptb_get_watchlist",
+  "params": {}
+ },
+ {
+  "use": "calendar",
+  "tool": "ptb_get_calendar",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "extreme-results",
+  "tool": "ptb_get_extreme_results",
+  "params": {
+   "month": {
+    "flag": "month",
+    "type": "int",
+    "min": 1,
+    "max": 12
+   },
+   "year": {
+    "flag": "year",
+    "type": "int",
+    "min": 2020,
+    "max": 2100
+   }
+  }
+ },
+ {
+  "use": "screener",
+  "tool": "get_shark_screener",
+  "params": {
+   "all_instruments": {
+    "flag": "all-instruments",
+    "type": "bool"
+   },
+   "brokerCode": {
+    "flag": "broker"
+   },
+   "dir": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   },
+   "endDate": {
+    "flag": "to",
+    "type": "date"
+   },
+   "isUsingExtremeList": {
+    "flag": "extreme",
+    "type": "bool"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 500,
+    "default": "100"
+   },
+   "minAvgValue": {
+    "flag": "min-avg-value",
+    "type": "int"
+   },
+   "page": {
+    "flag": "page",
+    "type": "int",
+    "min": 1,
+    "default": "1"
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "diffValue",
+     "relativeValue",
+     "symbol"
+    ]
+   },
+   "startDate": {
+    "flag": "from",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "broker summary <SYMBOL>",
+  "tool": "get_broker_summary",
+  "params": {
+   "brokers": {
+    "flag": "brokers"
+   },
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "investor": {
+    "flag": "investor",
+    "type": "enum",
+    "enum": [
+     "all",
+     "foreign",
+     "domestic"
+    ]
+   },
+   "side": {
+    "flag": "side",
+    "type": "enum",
+    "enum": [
+     "both",
+     "buy",
+     "sell"
+    ]
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   },
+   "top": {
+    "flag": "top",
+    "type": "int",
+    "max": 200
+   }
+  }
+ },
+ {
+  "use": "broker net-position <SYMBOL>",
+  "tool": "get_broker_net_position",
+  "params": {
+   "endDate": {
+    "flag": "to",
+    "type": "date"
+   },
+   "startDate": {
+    "flag": "from",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "broker inventory <SYMBOL...>",
+  "tool": "get_inventory_chart",
+  "params": {
+   "brokers": {
+    "flag": "brokers"
+   },
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "symbols": {},
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "broker price <SYMBOL>",
+  "tool": "get_price_chart",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "interval": {
+    "flag": "interval",
+    "type": "enum",
+    "enum": [
+     "1d",
+     "1w",
+     "1mo"
+    ],
+    "default": "1d"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "broker foreign-list",
+  "tool": "get_foreign_brokers",
+  "params": {}
+ },
+ {
+  "use": "broker top",
+  "tool": "ptb_get_top_brokers",
+  "params": {
+   "days": {
+    "flag": "days",
+    "type": "enum",
+    "enum": [
+     "1",
+     "5",
+     "20"
+    ],
+    "default": "5"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 20,
+    "default": "8"
+   },
+   "type": {
+    "flag": "type",
+    "type": "enum",
+    "enum": [
+     "all",
+     "foreign",
+     "domestic"
+    ],
+    "default": "all"
+   }
+  }
+ },
+ {
+  "use": "broker activity <BROKER>",
+  "tool": "ptb_get_broker_activity",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 50,
+    "default": "10"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "broker stalker <BROKER>",
+  "tool": "get_broker_stalker",
+  "params": {
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "default": "20"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "orderflow <SYMBOL>",
+  "tool": "ptb_get_orderflow",
+  "params": {
+   "bars": {
+    "flag": "bars",
+    "type": "int",
+    "min": 1,
+    "max": 1000,
+    "default": "48"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "fromTime": {
+    "flag": "from-time",
+    "type": "time"
+   },
+   "tf": {
+    "flag": "tf",
+    "type": "enum",
+    "enum": [
+     "1s",
+     "5s",
+     "10s",
+     "30s",
+     "1m",
+     "3m",
+     "5m",
+     "15m",
+     "30m",
+     "1H",
+     "1D"
+    ],
+    "default": "5m"
+   },
+   "toTime": {
+    "flag": "to-time",
+    "type": "time"
+   }
+  }
+ },
+ {
+  "use": "big-trades <SYMBOL>",
+  "tool": "ptb_get_big_trades",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "fromTime": {
+    "flag": "from-time",
+    "type": "time"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000,
+    "default": "30"
+   },
+   "minValue": {
+    "flag": "min-value",
+    "type": "int"
+   },
+   "percentile": {
+    "flag": "percentile",
+    "type": "enum",
+    "enum": [
+     "80",
+     "90",
+     "95",
+     "99"
+    ],
+    "default": "99"
+   },
+   "side": {
+    "flag": "side",
+    "type": "enum",
+    "enum": [
+     "all",
+     "buy",
+     "sell"
+    ]
+   },
+   "toTime": {
+    "flag": "to-time",
+    "type": "time"
+   }
+  }
+ },
+ {
+  "use": "book-events <SYMBOL>",
+  "tool": "ptb_get_book_events",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "minDrop": {
+    "flag": "min-drop",
+    "type": "enum",
+    "enum": [
+     "30",
+     "50",
+     "70"
+    ],
+    "default": "50"
+   },
+   "percentile": {
+    "flag": "percentile",
+    "type": "enum",
+    "enum": [
+     "80",
+     "90",
+     "95",
+     "99"
+    ],
+    "default": "90"
+   }
+  }
+ },
+ {
+  "use": "auction-hub <SYMBOL>",
+  "tool": "ptb_get_auction_hub",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "volume-profile <SYMBOL>",
+  "tool": "ptb_get_volume_profile",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "fromTime": {
+    "flag": "from-time",
+    "type": "time"
+   },
+   "toTime": {
+    "flag": "to-time",
+    "type": "time"
+   },
+   "valueArea": {
+    "flag": "value-area",
+    "type": "number"
+   }
+  }
+ },
+ {
+  "use": "done-trades <SYMBOL>",
+  "tool": "ptb_get_done_trades",
+  "params": {
+   "broker": {
+    "flag": "broker"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "fromTime": {
+    "flag": "from-time",
+    "type": "time"
+   },
+   "investor": {
+    "flag": "investor",
+    "type": "enum",
+    "enum": [
+     "all",
+     "foreign",
+     "domestic"
+    ]
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000,
+    "default": "50"
+   },
+   "minLots": {
+    "flag": "min-lots",
+    "type": "int"
+   },
+   "minValue": {
+    "flag": "min-value",
+    "type": "int"
+   },
+   "offset": {
+    "flag": "offset",
+    "type": "int"
+   },
+   "priceFrom": {
+    "flag": "price-from",
+    "type": "int"
+   },
+   "priceTo": {
+    "flag": "price-to",
+    "type": "int"
+   },
+   "side": {
+    "flag": "side",
+    "type": "enum",
+    "enum": [
+     "all",
+     "buy",
+     "sell",
+     "auction"
+    ]
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "time_desc",
+     "time_asc"
+    ],
+    "default": "time_desc"
+   },
+   "toTime": {
+    "flag": "to-time",
+    "type": "time"
+   }
+  }
+ },
+ {
+  "use": "heatmap <SYMBOL>",
+  "tool": "ptb_get_heatmap",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "depth": {
+    "flag": "depth",
+    "type": "int",
+    "min": 1,
+    "max": 10,
+    "default": "5"
+   },
+   "minutes": {
+    "flag": "minutes",
+    "type": "int",
+    "min": 1,
+    "max": 120,
+    "default": "30"
+   }
+  }
+ },
+ {
+  "use": "orderbook <SYMBOL>",
+  "tool": "ptb_get_orderbook",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "depth": {
+    "flag": "depth",
+    "type": "int",
+    "min": 1,
+    "max": 10
+   }
+  }
+ },
+ {
+  "use": "quote <SYMBOL>",
+  "tool": "ptb_get_quote",
+  "params": {}
+ },
+ {
+  "use": "technical <SYMBOL>",
+  "tool": "ptb_get_technical",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "ema": {
+    "flag": "ema",
+    "default": "20"
+   },
+   "lookback": {
+    "flag": "lookback",
+    "type": "int",
+    "min": 10,
+    "max": 250,
+    "default": "120"
+   },
+   "macd": {
+    "flag": "macd",
+    "default": "12,26,9"
+   },
+   "rsi_period": {
+    "flag": "rsi-period",
+    "type": "int",
+    "min": 2,
+    "max": 100,
+    "default": "14"
+   },
+   "series": {
+    "flag": "series",
+    "type": "bool"
+   },
+   "sma": {
+    "flag": "sma",
+    "default": "20,50"
+   }
+  }
+ },
+ {
+  "use": "performance <SYMBOL>",
+  "tool": "ptb_get_performance",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "periods": {
+    "flag": "periods"
+   }
+  }
+ },
+ {
+  "use": "pressure <SYMBOL>",
+  "tool": "ptb_get_pressure",
+  "params": {
+   "cursor": {
+    "flag": "cursor"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "interval": {
+    "flag": "interval",
+    "type": "enum",
+    "enum": [
+     "1m",
+     "5m",
+     "15m"
+    ],
+    "default": "1m"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   }
+  }
+ },
+ {
+  "use": "compare <SYMBOL...>",
+  "tool": "ptb_compare",
+  "params": {
+   "days": {
+    "flag": "days",
+    "type": "enum",
+    "enum": [
+     "22",
+     "66",
+     "132"
+    ],
+    "default": "66"
+   },
+   "symbols": {}
+  }
+ },
+ {
+  "use": "radar <market|anomaly|technical>",
+  "tool": "ptb_get_radar",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   },
+   "min_change_pct": {
+    "flag": "min-change-pct",
+    "type": "number"
+   },
+   "min_ratio": {
+    "flag": "min-ratio",
+    "type": "number"
+   },
+   "min_turnover": {
+    "flag": "min-turnover",
+    "type": "number"
+   },
+   "rsi_period": {
+    "flag": "rsi-period",
+    "type": "int",
+    "min": 2,
+    "max": 100,
+    "default": "14"
+   },
+   "symbols": {
+    "flag": "symbols"
+   },
+   "tab": {
+    "flag": "tab",
+    "type": "enum",
+    "enum": [
+     "acc",
+     "dist",
+     "mom",
+     "updist",
+     "downacc",
+     "flat"
+    ]
+   }
+  }
+ },
+ {
+  "use": "rankings",
+  "tool": "ptb_get_trade_flow_rankings",
+  "params": {
+   "by": {
+    "flag": "by",
+    "type": "enum",
+    "enum": [
+     "ratio",
+     "net",
+     "turnover"
+    ]
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   },
+   "min_turnover": {
+    "flag": "min-turnover",
+    "type": "number"
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   }
+  }
+ },
+ {
+  "use": "movers",
+  "tool": "ptb_get_movers",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 200,
+    "default": "15"
+   },
+   "min_value": {
+    "flag": "min-value",
+    "type": "number"
+   },
+   "type": {
+    "flag": "type",
+    "type": "enum",
+    "enum": [
+     "gainer",
+     "loser",
+     "both"
+    ],
+    "default": "both"
+   }
+  }
+ },
+ {
+  "use": "eod",
+  "tool": "ptb_get_eod",
+  "params": {
+   "board": {
+    "flag": "board",
+    "type": "enum",
+    "enum": [
+     "RG",
+     "NG",
+     "TN"
+    ]
+   },
+   "cursor": {
+    "flag": "cursor"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "fields": {
+    "flag": "fields"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "code",
+     "value",
+     "volume",
+     "freq",
+     "change_pct"
+    ]
+   },
+   "symbols": {
+    "flag": "symbols"
+   }
+  }
+ },
+ {
+  "use": "sectors <sectors|rotation|contributors|clusters>",
+  "tool": "ptb_get_sectors",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "limit": {
+    "flag": "limit",
+    "type": "int",
+    "min": 1,
+    "max": 1000
+   },
+   "min_turnover": {
+    "flag": "min-turnover",
+    "type": "number"
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ]
+   },
+   "per_sector": {
+    "flag": "per-sector",
+    "type": "int",
+    "min": 1,
+    "max": 50,
+    "default": "12"
+   },
+   "sector": {
+    "flag": "sector"
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "points",
+     "change_pct",
+     "weight",
+     "turnover",
+     "pressure"
+    ]
+   }
+  }
+ },
+ {
+  "use": "market-action <action|flow>",
+  "tool": "ptb_get_market_action",
+  "params": {
+   "date": {
+    "flag": "date",
+    "type": "date"
+   },
+   "interval": {
+    "flag": "interval",
+    "type": "enum",
+    "enum": [
+     "1m",
+     "5m",
+     "15m"
+    ]
+   }
+  }
+ },
+ {
+  "use": "index-activity [CODE...]",
+  "tool": "ptb_get_index_activity",
+  "params": {
+   "codes": {},
+   "cursor": {
+    "flag": "cursor"
+   },
+   "date": {
+    "flag": "date",
+    "type": "date"
+   }
+  }
+ },
+ {
+  "use": "quadrant",
+  "tool": "ptb_get_quadrant",
+  "params": {
+   "board": {
+    "flag": "board",
+    "type": "enum",
+    "enum": [
+     "RG"
+    ],
+    "default": "RG"
+   },
+   "broker": {
+    "flag": "broker"
+   },
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
+   "period": {
+    "flag": "period",
+    "type": "enum",
+    "enum": [
+     "1d",
+     "5d",
+     "1m",
+     "3m",
+     "6m",
+     "ytd",
+     "1y"
+    ],
+    "default": "1m"
+   },
+   "symbol": {
+    "flag": "symbol"
+   },
+   "to": {
+    "flag": "to",
+    "type": "date"
+   },
+   "top": {
+    "flag": "top",
+    "type": "int",
+    "min": 1,
+    "max": 200,
+    "default": "50"
+   },
+   "who": {
+    "flag": "who",
+    "type": "enum",
+    "enum": [
+     "all",
+     "shark",
+     "retail"
+    ],
+    "default": "all"
+   }
+  }
+ }
+]

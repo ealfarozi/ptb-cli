@@ -206,8 +206,8 @@ N 个自然日范围的简写（1–370；历史数据无时间限制，但按�
 
 **校验：**flag 的值会在发送请求前检查：数字（`--limit`、`--bars`、…）及其范围、
 日期 `YYYY-MM-DD`、时间 `HH:MM`，以及固定选项（`--tf`、`--sort`、…）。错误 = exit 2。各命令 `--limit` 的
-默认值和上限见 `ptb <命令> --help`，例如 `most-active` 50（最多 200）、`net-flow` 20（最多 100）、
-`screener` 100（最多 500）、`done-trades` 50（最多 200）、`broker top` 8（最多 20）。
+默认值和上限见 `ptb <命令> --help`，例如 `most-active` 50（最多 1,000）、`net-flow` 20（最多 1,000）、
+`screener` 100（最多 500）、`done-trades` 50（最多 1,000）、`broker top` 8（最多 20）。
 
 | 退出码 | 含义 |
 |---|---|

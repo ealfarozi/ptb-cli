@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.9.0 — 2026-12-30
+
+- Filter perintah Live kini sama dengan API dan MCP: `ptb big-trades` menerima `--percentile`, `--side`, `--from-time`, dan
+  `--to-time`; `ptb done-trades` menerima `--min-lots`, `--price-from`, `--price-to`, `--investor`, `--sort`, dan
+  `--side auction`; `ptb orderflow` menerima timeframe 1s–1D dan jam mulai/akhir; `ptb volume-profile` menerima
+  `--value-area`. `--limit` dan `--bars` sampai 1.000.
+- `--from-time`/`--to-time` memakai arti yang sama dengan API: inklusif, dan `10:15` berarti 10:15:00. Untuk satu menit
+  penuh pakai `--to-time 10:15:59`.
+- `ptb net-flow --date` dan `ptb bubbles --date` membaca sesi yang sudah selesai; keduanya juga menerima `--order` dan
+  `--limit` sampai 1.000, dan `bubbles` menerima `--sort` dan `--symbols`.
+- `ptb broker summary` menerima `--investor`, `--brokers`, `--side`, dan `--top`.
+- `ptb foreign-flow --symbols BBCA,TLKM` menambah net harian per saham. `ptb corporate-action BBCA` kini mengikuti
+  `--limit` (sebelumnya diabaikan) dan menerima `--offset`.
+- Nama perintah, nama flag, dan nilai pilihannya tidak peka huruf besar/kecil: `--TF 1h`, `--order DESC`, `-o JSON`.
+
+Perbaikan di server, berlaku juga untuk versi CLI lama:
+
+- `ptb journal write` dan `ptb journal thesis save --id` kini boleh mengirim sebagian field; field lain tetap seperti
+  semula. Harga, fee, dan jumlah uang di `--data` boleh angka atau teks.
+- Transaksi `DIVIDEND` menyimpan kode sahamnya.
+- `delete-note` untuk catatan yang belum di Sampah kini menjelaskan caranya (`update-note` dengan `"trashed": true`).
+
 ## v0.8.0 — 2026-12-29
 
 - `ptb radar technical` kini bisa dipakai: isi `--symbols BBCA,BBRI` (maks 50). Sebelumnya selalu ditolak server.

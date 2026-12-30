@@ -206,8 +206,8 @@ N 個曆日範圍的簡寫（1–370；歷史數據沒有時間限制，但按�
 
 **驗證：**flag 的值會在傳送請求前檢查：數字（`--limit`、`--bars`、…）及其範圍、
 日期 `YYYY-MM-DD`、時間 `HH:MM`，以及固定選項（`--tf`、`--sort`、…）。錯誤 = exit 2。各指令 `--limit` 的
-預設值及上限見 `ptb <指令> --help`，例如 `most-active` 50（最多 200）、`net-flow` 20（最多 100）、
-`screener` 100（最多 500）、`done-trades` 50（最多 200）、`broker top` 8（最多 20）。
+預設值及上限見 `ptb <指令> --help`，例如 `most-active` 50（最多 1,000）、`net-flow` 20（最多 1,000）、
+`screener` 100（最多 500）、`done-trades` 50（最多 1,000）、`broker top` 8（最多 20）。
 
 | 退出碼 | 意思 |
 |---|---|

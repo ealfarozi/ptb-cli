@@ -204,8 +204,8 @@ N hari kalender terakhir s.d. hari ini WIB (1–370; histori tanpa batas waktu, 
 
 **Validasi:** nilai flag diperiksa sebelum permintaan dikirim: angka (`--limit`, `--bars`, …) dengan rentangnya,
 tanggal `YYYY-MM-DD`, jam `HH:MM`, dan pilihan tetap (`--tf`, `--sort`, …). Salah = exit 2. Default dan batas
-`--limit` tiap perintah ada di `ptb <perintah> --help`, mis. `most-active` 50 (maks 200), `net-flow` 20 (maks 100),
-`screener` 100 (maks 500), `done-trades` 50 (maks 200), `broker top` 8 (maks 20).
+`--limit` tiap perintah ada di `ptb <perintah> --help`, mis. `most-active` 50 (maks 1.000), `net-flow` 20 (maks 1.000),
+`screener` 100 (maks 500), `done-trades` 50 (maks 1.000), `broker top` 8 (maks 20).
 
 | Kode keluar | Arti |
 |---|---|
