@@ -234,6 +234,7 @@
   "Tambah saham di Watchlist (member Prime aktif; minta konfirmasi)": "將股票加入 Watchlist（有效 Prime 會員；會要求確認）",
   "Tandai notifikasi sudah dibaca (ID tertentu atau --all)": "將通知標為已讀（指定 ID 或 --all）",
   "Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap.": "不帶參數：此帳戶可開啟的指南列表。帶 FITUR（例如 net-flow、order-flow）：完整指南內容。",
+  "Tanpa tanggal: sesi hari ini (live). --date: satu sesi yang sudah selesai. --from/--to atau --days: akumulasi\nHAKA, HAKI, lelang, dan jumlah Big Trade semua sesi dalam rentang (maks 370 hari); perubahan harga dihitung\ndari penutupan sebelum sesi pertama. missingSessions = sesi yang datanya belum siap sehingga belum ikut dihitung.": "不帶日期：今天的交易日（即時）。--date：一個已結束的交易日。--from/--to 或 --days：累計範圍內所有交易日的\nHAKA、HAKI、競價成交額和 Big Trade 筆數（最多 370 天）；升跌幅由第一個交易日之前的\n收市價計起。missingSessions = 數據尚未就緒、因此未計入的交易日。",
   "Tekanan beli vs jual satu saham hari itu dan per menit": "單一股票當日及每分鐘買賣壓力",
   "Terpotong %d token · total %d": "已扣 %d token · 合計 %d",
   "Terpotong: %d token": "已扣：%d token",

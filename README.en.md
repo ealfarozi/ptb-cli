@@ -95,7 +95,7 @@ Free for active Prime members:
 | `ptb broker foreign-list` | Foreign Broker list (securities firms classed foreign by ownership, FOREIGN_BROKER list) |
 | `ptb broker price BBCA` | Daily, weekly (`--interval 1w`) or monthly (`--interval 1mo`) prices for broker analysis |
 | `ptb foreign-flow --from … --to …` | Market-wide foreign flow (Foreign Investor: investor type on each trade) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM`, `ptb net-flow --days 30` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes); `--days 30` or `--from`/`--to` = sum of several sessions |
 | `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Market data |
 | `ptb index IHSG [--interval 1d]` | Indices |

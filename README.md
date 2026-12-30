@@ -95,7 +95,7 @@ Gratis untuk member Prime aktif:
 | `ptb broker foreign-list` | Daftar Foreign Broker (sekuritas asing menurut kepemilikan, daftar FOREIGN_BROKER) |
 | `ptb broker price BBCA` | Harga harian, mingguan (`--interval 1w`) atau bulanan (`--interval 1mo`) untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM`, `ptb net-flow --days 30` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham); `--days 30` atau `--from`/`--to` = akumulasi beberapa sesi |
 | `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
 | `ptb index IHSG [--interval 1d]` | Indeks |

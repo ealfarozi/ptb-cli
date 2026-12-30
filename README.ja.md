@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 | `ptb broker foreign-list` | Foreign Broker の一覧（所有者基準で外資系とされる証券会社、FOREIGN_BROKER リスト） |
 | `ptb broker price BBCA` | broker 分析用の日次・週次（`--interval 1w`）・月次（`--interval 1mo`）価格 |
 | `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー（Foreign Investor：各約定の投資家区分） |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定） |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM`, `ptb net-flow --days 30` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定）。`--days 30` または `--from`/`--to` = 複数セッションの合計 |
 | `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市場データ |
 | `ptb index IHSG [--interval 1d]` | 指数 |

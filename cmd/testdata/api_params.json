@@ -27,7 +27,7 @@
   "/market/foreign-flow/stocks": {"date": {}, "side": {"enum": ["all", "accumulation", "distribution"]}, "order": {"enum": ["asc", "desc"]}, "board": {"enum": ["RG", "NG", "ALL"]}, "limit": {"min": 1, "max": 1000}, "cursor": {}},
   "/market/most-active": {"by": {"enum": ["value", "volume", "freq", "gainer", "loser"]}, "date": {}, "limit": {"min": 1, "max": 1000}},
   "/market/movers": {"date": {}, "type": {"enum": ["gainer", "loser", "both"]}, "min_value": {}, "limit": {"min": 1, "max": 200}},
-  "/market/net-flow": {"date": {}, "symbols": {}, "sort": {"enum": ["net_value", "buy_value", "sell_value", "big_buy", "big_sell", "change_pct", "symbol"]}, "order": {"enum": ["asc", "desc"]}, "limit": {"min": 1, "max": 1000}, "cursor": {}},
+  "/market/net-flow": {"date": {}, "from": {}, "to": {}, "symbols": {}, "sort": {"enum": ["net_value", "buy_value", "sell_value", "big_buy", "big_sell", "change_pct", "symbol"]}, "order": {"enum": ["asc", "desc"]}, "limit": {"min": 1, "max": 1000}, "cursor": {}},
   "/market/premarket-auction": {"date": {}, "slot": {}, "limit": {"min": 1, "max": 1000}, "cursor": {}},
   "/market/scripless": {"from": {}, "to": {}, "symbol": {}, "event_type": {}, "min_lots": {}, "min_pct_outstanding": {}, "sort": {"enum": ["date", "lot", "pct_outstanding", "value"]}, "order": {"enum": ["asc", "desc"]}, "limit": {"min": 1, "max": 1000}, "cursor": {}},
   "/market/scripless/top": {"metric": {"enum": ["lot", "frequency", "pct_outstanding", "value"]}, "period": {"enum": ["1D", "7D", "30D", "3M", "6M", "YTD"]}, "limit": {"min": 1, "max": 100}},

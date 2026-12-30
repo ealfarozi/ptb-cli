@@ -234,6 +234,7 @@
   "Tambah saham di Watchlist (member Prime aktif; minta konfirmasi)": "Add stocks to the Watchlist (active Prime members; asks for confirmation)",
   "Tandai notifikasi sudah dibaca (ID tertentu atau --all)": "Mark notifications as read (specific IDs or --all)",
   "Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap.": "Without arguments: the guides this account can open. With FITUR (e.g. net-flow, order-flow): the full guide.",
+  "Tanpa tanggal: sesi hari ini (live). --date: satu sesi yang sudah selesai. --from/--to atau --days: akumulasi\nHAKA, HAKI, lelang, dan jumlah Big Trade semua sesi dalam rentang (maks 370 hari); perubahan harga dihitung\ndari penutupan sebelum sesi pertama. missingSessions = sesi yang datanya belum siap sehingga belum ikut dihitung.": "Without a date: today's session (live). --date: one finished session. --from/--to or --days: adds up\nHAKA, HAKI, auction value, and Big Trade counts over every session in the range (max 370 days); the price change\nis measured from the close before the first session. missingSessions = sessions whose data is not ready yet, so they are not counted.",
   "Tekanan beli vs jual satu saham hari itu dan per menit": "Buy vs sell pressure of one stock for the day and per minute",
   "Terpotong %d token · total %d": "Charged %d token · total %d",
   "Terpotong: %d token": "Charged: %d token",

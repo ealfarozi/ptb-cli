@@ -234,6 +234,7 @@
   "Tambah saham di Watchlist (member Prime aktif; minta konfirmasi)": "Watchlist に銘柄を追加（有効な Prime 会員。確認あり）",
   "Tandai notifikasi sudah dibaca (ID tertentu atau --all)": "通知を既読にする（特定の ID または --all）",
   "Tanpa argumen: daftar panduan yang bisa dibuka akun ini. Dengan FITUR (mis. net-flow, order-flow): isi panduan lengkap.": "引数なし: このアカウントで開けるガイドの一覧。FITUR（例: net-flow、order-flow）を指定: ガイドの全文。",
+  "Tanpa tanggal: sesi hari ini (live). --date: satu sesi yang sudah selesai. --from/--to atau --days: akumulasi\nHAKA, HAKI, lelang, dan jumlah Big Trade semua sesi dalam rentang (maks 370 hari); perubahan harga dihitung\ndari penutupan sebelum sesi pertama. missingSessions = sesi yang datanya belum siap sehingga belum ikut dihitung.": "日付なし：本日のセッション（ライブ）。--date：終了済みの1セッション。--from/--to または --days：期間内の全セッションの\nHAKA、HAKI、オークション売買代金、Big Trade 件数を合計します（最大370日）。騰落率は最初のセッションの\n前の終値から計算します。missingSessions = データが未準備のため、まだ集計に含まれていないセッション。",
   "Tekanan beli vs jual satu saham hari itu dan per menit": "1 銘柄の当日および 1 分ごとの買い対売りの圧力",
   "Terpotong %d token · total %d": "差し引き %d token · 合計 %d",
   "Terpotong: %d token": "差し引き: %d token",

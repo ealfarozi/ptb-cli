@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 會要求確認，自動 
 | `ptb broker foreign-list` | Foreign Broker 列表（按股權歸屬認定的外資券商，FOREIGN_BROKER 名單） |
 | `ptb broker price BBCA` | 供 broker 分析用的每日、每週（`--interval 1w`）或每月（`--interval 1mo`）價格 |
 | `ptb foreign-flow --from … --to …` | 全市場外資流向（Foreign Investor：每宗成交的投資者類型） |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主動買入/主動賣出；可選擇只限指定股票代號） |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM`, `ptb net-flow --days 30` | Net Flow HAKA/HAKI（主動買入/主動賣出；可選擇只限指定股票代號）；`--days 30` 或 `--from`/`--to` = 多個交易日累計 |
 | `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市場數據 |
 | `ptb index IHSG [--interval 1d]` | 指數 |

@@ -290,10 +290,13 @@ ptb movers  # movers
     --type enum=""  daftar yang ditampilkan (gainer|loser|both, default both)
 ptb net-flow  # net-flow [SYMBOL...]
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
+    --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
+    --from date=""  tanggal awal YYYY-MM-DD
     --limit int=""  jumlah baris (1–1000, default 20)
     --order enum=""  arah urutan (asc|desc, default desc)
     --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value|change_pct|symbol, default net)
     --symbols string="" [hidden]  kode saham dipisah koma
+    --to date=""  tanggal akhir YYYY-MM-DD
 ptb notifications aliases=notif [group]  # notifications
 ptb notifications list  # list
     --limit int="0"  jumlah notifikasi (default 20, maks 100)

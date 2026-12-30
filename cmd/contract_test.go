@@ -211,6 +211,7 @@ func TestRangeMappingIsExplicit(t *testing.T) {
 		"ptb_get_scripless":       {"from", "to"},
 		"ptb_get_index":           {"from", "to"},
 		"ptb_get_quadrant":        {"from", "to"},
+		"ptb_get_net_flow":        {"from", "to"},
 	}
 	n := 0
 	for _, s := range specs {
