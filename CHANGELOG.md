@@ -1,5 +1,21 @@
 # Changelog
 
+## Berikutnya (belum dirilis)
+
+- Filter API yang belum ada di CLI kini tersedia, dengan arti dan nilai default yang sama:
+  - `ptb broker activity`: `--side`, `--sort`, `--order`, dan `--limit` sampai 1.000.
+  - `ptb broker net-position`: `--brokers` dan `--group shark|retail`.
+  - `ptb broker inventory`: `--mode group` dan `--top` (maks 5 saham per permintaan bila salah satunya dipakai).
+  - `ptb corporate-action BBCA --type BUYBACK` atau `--stage COMPLETED`: radar aksi korporasi (merger, tender offer, right
+    issue, dan lainnya) satu saham. `--limit` sampai 1.000.
+  - `ptb scripless --mode events`: daftar konversi dengan `--event-type`, `--min-lots`, `--min-pct-outstanding`, `--sort`,
+    `--order`, `--limit` sampai 1.000, dan `--cursor`. `--mode top` menerima `--metric pct_outstanding|value` dan `--period 7D`.
+  - `ptb index IHSG --interval 1d|1m`, `ptb picks history --result win|loss|draw|open`, dan `ptb premarket --limit` sampai 1.000.
+  - `ptb heatmap BBCA --date …`: `--step`, `--from-time`, dan `--to-time` untuk sesi yang sudah selesai (gratis).
+- `ptb screener` untuk login member kini hanya menampilkan saham biasa, sama dengan API dan MCP. Sebelumnya waran dan right
+  ikut muncul walau `--all-instruments` tidak dipakai.
+- `--help` kini menyebut nilai default semua flag yang punya default di server.
+
 ## v0.9.0 — 2026-12-30
 
 - Filter perintah Live kini sama dengan API dan MCP: `ptb big-trades` menerima `--percentile`, `--side`, `--from-time`, dan

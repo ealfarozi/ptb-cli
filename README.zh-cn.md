@@ -87,22 +87,22 @@ ptb api -X POST /batch --data @batch.json            # 会要求确认，自动 
 |---|---|
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
-| `ptb broker net-position BBCA --from … --to …` | 每日 broker 净持仓 |
-| `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory（也可用 `BBCA,TLKM`） |
-| `ptb broker activity AK --from … --to …` | 单个 broker 买入/卖出最多的股票 |
+| `ptb broker net-position BBCA --from … --to … [--group shark]` | 每日 broker 净持仓 |
+| `ptb broker inventory BBCA TLKM --from … --to … [--top 5]` | Broker inventory（也可用 `BBCA,TLKM`） |
+| `ptb broker activity AK --from … --to … [--side sell --sort value]` | 单个 broker 买入/卖出最多的股票 |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（单个 broker 的个股明细，与网页版相同） |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最活跃 broker：最近 1/5/20 个交易日买入 + 卖出金额最大；`--type foreign` = Foreign Broker（按股权归属） |
 | `ptb broker foreign-list` | Foreign Broker 列表（按股权归属认定的外资券商，FOREIGN_BROKER 名单） |
 | `ptb broker price BBCA` | 用于 broker 分析的日线、周线（`--interval 1w`）或月线（`--interval 1mo`）价格 |
 | `ptb foreign-flow --from … --to …` | 全市场外资流向（Foreign Investor：每笔成交的投资者类型） |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（主动买入/主动卖出；可选只限指定股票代码） |
-| `ptb picks today` / `ptb picks history` | Picks |
+| `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市场数据 |
-| `ptb index IHSG` | 指数 |
+| `ptb index IHSG [--interval 1d]` | 指数 |
 | `ptb premarket` | 开盘前集合竞价（IEP） |
 | `ptb stock ADRO --full` | 股票资料 |
-| `ptb corporate-action BBCA` | 公司行动 |
-| `ptb scripless --mode top` | Scripless |
+| `ptb corporate-action BBCA [--type BUYBACK]` | 公司行动 |
+| `ptb scripless --mode top` / `ptb scripless --mode events --min-lots 100000` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | 修改 Watchlist（等同网页上的 ★，最多 200 只股票）；会要求确认 |
 | `ptb alert list` | Autopilot alert 列表、状态和配额（最多 5 个启用中） |
 | `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | 创建 Autopilot alert（price、big_trade、close_bars、delta、giveback、foreign_net = Foreign Investor 净额、broker_net、thesis）。创建免费，**每次触发通知收取 2 token**；必须加 `--accept-cost` |

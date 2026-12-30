@@ -87,22 +87,22 @@ ptb api -X POST /batch --data @batch.json            # 確認を求める、Idem
 |---|---|
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
-| `ptb broker net-position BBCA --from … --to …` | broker の日次ネットポジション |
-| `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory（`BBCA,TLKM` も可） |
-| `ptb broker activity AK --from … --to …` | 1 つの broker が最も多く買った/売った銘柄 |
+| `ptb broker net-position BBCA --from … --to … [--group shark]` | broker の日次ネットポジション |
+| `ptb broker inventory BBCA TLKM --from … --to … [--top 5]` | Broker inventory（`BBCA,TLKM` も可） |
+| `ptb broker activity AK --from … --to … [--side sell --sort value]` | 1 つの broker が最も多く買った/売った銘柄 |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker（1 つの broker の銘柄別詳細、Web と同じ） |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 最も活発な broker：直近 1/5/20 営業日の買い + 売り金額が最大。`--type foreign` = Foreign Broker（所有者基準） |
 | `ptb broker foreign-list` | Foreign Broker の一覧（所有者基準で外資系とされる証券会社、FOREIGN_BROKER リスト） |
 | `ptb broker price BBCA` | broker 分析用の日次・週次（`--interval 1w`）・月次（`--interval 1mo`）価格 |
 | `ptb foreign-flow --from … --to …` | 市場全体の外国人投資家フロー（Foreign Investor：各約定の投資家区分） |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI（積極的買い/積極的売り。任意で銘柄コードに限定） |
-| `ptb picks today` / `ptb picks history` | Picks |
+| `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 市場データ |
-| `ptb index IHSG` | 指数 |
+| `ptb index IHSG [--interval 1d]` | 指数 |
 | `ptb premarket` | 寄付き前（IEP） |
 | `ptb stock ADRO --full` | 銘柄プロフィール |
-| `ptb corporate-action BBCA` | コーポレートアクション |
-| `ptb scripless --mode top` | Scripless |
+| `ptb corporate-action BBCA [--type BUYBACK]` | コーポレートアクション |
+| `ptb scripless --mode top` / `ptb scripless --mode events --min-lots 100000` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Watchlist の変更（Web の ★ と同じ、最大 200 銘柄）。確認を求める |
 | `ptb alert list` | Autopilot alert の一覧、状態、枠（有効は最大 5 件） |
 | `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Autopilot alert を作成（price、big_trade、close_bars、delta、giveback、foreign_net = Foreign Investor ネット、broker_net、thesis）。作成は無料、**通知が発生するたびに 2 token**。`--accept-cost` が必須 |

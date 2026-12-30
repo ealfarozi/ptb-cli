@@ -165,15 +165,15 @@ func dataSpecFor(use, tool, tpl, short, example string, nargs int, flags []flagS
 }
 
 var dataToolSpecs = func() []dataSpec {
-	lim := limitF("", 1000)
 	cursor := flagSpec{Name: "cursor", Usage: i18n.T("lanjutan halaman (meta.next_cursor)")}
 	rsi := flagSpec{Name: "rsi-period", Query: "rsi_period", Type: tInt, Min: 2, Max: 100, Default: "14", Usage: i18n.T("periode RSI (hari)")}
 	minTurnover := flagSpec{Name: "min-turnover", Query: "min_turnover", Type: tNumber, Usage: i18n.T("turnover minimal (Rp)")}
-	asc := enumF("order", i18n.T("arah urutan"), "", "asc", "desc")
+	desc := enumF("order", i18n.T("arah urutan"), "desc", "asc", "desc")
+	def := func(f flagSpec, d string) flagSpec { f.Default = d; return f }
 	out := []dataSpec{
 		dataSpecFor("orderbook <SYMBOL>", "ptb_get_orderbook", "/stocks/{symbol}/orderbook",
 			i18n.T("Order book satu saham: bid/offer per harga, antrian lot, OHLC, imbalance (gratis untuk Prime dan Lite)"),
-			"  ptb orderbook BBCA\n  ptb orderbook BBCA --date 2026-12-12", 1, []flagSpec{dateFlag, {Name: "depth", Type: tInt, Min: 1, Max: 10, Usage: i18n.T("level bid/ask")}}, checkSymbol),
+			"  ptb orderbook BBCA\n  ptb orderbook BBCA --date 2026-12-12", 1, []flagSpec{dateFlag, {Name: "depth", Type: tInt, Min: 1, Max: 10, Default: "10", Usage: i18n.T("level bid/ask")}}, checkSymbol),
 		dataSpecFor("quote <SYMBOL>", "ptb_get_quote", "/stocks/{symbol}/quote",
 			i18n.T("Harga terkini satu saham: last, perubahan, OHLC, volume, nilai, batas ARA/ARB"),
 			"  ptb quote BBCA", 1, nil, checkSymbol),
@@ -192,7 +192,7 @@ var dataToolSpecs = func() []dataSpec {
 		dataSpecFor("pressure <SYMBOL>", "ptb_get_pressure", "/stocks/{symbol}/pressure",
 			i18n.T("Tekanan beli vs jual satu saham hari itu dan per menit"),
 			"  ptb pressure BBCA\n  ptb pressure BBCA --interval 15m", 1,
-			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "1m", "1m", "5m", "15m"), lim, cursor}, checkSymbol),
+			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "1m", "1m", "5m", "15m"), limitF("1000", 1000), cursor}, checkSymbol),
 		dataSpecFor("compare <SYMBOL...>", "ptb_compare", "/compare",
 			i18n.T("Bandingkan beberapa saham: harga, flow, return, teknikal, fase"),
 			"  ptb compare BBCA BBRI BMRI --days 66", 1,
@@ -202,27 +202,27 @@ var dataToolSpecs = func() []dataSpec {
 			"  ptb radar market --tab acc\n  ptb radar anomaly --date 2026-12-11\n  ptb radar technical --symbols BBCA,BBRI", 1,
 			[]flagSpec{dateFlag, enumF("tab", i18n.T("tab radar, mis. acc (market) atau updist (anomaly)"), "", "acc", "dist", "mom", "updist", "downacc", "flat"),
 				{Name: "min-ratio", Query: "min_ratio", Type: tNumber, Usage: i18n.T("rasio agresi minimal")}, minTurnover,
-				{Name: "min-change-pct", Query: "min_change_pct", Type: tNumber, Usage: i18n.T("perubahan harga minimal (%)")}, lim,
+				{Name: "min-change-pct", Query: "min_change_pct", Type: tNumber, Usage: i18n.T("perubahan harga minimal (%)")}, limitF("40", 1000),
 				{Name: "symbols", Usage: i18n.T("khusus technical (wajib): kode saham dipisah koma, maks 50")}, rsi},
 			checkRadar),
 		dataSpecFor("rankings", "ptb_get_trade_flow_rankings", "/rankings/trade-flow",
 			i18n.T("Peringkat saham menurut rasio agresi, net, turnover, Big Trade"),
 			"  ptb rankings --by net --limit 20", 0,
-			[]flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "", "ratio", "net", "turnover"), asc, minTurnover, lim}, nil),
+			[]flagSpec{dateFlag, enumF("by", i18n.T("urutan"), "ratio", "ratio", "net", "turnover"), desc, def(minTurnover, "1000000000"), limitF("50", 1000)}, nil),
 		dataSpecFor("movers", "ptb_get_movers", "/market/movers",
 			i18n.T("Top gainers dan losers berdampingan"),
 			"  ptb movers --limit 10\n  ptb movers --type gainer --min-value 1000000000", 0,
 			[]flagSpec{dateFlag, enumF("type", i18n.T("daftar yang ditampilkan"), "both", "gainer", "loser", "both"),
-				{Name: "min-value", Query: "min_value", Type: tNumber, Usage: i18n.T("nilai transaksi minimal (Rp)")}, limitF("15", 200)}, nil),
+				{Name: "min-value", Query: "min_value", Type: tNumber, Default: "0", Usage: i18n.T("nilai transaksi minimal (Rp)")}, limitF("15", 200)}, nil),
 		dataSpecFor("eod", "ptb_get_eod", "/market/eod",
 			i18n.T("Data penutupan (EOD) semua saham satu hari: OHLC, volume, nilai, frekuensi, beli/jual Foreign Investor; berhalaman"),
 			"  ptb eod --date 2026-12-12 --sort value --order desc --limit 100\n  ptb eod --cursor <meta.next_cursor>", 0,
-			[]flagSpec{dateFlag, enumF("board", i18n.T("papan perdagangan"), "", "RG", "NG", "TN"), {Name: "symbols", Usage: i18n.T("kode saham dipisah koma")},
-				enumF("sort", i18n.T("urutan"), "", "code", "value", "volume", "freq", "change_pct"), asc, lim, cursor, {Name: "fields", Usage: i18n.T("kolom dipisah koma, mis. code,close")}}, nil),
+			[]flagSpec{dateFlag, enumF("board", i18n.T("papan perdagangan"), "RG", "RG", "NG", "TN"), {Name: "symbols", Usage: i18n.T("kode saham dipisah koma")},
+				enumF("sort", i18n.T("urutan"), "code", "code", "value", "volume", "freq", "change_pct"), def(desc, "asc"), limitF("1000", 1000), cursor, {Name: "fields", Usage: i18n.T("kolom dipisah koma, mis. code,close")}}, nil),
 		dataSpecFor("sectors <sectors|rotation|contributors|clusters>", "ptb_get_sectors", "/indices/ihsg/{view}",
 			i18n.T("Sektor dan IHSG: sectors, rotation, contributors (pendorong/penekan IHSG), clusters"),
 			"  ptb sectors sectors\n  ptb sectors contributors --date 2026-12-11\n  ptb sectors clusters --per-sector 5", 1,
-			[]flagSpec{dateFlag, enumF("sort", i18n.T("urutan"), "", "points", "change_pct", "weight", "turnover", "pressure"), asc, lim, minTurnover,
+			[]flagSpec{dateFlag, enumF("sort", i18n.T("urutan"), "points", "points", "change_pct", "weight", "turnover", "pressure"), desc, limitF("1000", 1000), def(minTurnover, "0"),
 				{Name: "sector", Usage: i18n.T("nama sektor")},
 				{Name: "per-sector", Query: "per_sector", Type: tInt, Min: 1, Max: 50, Default: "12", Usage: i18n.T("jumlah saham per sektor")}},
 			viewParams(map[string]string{"sectors": "date,sort,order", "rotation": "date,min_turnover",
@@ -230,7 +230,7 @@ var dataToolSpecs = func() []dataSpec {
 		dataSpecFor("market-action <action|flow>", "ptb_get_market_action", "/market/{view}",
 			i18n.T("Gambaran pasar: action (IHSG, breadth, tekanan agresi per menit) atau flow (net agresi, net Foreign Investor)"),
 			"  ptb market-action action --interval 5m\n  ptb market-action flow", 1,
-			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "", "1m", "5m", "15m")},
+			[]flagSpec{dateFlag, enumF("interval", i18n.T("lebar interval"), "1m", "1m", "5m", "15m")},
 			viewParams(map[string]string{"action": "date,interval", "flow": "date"})),
 		dataSpecFor("index-activity [CODE...]", "ptb_get_index_activity", "/indices/activity",
 			i18n.T("Beberapa indeks sekaligus: level, %, nilai, naik/turun"),
@@ -269,6 +269,9 @@ func screenerCheck(a []string, q url.Values) error {
 }
 
 func screenerPath(a []string, q url.Values) string {
+	if !q.Has("all_instruments") { // the API's default; the member route wants it said
+		q.Set("stocksOnly", "true")
+	}
 	q.Del("all_instruments")
 	return "/broker-inventory/results"
 }

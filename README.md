@@ -87,22 +87,22 @@ Gratis untuk member Prime aktif:
 |---|---|
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
-| `ptb broker net-position BBCA --from … --to …` | Posisi bersih broker per hari |
-| `ptb broker inventory BBCA TLKM --from … --to …` | Inventory broker (`BBCA,TLKM` juga boleh) |
-| `ptb broker activity AK --from … --to …` | Saham yang paling dibeli/dijual satu broker |
+| `ptb broker net-position BBCA --from … --to … [--group shark]` | Posisi bersih broker per hari |
+| `ptb broker inventory BBCA TLKM --from … --to … [--top 5]` | Inventory broker (`BBCA,TLKM` juga boleh) |
+| `ptb broker activity AK --from … --to … [--side sell --sort value]` | Saham yang paling dibeli/dijual satu broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (detail saham satu broker, sama dengan web) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Broker teraktif: nilai beli + jual terbesar 1/5/20 hari bursa terakhir; `--type foreign` = Foreign Broker (menurut kepemilikan) |
 | `ptb broker foreign-list` | Daftar Foreign Broker (sekuritas asing menurut kepemilikan, daftar FOREIGN_BROKER) |
 | `ptb broker price BBCA` | Harga harian, mingguan (`--interval 1w`) atau bulanan (`--interval 1mo`) untuk analisa broker |
 | `ptb foreign-flow --from … --to …` | Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi) |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (opsional dibatasi ke kode saham) |
-| `ptb picks today` / `ptb picks history` | Picks |
+| `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Data pasar |
-| `ptb index IHSG` | Indeks |
+| `ptb index IHSG [--interval 1d]` | Indeks |
 | `ptb premarket` | Pre-opening (IEP) |
 | `ptb stock ADRO --full` | Profil saham |
-| `ptb corporate-action BBCA` | Aksi korporasi |
-| `ptb scripless --mode top` | Scripless |
+| `ptb corporate-action BBCA [--type BUYBACK]` | Aksi korporasi |
+| `ptb scripless --mode top` / `ptb scripless --mode events --min-lots 100000` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Ubah Watchlist (sama dengan ★ di web, maks 200 saham); minta konfirmasi |
 | `ptb alert list` | Daftar alert Autopilot, status, dan kuota (maks 5 aktif) |
 | `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Buat alert Autopilot (price, big_trade, close_bars, delta, giveback, foreign_net = net Foreign Investor, broker_net, thesis). Gratis dibuat, **2 token per notifikasi terpicu**; wajib `--accept-cost` |
