@@ -87,22 +87,22 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 |---|---|
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
-| `ptb broker net-position BBCA --from … --to …` | 일별 broker 순포지션 |
-| `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory (`BBCA,TLKM`도 가능) |
-| `ptb broker activity AK --from … --to …` | 한 broker가 가장 많이 매수/매도한 종목 |
+| `ptb broker net-position BBCA --from … --to … [--group shark]` | 일별 broker 순포지션 |
+| `ptb broker inventory BBCA TLKM --from … --to … [--top 5]` | Broker inventory (`BBCA,TLKM`도 가능) |
+| `ptb broker activity AK --from … --to … [--side sell --sort value]` | 한 broker가 가장 많이 매수/매도한 종목 |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (한 broker의 종목별 상세, 웹과 동일) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | 가장 활발한 broker: 최근 1/5/20 거래일 매수 + 매도 금액 최대; `--type foreign` = Foreign Broker(소유 기준) |
 | `ptb broker foreign-list` | Foreign Broker 목록(소유 기준 외국계 증권사, FOREIGN_BROKER 목록) |
 | `ptb broker price BBCA` | broker 분석용 일간·주간(`--interval 1w`)·월간(`--interval 1mo`) 가격 |
 | `ptb foreign-flow --from … --to …` | 시장 전체 외국인 수급(Foreign Investor: 각 체결의 투자자 유형) |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한) |
-| `ptb picks today` / `ptb picks history` | Picks |
+| `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 시장 데이터 |
-| `ptb index IHSG` | 지수 |
+| `ptb index IHSG [--interval 1d]` | 지수 |
 | `ptb premarket` | 장전 동시호가 (IEP) |
 | `ptb stock ADRO --full` | 종목 프로필 |
-| `ptb corporate-action BBCA` | 기업 행위 |
-| `ptb scripless --mode top` | Scripless |
+| `ptb corporate-action BBCA [--type BUYBACK]` | 기업 행위 |
+| `ptb scripless --mode top` / `ptb scripless --mode events --min-lots 100000` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Watchlist 변경 (웹의 ★과 동일, 최대 200종목); 확인을 요청함 |
 | `ptb alert list` | Autopilot alert 목록, 상태, 할당량 (최대 5개 활성) |
 | `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Autopilot alert 생성 (price, big_trade, close_bars, delta, giveback, foreign_net = Foreign Investor 순매수, broker_net, thesis). 생성은 무료, **알림이 발생할 때마다 2 token**; `--accept-cost` 필수 |

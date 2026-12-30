@@ -40,7 +40,8 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "1000"
    },
    "order": {
     "flag": "order",
@@ -48,7 +49,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "desc"
    },
    "sort": {
     "flag": "sort",
@@ -60,7 +62,8 @@
      "delta_pct",
      "rvol",
      "symbol"
-    ]
+    ],
+    "default": "value"
    },
    "symbols": {
     "flag": "symbols"
@@ -108,7 +111,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "desc"
    },
    "sort": {
     "flag": "sort",
@@ -145,6 +149,14 @@
    "from": {
     "flag": "from",
     "type": "date"
+   },
+   "interval": {
+    "flag": "interval",
+    "type": "enum",
+    "enum": [
+     "1d",
+     "1m"
+    ]
    },
    "to": {
     "flag": "to",
@@ -191,7 +203,7 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 50,
+    "max": 1000,
     "default": "10"
    },
    "slot": {
@@ -230,6 +242,18 @@
     "flag": "from",
     "type": "date"
    },
+   "result": {
+    "flag": "result",
+    "type": "enum",
+    "enum": [
+     "all",
+     "win",
+     "loss",
+     "draw",
+     "open"
+    ],
+    "default": "all"
+   },
    "to": {
     "flag": "to",
     "type": "date"
@@ -254,12 +278,17 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 100,
-    "default": "30"
+    "max": 1000
    },
    "offset": {
     "flag": "offset",
     "type": "int"
+   },
+   "stage": {
+    "flag": "stage"
+   },
+   "type": {
+    "flag": "type"
    }
   }
  },
@@ -267,6 +296,12 @@
   "use": "scripless [TICKER]",
   "tool": "ptb_get_scripless",
   "params": {
+   "cursor": {
+    "flag": "cursor"
+   },
+   "event_type": {
+    "flag": "event-type"
+   },
    "from": {
     "flag": "from",
     "type": "date"
@@ -275,16 +310,26 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 100
+    "max": 1000
    },
    "metric": {
     "flag": "metric",
     "type": "enum",
     "enum": [
      "lot",
-     "frequency"
+     "frequency",
+     "pct_outstanding",
+     "value"
     ],
     "default": "lot"
+   },
+   "min_lots": {
+    "flag": "min-lots",
+    "type": "int"
+   },
+   "min_pct_outstanding": {
+    "flag": "min-pct-outstanding",
+    "type": "number"
    },
    "mode": {
     "flag": "mode",
@@ -293,20 +338,43 @@
      "summary",
      "top",
      "ticker",
-     "history"
+     "history",
+     "events"
     ],
     "default": "summary"
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ],
+    "default": "desc"
    },
    "period": {
     "flag": "period",
     "type": "enum",
     "enum": [
      "1D",
+     "7D",
      "30D",
      "3M",
      "6M",
      "YTD"
-    ]
+    ],
+    "default": "7D"
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "date",
+     "lot",
+     "pct_outstanding",
+     "value"
+    ],
+    "default": "date"
    },
    "to": {
     "flag": "to",
@@ -368,7 +436,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "desc"
    },
    "endDate": {
     "flag": "to",
@@ -402,7 +471,8 @@
      "diffValue",
      "relativeValue",
      "symbol"
-    ]
+    ],
+    "default": "diffValue"
    },
    "startDate": {
     "flag": "from",
@@ -428,7 +498,8 @@
      "all",
      "foreign",
      "domestic"
-    ]
+    ],
+    "default": "all"
    },
    "side": {
     "flag": "side",
@@ -437,7 +508,8 @@
      "both",
      "buy",
      "sell"
-    ]
+    ],
+    "default": "both"
    },
    "to": {
     "flag": "to",
@@ -446,7 +518,8 @@
    "top": {
     "flag": "top",
     "type": "int",
-    "max": 200
+    "max": 200,
+    "default": "0"
    }
   }
  },
@@ -454,9 +527,22 @@
   "use": "broker net-position <SYMBOL>",
   "tool": "get_broker_net_position",
   "params": {
+   "brokers": {
+    "flag": "brokers"
+   },
    "endDate": {
     "flag": "to",
     "type": "date"
+   },
+   "group": {
+    "flag": "group",
+    "type": "enum",
+    "enum": [
+     "all",
+     "shark",
+     "retail"
+    ],
+    "default": "all"
    },
    "startDate": {
     "flag": "from",
@@ -475,10 +561,25 @@
     "flag": "from",
     "type": "date"
    },
+   "mode": {
+    "flag": "mode",
+    "type": "enum",
+    "enum": [
+     "broker",
+     "group"
+    ],
+    "default": "broker"
+   },
    "symbols": {},
    "to": {
     "flag": "to",
     "type": "date"
+   },
+   "top": {
+    "flag": "top",
+    "type": "int",
+    "min": 1,
+    "max": 50
    }
   }
  },
@@ -556,8 +657,38 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 50,
+    "max": 1000,
     "default": "10"
+   },
+   "order": {
+    "flag": "order",
+    "type": "enum",
+    "enum": [
+     "asc",
+     "desc"
+    ],
+    "default": "desc"
+   },
+   "side": {
+    "flag": "side",
+    "type": "enum",
+    "enum": [
+     "both",
+     "buy",
+     "sell"
+    ],
+    "default": "both"
+   },
+   "sort": {
+    "flag": "sort",
+    "type": "enum",
+    "enum": [
+     "net",
+     "buy",
+     "sell",
+     "value"
+    ],
+    "default": "net"
    },
    "to": {
     "flag": "to",
@@ -669,7 +800,8 @@
      "all",
      "buy",
      "sell"
-    ]
+    ],
+    "default": "all"
    },
    "toTime": {
     "flag": "to-time",
@@ -736,7 +868,8 @@
    },
    "valueArea": {
     "flag": "value-area",
-    "type": "number"
+    "type": "number",
+    "default": "0.7"
    }
   }
  },
@@ -762,7 +895,8 @@
      "all",
      "foreign",
      "domestic"
-    ]
+    ],
+    "default": "all"
    },
    "limit": {
     "flag": "limit",
@@ -799,7 +933,8 @@
      "buy",
      "sell",
      "auction"
-    ]
+    ],
+    "default": "all"
    },
    "sort": {
     "flag": "sort",
@@ -831,12 +966,27 @@
     "max": 10,
     "default": "5"
    },
+   "fromTime": {
+    "flag": "from-time",
+    "type": "time"
+   },
    "minutes": {
     "flag": "minutes",
     "type": "int",
     "min": 1,
     "max": 120,
     "default": "30"
+   },
+   "step": {
+    "flag": "step",
+    "type": "int",
+    "min": 1,
+    "max": 3600,
+    "default": "60"
+   },
+   "toTime": {
+    "flag": "to-time",
+    "type": "time"
    }
   }
  },
@@ -852,7 +1002,8 @@
     "flag": "depth",
     "type": "int",
     "min": 1,
-    "max": 10
+    "max": 10,
+    "default": "10"
    }
   }
  },
@@ -939,7 +1090,8 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "1000"
    }
   }
  },
@@ -972,7 +1124,8 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "40"
    },
    "min_change_pct": {
     "flag": "min-change-pct",
@@ -1021,7 +1174,8 @@
      "ratio",
      "net",
      "turnover"
-    ]
+    ],
+    "default": "ratio"
    },
    "date": {
     "flag": "date",
@@ -1031,11 +1185,13 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "50"
    },
    "min_turnover": {
     "flag": "min-turnover",
-    "type": "number"
+    "type": "number",
+    "default": "1000000000"
    },
    "order": {
     "flag": "order",
@@ -1043,7 +1199,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "desc"
    }
   }
  },
@@ -1064,7 +1221,8 @@
    },
    "min_value": {
     "flag": "min-value",
-    "type": "number"
+    "type": "number",
+    "default": "0"
    },
    "type": {
     "flag": "type",
@@ -1089,7 +1247,8 @@
      "RG",
      "NG",
      "TN"
-    ]
+    ],
+    "default": "RG"
    },
    "cursor": {
     "flag": "cursor"
@@ -1105,7 +1264,8 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "1000"
    },
    "order": {
     "flag": "order",
@@ -1113,7 +1273,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "asc"
    },
    "sort": {
     "flag": "sort",
@@ -1124,7 +1285,8 @@
      "volume",
      "freq",
      "change_pct"
-    ]
+    ],
+    "default": "code"
    },
    "symbols": {
     "flag": "symbols"
@@ -1143,11 +1305,13 @@
     "flag": "limit",
     "type": "int",
     "min": 1,
-    "max": 1000
+    "max": 1000,
+    "default": "1000"
    },
    "min_turnover": {
     "flag": "min-turnover",
-    "type": "number"
+    "type": "number",
+    "default": "0"
    },
    "order": {
     "flag": "order",
@@ -1155,7 +1319,8 @@
     "enum": [
      "asc",
      "desc"
-    ]
+    ],
+    "default": "desc"
    },
    "per_sector": {
     "flag": "per-sector",
@@ -1176,7 +1341,8 @@
      "weight",
      "turnover",
      "pressure"
-    ]
+    ],
+    "default": "points"
    }
   }
  },
@@ -1195,7 +1361,8 @@
      "1m",
      "5m",
      "15m"
-    ]
+    ],
+    "default": "1m"
    }
   }
  },

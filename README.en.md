@@ -87,22 +87,22 @@ Free for active Prime members:
 |---|---|
 | `ptb screener --from 2026-11-01 --to 2026-11-24 --broker YP` | Broker Screener |
 | `ptb broker summary BBCA --from … --to …` | Broker summary |
-| `ptb broker net-position BBCA --from … --to …` | Daily broker net position |
-| `ptb broker inventory BBCA TLKM --from … --to …` | Broker inventory (`BBCA,TLKM` also works) |
-| `ptb broker activity AK --from … --to …` | Stocks most bought/sold by one broker |
+| `ptb broker net-position BBCA --from … --to … [--group shark]` | Daily broker net position |
+| `ptb broker inventory BBCA TLKM --from … --to … [--top 5]` | Broker inventory (`BBCA,TLKM` also works) |
+| `ptb broker activity AK --from … --to … [--side sell --sort value]` | Stocks most bought/sold by one broker |
 | `ptb broker stalker YP --from … --to … --limit 50` | Broker Stalker (per-stock detail for one broker, same as the web) |
 | `ptb broker top [--type foreign] [--days 20] [--limit 10]` | Most active brokers: largest buy + sell value over the last 1/5/20 trading days; `--type foreign` = Foreign Broker (by ownership) |
 | `ptb broker foreign-list` | Foreign Broker list (securities firms classed foreign by ownership, FOREIGN_BROKER list) |
 | `ptb broker price BBCA` | Daily, weekly (`--interval 1w`) or monthly (`--interval 1mo`) prices for broker analysis |
 | `ptb foreign-flow --from … --to …` | Market-wide foreign flow (Foreign Investor: investor type on each trade) |
 | `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (aggressive buy/sell; optionally limited to stock codes) |
-| `ptb picks today` / `ptb picks history` | Picks |
+| `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | Market data |
-| `ptb index IHSG` | Indices |
+| `ptb index IHSG [--interval 1d]` | Indices |
 | `ptb premarket` | Pre-opening (IEP) |
 | `ptb stock ADRO --full` | Stock profile |
-| `ptb corporate-action BBCA` | Corporate actions |
-| `ptb scripless --mode top` | Scripless |
+| `ptb corporate-action BBCA [--type BUYBACK]` | Corporate actions |
+| `ptb scripless --mode top` / `ptb scripless --mode events --min-lots 100000` | Scripless |
 | `ptb watchlist add BBCA TLKM` / `ptb watchlist remove BBCA` | Edit the Watchlist (same as ★ on the web, max 200 stocks); asks for confirmation |
 | `ptb alert list` | Autopilot alerts, status, and quota (max 5 active) |
 | `ptb alert create price BBCA --condition crossing_up --price 9000 --accept-cost` | Create an Autopilot alert (price, big_trade, close_bars, delta, giveback, foreign_net = Foreign Investor net, broker_net, thesis). Free to create, **2 tokens per triggered notification**; `--accept-cost` is required |

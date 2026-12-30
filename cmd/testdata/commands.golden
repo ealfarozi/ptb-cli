@@ -79,7 +79,7 @@ ptb big-trades  # big-trades <SYMBOL>
     --limit int=""  jumlah baris (1–1000, default 30)
     --min-value int=""  nilai minimum (Rp) (≥ 0)
     --percentile enum=""  ambang Big Trade (persentil sesi) (80|90|95|99, default 99)
-    --side enum=""  sisi agresor (all|buy|sell)
+    --side enum=""  sisi agresor (all|buy|sell, default all)
     --to-time time=""  jam akhir HH:MM WIB
 ptb billing [group]  # billing
 ptb billing estimate  # estimate <TOOL> <SYMBOL>
@@ -98,17 +98,24 @@ ptb broker [group]  # broker
 ptb broker activity  # activity <BROKER>
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
-    --limit int=""  jumlah baris (1–50, default 10)
+    --limit int=""  jumlah baris (1–1000, default 10)
+    --order enum=""  arah urutan (asc|desc, default desc)
+    --side enum=""  hanya saham net beli (buy) atau net jual (sell) (both|buy|sell, default both)
+    --sort enum=""  urutan; value = beli + jual (net|buy|sell|value, default net)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb broker foreign-list  # foreign-list
 ptb broker inventory  # inventory <SYMBOL...>
     --brokers string=""  kode broker dipisah koma
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --mode enum=""  kurva per broker, atau per kelompok shark dan retail (dengan --mode/--top maks 5 saham) (broker|group, default broker)
     --to date=""  tanggal akhir YYYY-MM-DD
+    --top int=""  hanya sekian net buyer dan net seller terbesar (kosong: semua broker, atau 5 dengan --mode) (1–50)
 ptb broker net-position  # net-position <SYMBOL>
+    --brokers string=""  kode broker dipisah koma
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
+    --group enum=""  kelompok broker: shark (broker besar) atau retail (broker ritel) (all|shark|retail, default all)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb broker price  # price <SYMBOL>
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
@@ -124,10 +131,10 @@ ptb broker summary  # summary <SYMBOL>
     --brokers string=""  kode broker dipisah koma
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
-    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic)
-    --side enum=""  hanya net buyer (buy) atau net seller (sell) (both|buy|sell)
+    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic, default all)
+    --side enum=""  hanya net buyer (buy) atau net seller (sell) (both|buy|sell, default both)
     --to date=""  tanggal akhir YYYY-MM-DD
-    --top int=""  jumlah broker per sisi (0 = semua) (0–200)
+    --top int=""  jumlah broker per sisi (0 = semua) (0–200, default 0)
 ptb broker top  # top
     --days enum=""  hari BURSA terakhir (jendela ranking, bukan rentang --from/--to) (1|5|20, default 5)
     --limit int=""  jumlah baris (1–20, default 8)
@@ -139,9 +146,9 @@ ptb broker-stalker [hidden]  # broker-stalker <BROKER>
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb bubbles  # bubbles
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–1000)
-    --order enum=""  arah urutan (asc|desc)
-    --sort enum=""  urutan (value|change_pct|delta_value|delta_pct|rvol|symbol)
+    --limit int=""  jumlah baris (1–1000, default 1000)
+    --order enum=""  arah urutan (asc|desc, default desc)
+    --sort enum=""  urutan (value|change_pct|delta_value|delta_pct|rvol|symbol, default value)
     --symbols string=""  kode saham dipisah koma
     --window enum=""  jendela waktu, mis. 1D (bukan rentang tanggal) (1D|1s|5s|10s|30s|1m|3m|5m|15m|30m|1H|5D|20D, default 1D)
 ptb calendar  # calendar
@@ -156,32 +163,34 @@ ptb config list  # list
 ptb config reset  # reset <KEY>
 ptb config set  # set <KEY> <VALUE>
 ptb corporate-action  # corporate-action [SYMBOL]
-    --limit int=""  jumlah baris (1–100, default 30)
+    --limit int=""  jumlah baris (kosong: feed 100, satu saham 30, dengan --type/--stage 1.000) (1–1000)
     --offset int=""  dengan SYMBOL: lewati sekian aksi korporasi (isi nextOffset) (≥ 0)
+    --stage string=""  dengan SYMBOL: radar aksi korporasi menurut tahap, mis. PLANNED, RUPS_APPROVED, COMPLETED
+    --type string=""  dengan SYMBOL: radar aksi korporasi menurut jenis, mis. RIGHT_ISSUE, TENDER_OFFER, BUYBACK
 ptb credits  # credits
 ptb doctor  # doctor
 ptb done-trades  # done-trades <SYMBOL>
     --broker string=""  kode broker
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --from-time time=""  jam mulai HH:MM WIB
-    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic)
+    --investor enum=""  tipe investor (bukan Foreign Broker) (all|foreign|domestic, default all)
     --limit int=""  jumlah baris (1–1000, default 50)
     --min-lots int=""  lot minimum per transaksi (≥ 0)
     --min-value int=""  nilai minimum (Rp) (≥ 0)
     --offset int=""  lewati sekian transaksi (isi nextOffset untuk halaman berikutnya) (≥ 0)
     --price-from int=""  harga terendah (Rp) (≥ 0)
     --price-to int=""  harga tertinggi (Rp) (≥ 0)
-    --side enum=""  sisi agresor (all|buy|sell|auction)
+    --side enum=""  sisi agresor (all|buy|sell|auction, default all)
     --sort enum=""  urutan (time_desc|time_asc, default time_desc)
     --to-time time=""  jam akhir HH:MM WIB
 ptb eod  # eod
-    --board enum=""  papan perdagangan (RG|NG|TN)
+    --board enum=""  papan perdagangan (RG|NG|TN, default RG)
     --cursor string=""  lanjutan halaman (meta.next_cursor)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --fields string=""  kolom dipisah koma, mis. code,close
-    --limit int=""  jumlah baris (1–1000)
-    --order enum=""  arah urutan (asc|desc)
-    --sort enum=""  urutan (code|value|volume|freq|change_pct)
+    --limit int=""  jumlah baris (1–1000, default 1000)
+    --order enum=""  arah urutan (asc|desc, default asc)
+    --sort enum=""  urutan (code|value|volume|freq|change_pct, default code)
     --symbols string=""  kode saham dipisah koma
 ptb episode [group]  # episode
 ptb episode get  # get
@@ -203,11 +212,15 @@ ptb guide  # guide [FITUR]
 ptb heatmap  # heatmap <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --depth int=""  level bid/ask (1–10, default 5)
+    --from-time time=""  sesi selesai (--date): jam mulai HH:MM WIB
     --minutes int=""  menit terakhir sebelum sekarang (jendela, bukan rentang tanggal) (1–120, default 30)
+    --step int=""  sesi selesai (--date): lebar kolom dalam detik (1–3600, default 60)
+    --to-time time=""  sesi selesai (--date): jam akhir HH:MM WIB
 ptb index  # index [CODE]
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --interval enum=""  1d = candle harian saja, 1m = per menit satu sesi saja; kosong = keduanya (1d|1m)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb index-activity  # index-activity [CODE...]
     --cursor string=""  lanjutan halaman (meta.next_cursor)
@@ -265,7 +278,7 @@ ptb logout  # logout
     --all-devices bool="false"  tampilkan cara mencabut semua perangkat
 ptb market-action  # market-action <action|flow>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --interval enum=""  lebar interval (1m|5m|15m)
+    --interval enum=""  lebar interval (1m|5m|15m, default 1m)
 ptb most-active  # most-active
     --by enum=""  urutan (value|volume|freq|gainer|loser, default value)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
@@ -273,12 +286,12 @@ ptb most-active  # most-active
 ptb movers  # movers
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–200, default 15)
-    --min-value number=""  nilai transaksi minimal (Rp)
+    --min-value number=""  nilai transaksi minimal (Rp) (default 0)
     --type enum=""  daftar yang ditampilkan (gainer|loser|both, default both)
 ptb net-flow  # net-flow [SYMBOL...]
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --limit int=""  jumlah baris (1–1000, default 20)
-    --order enum=""  arah urutan (asc|desc)
+    --order enum=""  arah urutan (asc|desc, default desc)
     --sort enum=""  urutan (net|net_sell|haka|haki|big_buy|big_sell|value|change_pct|symbol, default net)
     --symbols string="" [hidden]  kode saham dipisah koma
 ptb notifications aliases=notif [group]  # notifications
@@ -289,7 +302,7 @@ ptb notifications read  # read [ID...]
     --all bool="false"  tandai semua dibaca
 ptb orderbook  # orderbook <SYMBOL>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --depth int=""  level bid/ask (1–10)
+    --depth int=""  level bid/ask (1–10, default 10)
 ptb orderflow  # orderflow <SYMBOL>
     --bars int=""  jumlah bar terakhir (1–1000, default 48)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
@@ -304,17 +317,18 @@ ptb picks [group]  # picks
 ptb picks history  # history
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --result enum=""  hasil pick; open = belum dinilai (all|win|loss|draw|open, default all)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb picks today  # today
 ptb premarket  # premarket
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–50, default 10)
+    --limit int=""  jumlah baris (1–1000, default 10)
     --slot time=""  slot waktu HH:MM, mis. 08:59
 ptb pressure  # pressure <SYMBOL>
     --cursor string=""  lanjutan halaman (meta.next_cursor)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
     --interval enum=""  lebar interval (1m|5m|15m, default 1m)
-    --limit int=""  jumlah baris (1–1000)
+    --limit int=""  jumlah baris (1–1000, default 1000)
 ptb quadrant  # quadrant
     --board enum=""  papan perdagangan (RG, default RG)
     --broker string=""  kode broker
@@ -328,7 +342,7 @@ ptb quadrant  # quadrant
 ptb quote  # quote <SYMBOL>
 ptb radar  # radar <market|anomaly|technical>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–1000)
+    --limit int=""  jumlah baris (1–1000, default 40)
     --min-change-pct number=""  perubahan harga minimal (%)
     --min-ratio number=""  rasio agresi minimal
     --min-turnover number=""  turnover minimal (Rp)
@@ -336,42 +350,48 @@ ptb radar  # radar <market|anomaly|technical>
     --symbols string=""  khusus technical (wajib): kode saham dipisah koma, maks 50
     --tab enum=""  tab radar, mis. acc (market) atau updist (anomaly) (acc|dist|mom|updist|downacc|flat)
 ptb rankings  # rankings
-    --by enum=""  urutan (ratio|net|turnover)
+    --by enum=""  urutan (ratio|net|turnover, default ratio)
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–1000)
-    --min-turnover number=""  turnover minimal (Rp)
-    --order enum=""  arah urutan (asc|desc)
+    --limit int=""  jumlah baris (1–1000, default 50)
+    --min-turnover number=""  turnover minimal (Rp) (default 1000000000)
+    --order enum=""  arah urutan (asc|desc, default desc)
 ptb rt aliases=running-trade  # rt <SYMBOL...>
     --backlog int="20"  developer: jumlah trade terakhir saat mulai (ditagih 5 Kredit/1.000)
     --big bool="false"  hanya Big Trade (≥ p99), berbayar
 ptb screener  # screener
-    --all-instruments bool="false"  mode developer: ikut waran dan instrumen lain (default hanya saham biasa)
+    --all-instruments bool="false"  ikut waran, right, dan instrumen lain (default hanya saham biasa)
     --broker string=""  filter kode broker
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --extreme bool="false"  hanya saham extreme list
     --from date=""  tanggal awal YYYY-MM-DD (wajib, atau pakai --days)
     --limit int=""  jumlah baris (1–500, default 100)
     --min-avg-value int=""  nilai beli rata-rata harian minimum broker teratas (Rp; 0 = tanpa batas) (≥ 0)
-    --order enum=""  arah urutan (asc|desc)
+    --order enum=""  arah urutan (asc|desc, default desc)
     --page int=""  halaman (≥ 1, default 1)
-    --sort enum=""  urutan (diffValue|relativeValue|symbol)
+    --sort enum=""  urutan (diffValue|relativeValue|symbol, default diffValue)
     --to date=""  tanggal akhir YYYY-MM-DD (wajib, atau pakai --days)
 ptb scripless  # scripless [TICKER]
+    --cursor string=""  untuk events: isi meta.next_cursor halaman sebelumnya
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
+    --event-type string=""  untuk events: jenis event persis
     --from date=""  tanggal awal YYYY-MM-DD
-    --limit int=""  jumlah baris (1–100)
-    --metric enum=""  untuk top (lot|frequency, default lot)
-    --mode enum=""  tampilan (summary|top|ticker|history, default summary)
-    --period enum=""  untuk top (jendela, bukan rentang tanggal) (1D|30D|3M|6M|YTD)
+    --limit int=""  jumlah baris (kosong: events 1.000, history 180, top 20; top maks 100) (1–1000)
+    --metric enum=""  untuk top (lot|frequency|pct_outstanding|value, default lot)
+    --min-lots int=""  untuk events: lot minimum (≥ 0)
+    --min-pct-outstanding number=""  untuk events: % saham beredar minimum (0–100)
+    --mode enum=""  tampilan; events = daftar konversi dengan filter (summary|top|ticker|history|events, default summary)
+    --order enum=""  untuk events: arah urutan (asc|desc, default desc)
+    --period enum=""  untuk top (jendela, bukan rentang tanggal) (1D|7D|30D|3M|6M|YTD, default 7D)
+    --sort enum=""  untuk events: kolom urutan (date|lot|pct_outstanding|value, default date)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb sectors  # sectors <sectors|rotation|contributors|clusters>
     --date date=""  tanggal sesi YYYY-MM-DD (kosong = hari ini/terbaru)
-    --limit int=""  jumlah baris (1–1000)
-    --min-turnover number=""  turnover minimal (Rp)
-    --order enum=""  arah urutan (asc|desc)
+    --limit int=""  jumlah baris (1–1000, default 1000)
+    --min-turnover number=""  turnover minimal (Rp) (default 0)
+    --order enum=""  arah urutan (asc|desc, default desc)
     --per-sector int=""  jumlah saham per sektor (1–50, default 12)
     --sector string=""  nama sektor
-    --sort enum=""  urutan (points|change_pct|weight|turnover|pressure)
+    --sort enum=""  urutan (points|change_pct|weight|turnover|pressure, default points)
 ptb stock  # stock <SYMBOL>
     --full bool="false"  data lengkap (pemegang saham >1%, statistik, teknikal, foreign flow Foreign Investor)
 ptb technical  # technical <SYMBOL>
