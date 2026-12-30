@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.0 — 2026-12-30
+
+- `ptb net-flow --from 2026-12-01 --to 2026-12-29` atau `--days 30`: akumulasi HAKA, HAKI, lelang, dan jumlah Big Trade
+  beberapa sesi per saham (maks 370 hari). Sesi hari ini ikut dihitung bila termasuk dalam rentang.
+
 ## v0.10.0 — 2026-12-30
 
 - Filter API yang belum ada di CLI kini tersedia, dengan arti dan nilai default yang sama:

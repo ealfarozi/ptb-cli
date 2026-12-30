@@ -98,6 +98,10 @@
     "flag": "date",
     "type": "date"
    },
+   "from": {
+    "flag": "from",
+    "type": "date"
+   },
    "limit": {
     "flag": "limit",
     "type": "int",
@@ -130,7 +134,11 @@
     ],
     "default": "net"
    },
-   "symbols": {}
+   "symbols": {},
+   "to": {
+    "flag": "to",
+    "type": "date"
+   }
   }
  },
  {

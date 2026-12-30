@@ -95,7 +95,7 @@ ptb api -X POST /batch --data @batch.json            # 확인을 요청함, Idem
 | `ptb broker foreign-list` | Foreign Broker 목록(소유 기준 외국계 증권사, FOREIGN_BROKER 목록) |
 | `ptb broker price BBCA` | broker 분석용 일간·주간(`--interval 1w`)·월간(`--interval 1mo`) 가격 |
 | `ptb foreign-flow --from … --to …` | 시장 전체 외국인 수급(Foreign Investor: 각 체결의 투자자 유형) |
-| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한) |
+| `ptb net-flow --sort haka`, `ptb net-flow BBCA TLKM`, `ptb net-flow --days 30` | Net Flow HAKA/HAKI (공격적 매수/공격적 매도; 선택적으로 종목 코드 제한); `--days 30` 또는 `--from`/`--to` = 여러 세션 합산 |
 | `ptb picks today` / `ptb picks history --result win` | Picks |
 | `ptb most-active --by value`, `ptb bubbles`, `ptb index-ptb` | 시장 데이터 |
 | `ptb index IHSG [--interval 1d]` | 지수 |
