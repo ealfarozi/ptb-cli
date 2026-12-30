@@ -11,6 +11,8 @@
 - `ptb net-flow --date` dan `ptb bubbles --date` membaca sesi yang sudah selesai; keduanya juga menerima `--order` dan
   `--limit` sampai 1.000, dan `bubbles` menerima `--sort` dan `--symbols`.
 - `ptb broker summary` menerima `--investor`, `--brokers`, `--side`, dan `--top`.
+- `ptb foreign-flow --symbols BBCA,TLKM` menambah net harian per saham. `ptb corporate-action BBCA` kini mengikuti
+  `--limit` (sebelumnya diabaikan) dan menerima `--offset`.
 - Nama perintah, nama flag, dan nilai pilihannya tidak peka huruf besar/kecil: `--TF 1h`, `--order DESC`, `-o JSON`.
 
 Perbaikan di server, berlaku juga untuk versi CLI lama:

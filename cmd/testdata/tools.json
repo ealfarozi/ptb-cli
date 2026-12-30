@@ -208,6 +208,9 @@
     "flag": "from",
     "type": "date"
    },
+   "symbols": {
+    "flag": "symbols"
+   },
    "to": {
     "flag": "to",
     "type": "date"
@@ -253,6 +256,10 @@
     "min": 1,
     "max": 100,
     "default": "30"
+   },
+   "offset": {
+    "flag": "offset",
+    "type": "int"
    }
   }
  },

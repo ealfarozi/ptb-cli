@@ -227,8 +227,10 @@ var specs = append([]dataSpec{
 	{Use: "premarket", Short: i18n.T("Pre-opening: harga teoritis (IEP) dan auction"), Tool: "ptb_get_premarket_auction",
 		Flags: []flagSpec{dateFlag, {Name: "slot", Type: tTime, Usage: i18n.T("slot waktu HH:MM, mis. 08:59")}, limitF("10", 50)},
 		Path:  func(a []string, q url.Values) string { return "/premarket-auction" }},
-	{Use: "foreign-flow", Short: i18n.T("Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi)"), Tool: "ptb_get_foreign_flow", Flags: fromTo,
-		Path: func(a []string, q url.Values) string { return "/foreign-flow/snapshot" }},
+	{Use: "foreign-flow", Short: i18n.T("Foreign flow seluruh pasar (Foreign Investor: tipe investor di tiap transaksi)"), Tool: "ptb_get_foreign_flow",
+		Example: "  ptb foreign-flow --days 30\n  ptb foreign-flow --symbols BBCA,TLKM",
+		Flags:   with(fromTo, flagSpec{Name: "symbols", Usage: i18n.T("tambahkan net harian per saham (kode dipisah koma, maks 20)")}),
+		Path:    func(a []string, q url.Values) string { return "/foreign-flow/snapshot" }},
 	{Use: "today", Parent: "picks", Short: i18n.T("Picks hari ini"), Tool: "ptb_get_picks_today",
 		Path: func(a []string, q url.Values) string { return "/picks/today" }},
 	{Use: "history", Parent: "picks", Short: i18n.T("Riwayat picks"), Tool: "ptb_get_picks_history", Flags: fromTo,
@@ -244,10 +246,10 @@ var specs = append([]dataSpec{
 			return "/stocks/" + url.PathEscape(upper(a[0]))
 		}},
 	{Use: "corporate-action [SYMBOL]", Short: i18n.T("Aksi korporasi; tanpa kode = feed terbaru seluruh pasar"), Tool: "ptb_get_corporate_actions", OptArgs: 1,
-		Flags: []flagSpec{limitF("30", 100)},
+		Example: "  ptb corporate-action\n  ptb corporate-action BBCA --limit 50 --offset 50",
+		Flags:   []flagSpec{limitF("30", 100), {Name: "offset", Type: tInt, Usage: i18n.T("dengan SYMBOL: lewati sekian aksi korporasi (isi nextOffset)")}},
 		Path: func(a []string, q url.Values) string {
 			if len(a) > 0 {
-				q.Del("limit")
 				return "/corporate-action/symbol/" + url.PathEscape(upper(a[0]))
 			}
 			return "/corporate-action/feed"

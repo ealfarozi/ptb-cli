@@ -157,6 +157,7 @@ ptb config reset  # reset <KEY>
 ptb config set  # set <KEY> <VALUE>
 ptb corporate-action  # corporate-action [SYMBOL]
     --limit int=""  jumlah baris (1–100, default 30)
+    --offset int=""  dengan SYMBOL: lewati sekian aksi korporasi (isi nextOffset) (≥ 0)
 ptb credits  # credits
 ptb doctor  # doctor
 ptb done-trades  # done-trades <SYMBOL>
@@ -196,6 +197,7 @@ ptb extreme-results [hidden]  # extreme-results
 ptb foreign-flow  # foreign-flow
     --days int=""  singkatan rentang: N hari kalender terakhir s.d. hari ini WIB, mengisi --from/--to (1–370; histori tanpa batas waktu, tapi data harian per broker/saham maks 180 hari per permintaan)
     --from date=""  tanggal awal YYYY-MM-DD
+    --symbols string=""  tambahkan net harian per saham (kode dipisah koma, maks 20)
     --to date=""  tanggal akhir YYYY-MM-DD
 ptb guide  # guide [FITUR]
 ptb heatmap  # heatmap <SYMBOL>
