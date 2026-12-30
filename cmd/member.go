@@ -485,7 +485,7 @@ var epMode, epSymbol, epDifficulty, epReason string
 
 var episodeCmd = &cobra.Command{
 	Use:   "episode",
-	Short: i18n.T("Kuis latihan membaca chart dari data historis (Prime/Lite, gratis)"),
+	Short: i18n.T("Kuis latihan membaca chart dari data historis (khusus Prime, gratis)"),
 }
 
 var episodeGetCmd = &cobra.Command{
@@ -495,6 +495,7 @@ var episodeGetCmd = &cobra.Command{
 	Example: "  ptb episode get --mode chart_cut --difficulty medium",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		epMode, epDifficulty = strings.ToLower(strings.TrimSpace(epMode)), strings.ToLower(strings.TrimSpace(epDifficulty))
 		switch epMode {
 		case "chart_cut", "breakout", "red_flag", "blind":
 		default:

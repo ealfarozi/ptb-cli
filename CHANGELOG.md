@@ -15,6 +15,9 @@
 - `ptb screener` untuk login member kini hanya menampilkan saham biasa, sama dengan API dan MCP. Sebelumnya waran dan right
   ikut muncul walau `--all-instruments` tidak dipakai.
 - `--help` kini menyebut nilai default semua flag yang punya default di server.
+- `ptb episode get`: `--mode` dan `--difficulty` tidak peka huruf besar/kecil, dan bantuannya kini menyebut khusus Prime
+  (sebelumnya tertulis Prime/Lite). Di server, soal tidak lagi memuat rentang yang terkena stock split atau aksi korporasi
+  lain yang mengubah harga, dan `red_flag` tingkat hard menampilkan 25 bar supaya semua red flag bisa dilihat.
 
 ## v0.9.0 — 2026-12-30
 

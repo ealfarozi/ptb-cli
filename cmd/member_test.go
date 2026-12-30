@@ -153,6 +153,10 @@ func TestThesisProfileEpisodeCalendar(t *testing.T) {
 	if err := runCLI(t, srv.URL, "episode", "get", "--mode", "blind"); err != nil || seen[len(seen)-1].Path != "/episodes" || seen[len(seen)-1].Body["mode"] != "blind" {
 		t.Fatalf("%v %+v", err, seen[len(seen)-1])
 	}
+	if err := runCLI(t, srv.URL, "episode", "get", "--mode", "Red_Flag", "--difficulty", "HARD", "--symbol", "bbca"); err != nil ||
+		seen[len(seen)-1].Body["mode"] != "red_flag" || seen[len(seen)-1].Body["difficulty"] != "hard" || seen[len(seen)-1].Body["symbol"] != "BBCA" {
+		t.Fatalf("choices ignore case: %v %+v", err, seen[len(seen)-1])
+	}
 	if err := runCLI(t, srv.URL, "episode", "reveal", "ep1", "naik", "--reason", "MA20"); err != nil || seen[len(seen)-1].Path != "/episodes/ep1/reveal" || seen[len(seen)-1].Body["choice"] != "naik" {
 		t.Fatalf("%v %+v", err, seen[len(seen)-1])
 	}
